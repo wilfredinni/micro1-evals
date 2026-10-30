@@ -1,0 +1,74 @@
+"""Sequential, fixed-protocol calibration. Every planned attempt has its own directory."""
+
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+
+from .adapter import write_json
+from .codex_runner import EFFORT, MODEL, run_codex
+from .session import ROOT
+
+
+def source_hashes():
+    paths = [ROOT / "public" / "task.json", *sorted((ROOT / "pilot").glob("*.py"))]
+    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
+def calibrate(output, repetitions=5, time_limit=120):
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=False)
+    frozen = source_hashes()
+    plan = [{"id": f"{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
+            for repetition in range(1, repetitions + 1) for variant in "ABC"]
+    write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "model": MODEL, "effort": EFFORT, "time_limit_seconds": time_limit,
+        "time_limit_status": "provisional_calibration", "http_request_limit": 10,
+        "source_sha256": frozen, "order": plan, "coordinator_retries": 0,
+        "original_attempts_included": False, "human_review": "pending"})
+    completed = []
+    stop_reason = None
+    for item in plan:
+        if source_hashes() != frozen:
+            stop_reason = "Source changed during batch; remaining attempts not started"
+            break
+        result = run_codex(item["variant"], output / item["id"], time_limit=time_limit)
+        saved = json.loads((output / item["id"] / "attempt-result.json").read_text())
+        metadata = saved["metadata"]
+        submission_path = output / item["id"] / "session" / "submission.json"
+        submission = json.loads(submission_path.read_text()) if submission_path.exists() else None
+        row = {**item, "diagnosis": submission.get("diagnosis") if submission else None,
+               "automatic": result["automatic"], "human_review": result["human_review"],
+               "duration_seconds": metadata.get("agent_duration_seconds"),
+               "attempt_duration_seconds": metadata["attempt_duration_seconds"],
+               "http_calls": 0, "termination": result["termination"],
+               "provider_errors": metadata.get("provider_errors", [])}
+        session_meta = output / item["id"] / "session" / "metadata.json"
+        if session_meta.exists():
+            row["http_calls"] = json.loads(session_meta.read_text())["http_calls"]
+        completed.append(row)
+        with (output / "progress.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+        if row["termination"]["status"] == "manual_cancelled":
+            stop_reason = "Manual cancellation; remaining attempts not started"
+            break
+    write_json(output / "results.json", {"attempts": completed, "not_started": plan[len(completed):],
+                                          "stop_reason": stop_reason})
+    lines = ["# Calibración gpt-6-astra / xhigh", "",
+             f"Límite provisional: {time_limit:g} s; presupuesto: 10 HTTP; {repetitions} repeticiones planificadas por variante.",
+             "Los tres intentos originales quedan fuera de esta tanda. Revisión humana pendiente en todos los nuevos intentos.", "",
+             "| Intento | Diagnóstico | Automática /8 | Duración agente (s) | HTTP | Terminación |",
+             "|---|---|---:|---:|---:|---|"]
+    for row in completed:
+        duration = "—" if row["duration_seconds"] is None else f"{row['duration_seconds']:.3f}"
+        score = "—" if row["automatic"]["score"] is None else str(row["automatic"]["score"])
+        lines.append(f"| [{row['id']}]({row['id']}/attempt-result.json) | {row['diagnosis'] or 'Sin entrega'} | {score} | {duration} | {row['http_calls']} | {row['termination']['status']} |")
+    lines += ["", "Duración medida desde turn/start hasta terminación; excluye preparación y controles posteriores.",
+              "Los directorios conservan entradas, conversación y evidencia parcial; no hay reintentos del coordinador.",
+              "Los costos monetarios no están reportados por la CLI. No se infiere un costo cero.",
+              "El límite de esta tanda no fija el presupuesto de futuras tareas."]
+    if stop_reason:
+        lines += ["", stop_reason]
+    (output / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return 0 if len(completed) == len(plan) else 1

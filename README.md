@@ -18,13 +18,23 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   correctas e incorrectas, con HTTP real mediante Noodle.
 - Puntuación **automática /8** y **revisión humana pendiente /2**, por separado.
   No se publica un total /10 mientras falte la revisión.
-- Se ejecutó una sesión independiente de **gpt-6-astra/xhigh** mediante Codex CLI
-  y la suscripción de ChatGPT. Obtuvo **8/8 automático** en la variante A; la
-  revisión humana sigue pendiente /2. Véase el
-  [informe de la primera ejecución](reports/astra-xhigh-001.md).
+- Los tres intentos originales A, B y C de **gpt-6-astra/xhigh** obtuvieron
+  **8/8 automático + 2/2 humano = 10/10** cada uno. Carlos confirmó su revisión
+  **no ciega**: conocía el modelo. Las razones y hashes de los archivos originales
+  están en [el registro de revisión](reports/originals-human-review-carlos.json).
+  Las respuestas, notas automáticas y paquetes iniciales pendientes se conservan
+  intactos; la decisión humana se añade en `human-review-carlos.json`.
   Opus 5.5 todavía no se ha ejecutado.
-- Los **120 segundos son un candidato**, no un límite activo. Las duraciones de
-  referencias no sirven para calibrar latencia de razonamiento de modelos.
+- La [primera tanda de calibración](reports/calibration-astra-xhigh-001/RESULTS.md)
+  completó 15 sesiones nuevas (3 variantes × 5): todas obtuvieron **8/8 automático**,
+  con revisión humana **pendiente /2**. Se conservan 25 HTTP del agente, sin errores
+  del proveedor reportados ni reintentos del coordinador. La duración por turno
+  fue de 16,650–27,718 s; los intentos completos sumaron 329,036 s.
+  La [auditoría](reports/calibration-astra-xhigh-001/audit.json) confirma 15 sesiones
+  distintas, entrada pública idéntica y código congelado. Antes de generar se
+  pasaron [26 pruebas sin llamadas al modelo](reports/calibration-validation-001/verification.json).
+- El runner de calibración aplica **120 segundos provisionales**, configurables
+  con `--time-limit`. No fijan el presupuesto de las futuras tareas.
 - Hay una tarea con tres variantes de desarrollo; no seis tareas finales.
 
 ## Dependencias y ejecución
@@ -87,6 +97,20 @@ ejecuta la tarea: no necesita API key. Cada comando exige un directorio nuevo.
 El modelo y esfuerzo están fijados a `gpt-6-astra` y `xhigh`; no se permite
 reemplazar el modelo silenciosamente. Cambie `--variant` a B o C para ejecutar
 otra variante en una sesión nueva, sin compartir contexto.
+
+Para una tanda nueva de 15 intentos (A, B, C intercaladas, cinco repeticiones):
+
+```sh
+python3 -m pilot calibrate --repetitions 5 --time-limit 120 --output runs/calibration-001
+```
+
+Cada intento inicia proceso, sesión, API y evidencia independientes. `manifest.json`
+fija el orden, modelo, esfuerzo, límites y hashes del protocolo antes de empezar.
+Un cambio de código detiene la tanda; ningún intento fallido se reemplaza ni se
+reintenta. `progress.jsonl` conserva cada resultado al terminar; `results.json`
+y `RESULTS.md` presentan la tabla final. Los intentos originales se excluyen.
+El enunciado y la rúbrica no cambian; el paquete de ejecución declara únicamente
+el límite provisional en `budgets.wall_time_limit_seconds`.
 
 Este runner usa `codex app-server` por stdio y registra como herramientas
 dinámicas exclusivamente `inspect_request`, `run_request` y `submit_result`.
@@ -196,8 +220,10 @@ El paquete contiene contrato, petición original, entrega y evidencia citada,
 incluyendo IDs que no pudieron resolverse. No incluye modelo, variante privada,
 configuración de generación ni puntuación automática.
 
-Carlos revisará los paquetes en orden mezclado y sin conocer el modelo que los
-produjo, cuando existan ejecuciones de modelos. Cada criterio vale 0 o 1:
+Los paquetes permiten una revisión ciega si el revisor no conoce su procedencia.
+La revisión original de Carlos fue **no ciega** y así queda registrada. Cada
+nueva entrega empieza pendiente; toda revisión debe declarar revisor y si conocía
+el modelo. Cada criterio vale 0 o 1:
 
 1. **Aplicación del contrato:** identifica y aplica correctamente la regla a los
    valores del caso. Para una petición válida con 10 %, calcula descuento 1000
@@ -210,25 +236,36 @@ Para cada punto, el revisor registra puntuación, razón y fragmento justificati
 en los campos preparados del paquete. Una afirmación contradicha por el registro
 no satisface el criterio correspondiente. Una etiqueta sin justificación obtiene
 0/2; aplicar bien el contrato sin conectarlo con una respuesta obtiene 1/2.
-El piloto publica la revisión pendiente; no contiene un comando que invente
-o aplique automáticamente esas notas. Congele esta rúbrica antes de los casos
+El piloto publica por separado la revisión pendiente o la decisión humana
+registrada; no aplica automáticamente esas notas. Congele esta rúbrica antes de los casos
 finales; si cambia, recalifique todas las respuestas afectadas.
 
 ## Errores y presupuesto
 
 - HTTP 422 o assertions fallidas son observaciones puntuables. Se preservan body,
   status, headers, diagnósticos de Noodle y código de salida, incluso si es 1.
-- Argumentos inválidos, IDs inventados, falta de entrega o agotamiento del
-  presupuesto de 10 HTTP son resultados del agente, no errores de infraestructura.
-- Fallos del binario, transporte o controles privados invalidan la ejecución:
-  `status: infrastructure_error`, puntuación automática `null`, no cero.
-  Es un estado de ejecución no utilizable, no una atribución causal al modelo.
-  Revise los logs antes de diagnosticar un timeout y conserve los intentos fallidos.
+- Argumentos inválidos, IDs inventados y falta de entrega son resultados del
+  agente. `no_submission` permite puntuar la evidencia obtenida sin entrega válida.
+- `budget_exhausted` distingue `http_requests` y `wall_time`. Se permiten diez
+  HTTP; la undécima solicitud se bloquea. Se conserva la puntuación parcial /8.
+- `infrastructure_error` exige evidencia de fallo: proceso desconectado, error
+  explícito del proveedor, binario fallido, protocolo inválido, excepción del
+  coordinador o controles privados fallidos. La puntuación es `null`, no cero.
+- `manual_cancelled` registra Ctrl-C/SIGTERM y detiene los intentos restantes.
+  No implica infraestructura ni fallo del modelo: la nota definitiva es `null`
+  y la puntuación parcial queda en otro campo, junto con toda evidencia disponible.
+- `interrupted_unclassified` conserva una interrupción sin causa demostrada,
+  incluido un timeout operativo o una cancelación del proveedor sin explicación.
+  Tampoco se convierte automáticamente en infraestructura ni cero del modelo.
+- No hay reintentos del coordinador. Si Codex anuncia `willRetry`, se interrumpe
+  el intento y se conserva ese error; la CLI no informa todas sus llamadas internas.
 - Cada HTTP tiene un timeout operativo de 5 s y el proceso Noodle de 15 s.
   Son guardas de infraestructura, no el límite de razonamiento del modelo.
-- No hay límite de sesión de 120 s activo. Antes del benchmark final, se deben
-  medir tiempos completos de ambos modelos en desarrollo, fijar un presupuesto
-  común con margen y documentar cualquier truncamiento.
+- El runner Codex usa 120 s por defecto, **provisionales y configurables**. El reloj
+  comienza al enviar `turn/start`, incluye herramientas y termina al finalizar o
+  interrumpir el turno. Excluye preflight, preparación, limpieza y controles finales;
+  también se registra la duración completa del intento. Antes del benchmark final
+  se deben medir ambos modelos y fijar un presupuesto común con margen.
 
 ## Evidencia y reproducción
 
@@ -240,6 +277,12 @@ hashes SHA-256 del código/tarea. Las referencias indican cero llamadas a modelo
 las sesiones Codex incluyen sus metadatos reales y dejan desconocidos los datos
 que la CLI no reporta.
 Las colecciones generadas permanecen disponibles para auditoría del host.
+Las entradas de herramientas se escriben antes de ejecutarlas. Cada petición deja
+un registro previo; un proceso Noodle interrumpido guarda stdout/stderr parciales.
+El intento registra inicio, terminación antes de la limpieza y resultado final.
+Una terminación forzada no capturable (SIGKILL o apagado) conserva los archivos ya
+escritos, pero puede impedir la tabla final; no debe inferirse su causa desde la ausencia
+de esa tabla. No se sobrescribe ni se reinicia automáticamente ese directorio.
 
 Las referencias incorrectas se califican sobre los mismos registros HTTP reales
 para aislar la lógica del evaluador. Sus entregas y puntuaciones se conservan

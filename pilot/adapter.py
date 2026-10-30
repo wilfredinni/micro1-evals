@@ -23,6 +23,16 @@ class InfrastructureError(RuntimeError):
     """Trusted runner or transport could not produce reliable evidence."""
 
 
+class BudgetExhausted(ToolError):
+    def __init__(self, resource):
+        self.resource = resource
+        super().__init__(f"Budget exhausted: {resource}")
+
+
+class UnresolvedInterruption(RuntimeError):
+    """A timeout/interruption whose cause has not been demonstrated."""
+
+
 def write_json(path, value):
     with Path(path).open("x", encoding="utf-8") as handle:
         json.dump(value, handle, ensure_ascii=False, indent=2, allow_nan=False)
@@ -48,6 +58,7 @@ class Adapter:
                          "body": copy.deepcopy(original_body)}
         self.records = []
         self.attempts = 0
+        self.deadline = None
         try:
             version = subprocess.run([self.noodle, "--version"], capture_output=True,
                                      text=True, timeout=10, check=True).stdout.strip()
@@ -86,9 +97,12 @@ class Adapter:
         if len(body_text.encode()) > 8192 or len(checks_text.encode()) > 8192:
             raise ToolError("Body or assertions exceed 8192 bytes")
         if self.attempts >= 10:
-            raise ToolError("HTTP request budget exhausted (10)")
+            raise BudgetExhausted("http_requests")
+        if self.deadline is not None and time.monotonic() >= self.deadline:
+            raise BudgetExhausted("wall_time")
         self.attempts += 1
         record_id = f"{self.session_id}-{self.attempts:03d}"
+        write_json(self.directory / f"{record_id}.request.json", {"id": record_id, "request": request})
         # Escape Noodle substitution; user JSON must reach the server literally.
         document = {"name": "quote", "method": "POST",
                     "url": self.base_url + request["path"], "timeout": 5000,
@@ -98,11 +112,28 @@ class Adapter:
                     "assert": json.loads(checks_text.replace("$", "$$"))}
         (self.collection / "quote.yml").write_text(json.dumps(document), encoding="utf-8")
         start = time.monotonic()
+        process = None
         try:
-            result = subprocess.run([
+            process = subprocess.Popen([
                 self.noodle, "request", "run", "quote", "--collection", str(self.collection),
-                "--noproxy", "--json"], capture_output=True, text=True, timeout=15)
-        except (OSError, subprocess.SubprocessError) as exc:
+                "--noproxy", "--json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            remaining = 15 if self.deadline is None else min(15, max(0, self.deadline - time.monotonic()))
+            stdout, stderr = process.communicate(timeout=remaining)
+            result = subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
+            stdout = stderr = ""
+            if process is not None:
+                process.kill()
+                stdout, stderr = process.communicate()
+            write_json(self.directory / f"{record_id}.partial.json", {
+                "request": request, "stdout": stdout, "stderr": stderr,
+                "exit_code": process.returncode if process is not None else None, "interruption": type(exc).__name__})
+            if isinstance(exc, KeyboardInterrupt):
+                raise
+            if self.deadline is not None and time.monotonic() >= self.deadline:
+                raise BudgetExhausted("wall_time") from exc
+            raise UnresolvedInterruption("Noodle operational timeout; cause undetermined") from exc
+        except OSError as exc:
             write_json(self.directory / f"{record_id}.failure.json", {"error": str(exc)})
             raise InfrastructureError("Noodle process failed") from exc
         elapsed = time.monotonic() - start

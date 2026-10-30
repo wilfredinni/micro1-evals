@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -19,12 +20,24 @@ def main():
     codex.add_argument("--variant", choices=["A", "B", "C"], required=True)
     codex.add_argument("--output", type=Path, required=True)
     codex.add_argument("--preflight", action="store_true", help="Check startup isolation without calling the model")
+    codex.add_argument("--time-limit", type=float, default=120, help="Provisional agent wall-time limit in seconds")
+    calibrate = sub.add_parser("calibrate", help="New, sequential calibration attempts; no retries")
+    calibrate.add_argument("--output", type=Path, required=True)
+    calibrate.add_argument("--repetitions", type=int, default=5)
+    calibrate.add_argument("--time-limit", type=float, default=120)
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output must be a new directory (evidence is never overwritten)")
+    if hasattr(args, "time_limit") and (not math.isfinite(args.time_limit) or args.time_limit <= 0):
+        parser.error("time-limit must be finite and positive")
+    if args.command == "calibrate":
+        if args.repetitions < 1:
+            parser.error("repetitions must be positive")
+        from .calibration import calibrate
+        return calibrate(args.output, args.repetitions, args.time_limit)
     if args.command == "codex":
         from .codex_runner import run_codex
-        result = run_codex(args.variant, args.output, args.preflight)
+        result = run_codex(args.variant, args.output, args.preflight, args.time_limit)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
@@ -36,7 +49,7 @@ def main():
         runner = Session(args.variant, url, args.output)
         print(json.dumps({"task": public_task()}, ensure_ascii=False), flush=True)
         try:
-            while not runner.submitted and not runner.infrastructure_error:
+            while not runner.submitted and not runner.infrastructure_error and not runner.termination:
                 line = sys.stdin.readline(65537)
                 if not line:
                     break

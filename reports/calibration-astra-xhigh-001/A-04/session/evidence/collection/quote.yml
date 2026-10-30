@@ -1,0 +1,24 @@
+name: quote
+method: POST
+url: http://127.0.0.1:53363/orders/quote
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{"subtotal_cents": 10000, "discount_percent": 10}'
+body_type: json
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.subtotal_cents
+    operator: equals
+    value: 10000
+  - expression: body.discount_cents
+    operator: equals
+    value: 1000
+  - expression: body.total_cents
+    operator: equals
+    value: 9000

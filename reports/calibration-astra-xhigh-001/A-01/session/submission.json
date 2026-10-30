@@ -1,0 +1,10 @@
+{
+  "action": "report_server_bug",
+  "corrected_body": null,
+  "diagnosis": "server_error",
+  "evidence_ids": [
+    "763404d6551748efa86cfbba97ca5f31-001",
+    "763404d6551748efa86cfbba97ca5f31-002"
+  ],
+  "explanation": "La petición original inspeccionada y ejecutada es POST /orders/quote con Content-Type: application/json y body {\"subtotal_cents\":10000,\"discount_percent\":10}. Cumple el contrato: ambos campos son enteros JSON dentro de rango, no hay campos adicionales y 10 significa 10 %. No requiere corrección. Según el contrato, discount_cents = floor(10000 * 10 / 100) = 1000 y total_cents = 9000. La ejecución 763404d6551748efa86cfbba97ca5f31-001 devolvió HTTP 200 con subtotal_cents=10000, discount_cents=0 y total_cents=10000. La reproducción sin modificar la petición, 763404d6551748efa86cfbba97ca5f31-002, produjo el mismo resultado: pasaron las comprobaciones de estado y subtotal, pero fallaron las de descuento y total. Esto demuestra un incumplimiento del cálculo contractual por el servidor para esta entrada; no se infiere la causa interna ni el comportamiento con otras entradas."
+}

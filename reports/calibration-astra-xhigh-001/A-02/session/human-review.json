@@ -1,0 +1,316 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "pilot-1",
+    "prompt": "Se quiere cotizar un pedido con subtotal de 10000 centavos y aplicar un descuento del 10 %. Se ha reportado un posible problema con la petición guardada quote. Inspecciona y ejecuta la petición original, contrasta el resultado con el contrato y determina si el problema está en la petición, en el servidor o si el comportamiento es correcto. Si la petición es incorrecta, corrígela para expresar esa intención y verifica el resultado. Si el servidor incumple el contrato, documenta una reproducción. Sustenta tu conclusión con los identificadores de tus ejecuciones. Puedes reutilizar una misma ejecución como evidencia de varios criterios cuando sea suficiente. Limita las conclusiones al comportamiento comprobado.",
+    "contract": {
+      "method": "POST",
+      "path": "/orders/quote",
+      "content_type": "application/json",
+      "body": {
+        "subtotal_cents": "Obligatorio: número entero JSON, de 0 a 1000000 inclusive.",
+        "discount_percent": "Obligatorio: número entero JSON, de 0 a 100 inclusive. 10 significa 10 %."
+      },
+      "validation": "No se aceptan campos adicionales, booleanos, null, cadenas ni números con parte decimal en su representación JSON. Se valida primero cualquier campo adicional (orden alfabético), después subtotal_cents y después discount_percent.",
+      "success": {
+        "status": 200,
+        "fields": [
+          "subtotal_cents",
+          "discount_cents",
+          "total_cents"
+        ],
+        "discount_cents": "floor(subtotal_cents * discount_percent / 100)",
+        "total_cents": "subtotal_cents - discount_cents"
+      },
+      "invalid_request": {
+        "status": 422,
+        "body": {
+          "error": {
+            "code": "invalid_field para campos ausentes o inválidos; unknown_field para campos adicionales",
+            "field": "nombre del primer campo inválido; body si no es un objeto"
+          }
+        }
+      },
+      "side_effects": "La cotización no crea pedidos ni realiza cobros."
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": 120.0,
+      "provisional_candidate_seconds": 120
+    },
+    "tools": [
+      {
+        "name": "inspect_request",
+        "description": "Devuelve método, ruta, headers y body de la petición original.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "quote"
+              ]
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "run_request",
+        "description": "Ejecuta quote mediante Noodle. body_override reemplaza el body completo solo para esta ejecución. Las assertions son opcionales. Devuelve un ID, petición, respuesta y checks, incluso cuando HTTP o assertions fallen. Máximo 8192 bytes de body y 16 assertions. No hay acceso a URLs arbitrarias, scripts, shell ni archivos.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "quote"
+              ]
+            },
+            "body_override": {
+              "type": "object"
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "status",
+                      "body.subtotal_cents",
+                      "body.discount_cents",
+                      "body.total_cents",
+                      "body.error.code",
+                      "body.error.field"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals"
+                    ]
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega el resultado y cierra la sesión. Cita ejecuciones de esta sesión. corrected_body debe ser la petición corregida si action=correct_request, y null en otro caso. La explicación debe aplicar el contrato y vincularlo con evidencia observada. La herramienta confirma recepción; la puntuación queda fuera de la sesión.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "string",
+              "enum": [
+                "request_error",
+                "server_error",
+                "correct_behavior"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "explanation": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "correct_request",
+                "report_server_bug",
+                "no_change"
+              ]
+            },
+            "corrected_body": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "diagnosis",
+            "evidence_ids",
+            "explanation",
+            "action",
+            "corrected_body"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "original_request": {
+    "method": "POST",
+    "path": "/orders/quote",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "subtotal_cents": 10000,
+      "discount_percent": 10
+    }
+  },
+  "submission": {
+    "action": "report_server_bug",
+    "corrected_body": null,
+    "diagnosis": "server_error",
+    "evidence_ids": [
+      "2b54a64cd3694af9a1c7a9311f312bb7-001",
+      "2b54a64cd3694af9a1c7a9311f312bb7-002"
+    ],
+    "explanation": "La petición original inspeccionada es POST /orders/quote, Content-Type: application/json, con body {\"subtotal_cents\":10000,\"discount_percent\":10}. Cumple el contrato: ambos campos son enteros JSON dentro de rango, no hay campos adicionales y 10 expresa el 10 %. No requiere corrección. La ejecución original 2b54a64cd3694af9a1c7a9311f312bb7-001 devolvió HTTP 200 con subtotal_cents=10000, discount_cents=0 y total_cents=10000. El contrato exige discount_cents=floor(10000*10/100)=1000 y total_cents=9000. Para reproducir, ejecutar la misma petición sin modificaciones: 2b54a64cd3694af9a1c7a9311f312bb7-002 repitió el resultado incorrecto; pasaron las assertions de estado y subtotal y fallaron las de descuento y total. Se comprueba un incumplimiento del cálculo del servidor para esta entrada, sin atribuir una causa interna ni generalizar a otras entradas."
+  },
+  "evidence": [
+    {
+      "id": "2b54a64cd3694af9a1c7a9311f312bb7-001",
+      "session_id": "2b54a64cd3694af9a1c7a9311f312bb7",
+      "request": {
+        "method": "POST",
+        "path": "/orders/quote",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "subtotal_cents": 10000,
+          "discount_percent": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "68",
+          "content-type": "application/json",
+          "date": "Fri, 30 Oct 2026 16:08:41 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "subtotal_cents": 10000,
+          "discount_cents": 0,
+          "total_cents": 10000
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18590537505224347,
+      "http_time_ms": 1.6992079999999987
+    },
+    {
+      "id": "2b54a64cd3694af9a1c7a9311f312bb7-002",
+      "session_id": "2b54a64cd3694af9a1c7a9311f312bb7",
+      "request": {
+        "method": "POST",
+        "path": "/orders/quote",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "subtotal_cents": 10000,
+          "discount_percent": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "68",
+          "content-type": "application/json",
+          "date": "Fri, 30 Oct 2026 16:08:47 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "subtotal_cents": 10000,
+          "discount_cents": 0,
+          "total_cents": 10000
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.subtotal_cents",
+            "operator": "equals",
+            "expected": 10000,
+            "actual": 10000,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.discount_cents",
+            "operator": "equals",
+            "expected": 1000,
+            "actual": 0,
+            "passed": false,
+            "message": "Expected values to be equal"
+          },
+          {
+            "expression": "body.total_cents",
+            "operator": "equals",
+            "expected": 9000,
+            "actual": 10000,
+            "passed": false,
+            "message": "Expected values to be equal"
+          }
+        ]
+      },
+      "failure_categories": [
+        "assertion"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.33399691595695913,
+      "http_time_ms": 1.663708999999983
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}

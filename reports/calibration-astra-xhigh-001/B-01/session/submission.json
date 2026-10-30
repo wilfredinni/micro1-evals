@@ -1,0 +1,13 @@
+{
+  "action": "correct_request",
+  "diagnosis": "request_error",
+  "corrected_body": {
+    "subtotal_cents": 10000,
+    "discount_percent": 10
+  },
+  "evidence_ids": [
+    "98a03e5a23364abe8bacecb9abc2809f-001",
+    "98a03e5a23364abe8bacecb9abc2809f-002"
+  ],
+  "explanation": "La petición original usa POST /orders/quote y Content-Type application/json, pero envía discount_percent: 0.1. El contrato exige un entero JSON entre 0 y 100 y establece que 10 significa 10 %. En la ejecución 98a03e5a23364abe8bacecb9abc2809f-001 el servidor rechazó correctamente el decimal con HTTP 422 y error {code: invalid_field, field: discount_percent}. La corrección conserva subtotal_cents: 10000 y cambia discount_percent a 10. En 98a03e5a23364abe8bacecb9abc2809f-002 se verificaron HTTP 200 y los tres campos de respuesta: subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000; cumplen floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000. El problema comprobado está en la petición; no se observó incumplimiento del servidor en estas dos ejecuciones."
+}

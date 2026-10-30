@@ -1,18 +1,22 @@
 """Trusted coordinator for a fresh Codex CLI app-server session."""
 
 import json
+from contextlib import ExitStack
+from datetime import datetime, timezone
+import math
 import os
 from pathlib import Path
 import queue
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
 import time
 import tomllib
 
-from .adapter import InfrastructureError, write_json
+from .adapter import BudgetExhausted, InfrastructureError, UnresolvedInterruption, write_json
 from .api import serve
 from .session import ROOT, Session, public_task
 
@@ -43,6 +47,7 @@ CONFIG = {
     "features.goals": False, "features.request_permissions_tool": False,
     "features.send_message_to_user_async": False,
     "history.persistence": "none", "forced_login_method": "chatgpt",
+    "features.unbounded_connection_retries": False,
 }
 
 
@@ -141,7 +146,7 @@ class Client:
         try:
             message = self.events.get(timeout=timeout)
         except queue.Empty as exc:
-            raise InfrastructureError("Codex transport did not respond during preflight") from exc
+            raise TimeoutError("No Codex event before receive deadline") from exc
         if message is None or "reader_error" in message:
             raise InfrastructureError("Codex app-server disconnected; inspect codex-stderr.log")
         self.log.write(json.dumps({"direction": "from_codex", "message": message}, ensure_ascii=False) + "\n")
@@ -154,17 +159,23 @@ class Client:
         self.send({"id": identifier, "method": method, "params": params})
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
-            message = self.receive(timeout=max(0.1, deadline - time.monotonic()))
+            try:
+                message = self.receive(timeout=max(0.1, deadline - time.monotonic()))
+            except TimeoutError as exc:
+                raise UnresolvedInterruption(f"Codex preflight timeout: {method}") from exc
             if message.get("id") == identifier and "method" not in message:
                 if "error" in message:
                     raise InfrastructureError(f"{method}: {message['error']}")
                 return message["result"]
             if "id" in message and "method" in message:
                 self.send({"id": message["id"], "error": {"code": -32601, "message": "No such client capability"}})
-        raise InfrastructureError(f"Codex preflight deadline: {method}")
+        raise UnresolvedInterruption(f"Codex preflight deadline: {method}")
 
     def close(self):
-        self.process.stdin.close()
+        try:
+            self.process.stdin.close()
+        except OSError:
+            pass
         try:
             self.process.wait(timeout=5)
         except subprocess.TimeoutExpired:
@@ -175,6 +186,10 @@ class Client:
                 self.process.kill()
                 self.process.wait()
         self.reader.join(timeout=2)
+        while not self.events.empty():
+            message = self.events.get_nowait()
+            if message is not None:
+                self.log.write(json.dumps({"direction": "from_codex", "message": message}, ensure_ascii=False) + "\n")
         self.process.stdout.close()
         self.log.close()
         self.stderr.close()
@@ -196,20 +211,99 @@ def preflight(client, cwd):
     return result
 
 
-def run_codex(variant, output, preflight_only=False):
+def execute_turn(client, session, thread_id, task, metadata, time_limit):
+    parameters = {"threadId": thread_id, "model": MODEL, "effort": EFFORT,
+                  "environments": [], "runtimeWorkspaceRoots": [],
+                  "input": [{"type": "text", "text": json.dumps(task, ensure_ascii=False)}]}
+    client.sequence += 1
+    turn_request_id = client.sequence
+    started = time.monotonic()
+    session.adapter.deadline = started + time_limit
+    metadata["agent_turns"] = 1
+    try:
+        client.send({"id": turn_request_id, "method": "turn/start", "params": parameters})
+        while True:
+            remaining = session.adapter.deadline - time.monotonic()
+            if remaining <= 0:
+                raise BudgetExhausted("wall_time")
+            try:
+                message = client.receive(timeout=remaining)
+            except TimeoutError as exc:
+                raise BudgetExhausted("wall_time") from exc
+            method = message.get("method")
+            params = message.get("params", {})
+            if message.get("id") == turn_request_id and "error" in message:
+                raise InfrastructureError(f"turn/start rejected: {message['error']}")
+            if method == "turn/started":
+                metadata["codex_turn_id"] = params.get("turn", {}).get("id")
+            if method == "item/tool/call":
+                metadata["codex_turn_id"] = params.get("turnId")
+                if params.get("threadId") != thread_id or params.get("namespace"):
+                    raise InfrastructureError("Unexpected tool-call routing")
+                tool = params.get("tool")
+                if tool not in {t["name"] for t in public_task()["tools"]}:
+                    raise InfrastructureError("Unexpected tool outside the adapter")
+                if time.monotonic() >= session.adapter.deadline:
+                    raise BudgetExhausted("wall_time")
+                tool_result = session.dispatch(tool, params.get("arguments"))
+                client.send({"id": message["id"], "result": {
+                    "contentItems": [{"type": "inputText", "text": json.dumps(tool_result, ensure_ascii=False)}],
+                    "success": "error" not in tool_result}})
+                if session.termination or session.infrastructure_error:
+                    return session.termination or {"status": "infrastructure_error", "reason": session.infrastructure_error}
+            elif "id" in message and method:
+                client.send({"id": message["id"], "error": {"code": -32601, "message": "Capability unavailable"}})
+                raise InfrastructureError(f"Unexpected client capability requested: {method}")
+            elif method == "thread/tokenUsage/updated":
+                metadata["model_tokens"] = params.get("tokenUsage")
+            elif method == "error":
+                metadata.setdefault("provider_errors", []).append(params)
+                # Stop this attempt instead of accepting a hidden transport retry.
+                if params.get("willRetry"):
+                    raise InfrastructureError("Codex announced a provider retry; attempt stopped, error preserved")
+            elif method == "turn/completed":
+                turn = params.get("turn", {})
+                metadata["turn_status"] = turn.get("status")
+                if turn.get("status") == "completed":
+                    return {"status": "completed" if session.submitted else "no_submission"}
+                error = turn.get("error")
+                if turn.get("status") == "failed" and error:
+                    if error.get("codexErrorInfo") in ("sessionBudgetExceeded", "contextWindowExceeded"):
+                        raise BudgetExhausted("provider_context")
+                    raise InfrastructureError("Codex reported failed turn: " + json.dumps(error))
+                raise UnresolvedInterruption("Codex ended without demonstrated cause: " + json.dumps(turn))
+    finally:
+        metadata["agent_duration_seconds"] = time.monotonic() - started
+
+
+def _manual_signal(signum, frame):
+    raise KeyboardInterrupt(f"Signal {signum}")
+
+
+def run_codex(variant, output, preflight_only=False, time_limit=120):
+    if not math.isfinite(time_limit) or time_limit <= 0:
+        raise ValueError("time_limit must be finite and positive")
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    version = subprocess.run(["codex", "--version"], capture_output=True, text=True, timeout=10, check=True).stdout.strip()
-    if version != CLI_VERSION:
-        raise InfrastructureError(f"This isolation configuration was checked with {CLI_VERSION}; found {version}")
     client = None
     session = None
-    metadata = {"model": MODEL, "reasoning_effort": EFFORT, "codex_cli_version": version,
+    started = time.monotonic()
+    metadata = {"model": MODEL, "reasoning_effort": EFFORT,
                 "model_calls": None, "model_cost_usd": None, "model_tokens": None,
                 "authentication": "ChatGPT subscription", "agent_turns": 0,
+                "wall_time_limit_seconds": time_limit, "time_limit_status": "provisional_calibration",
+                "http_request_limit": 10, "coordinator_retries": 0,
                 "cost_note": "Subscription usage; CLI does not report a per-run monetary cost."}
-    try:
-        with tempfile.TemporaryDirectory(prefix="noodle-agent-") as cwd:
+    write_json(output / "attempt-start.json", {"variant": variant, "started_at_utc": datetime.now(timezone.utc).isoformat(), **metadata})
+    termination = None
+    old_handler = signal.signal(signal.SIGTERM, _manual_signal)
+    with ExitStack() as stack:
+        try:
+            version = subprocess.run(["codex", "--version"], capture_output=True, text=True, timeout=10, check=True).stdout.strip()
+            metadata["codex_cli_version"] = version
+            if version != CLI_VERSION:
+                raise InfrastructureError(f"Expected {CLI_VERSION}; found {version}")
+            cwd = stack.enter_context(tempfile.TemporaryDirectory(prefix="noodle-agent-"))
             client = Client(output, cwd)
             result = preflight(client, cwd)
             write_json(output / "preflight.json", result)
@@ -217,55 +311,56 @@ def run_codex(variant, output, preflight_only=False):
                 return {"status": "preflight_passed", "model": MODEL, "effort": EFFORT, "generation_started": False}
             thread_id = result["thread"]["id"]
             metadata["codex_thread_id"] = thread_id
-            task = {k: v for k, v in public_task().items() if k != "tools"}
+            runtime_task = public_task()
+            runtime_task["budgets"]["wall_time_limit_seconds"] = time_limit
+            task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            with serve(variant == "A") as url:
-                session = Session(variant, url, output / "session")
-                session.model_metadata = metadata
-                if session.infrastructure_error:
-                    return session.finish()
-                parameters = {"threadId": thread_id, "model": MODEL, "effort": EFFORT,
-                              "environments": [], "runtimeWorkspaceRoots": [],
-                              "input": [{"type": "text", "text": json.dumps(task, ensure_ascii=False)}]}
-                client.sequence += 1
-                turn_request_id = client.sequence
-                client.send({"id": turn_request_id, "method": "turn/start", "params": parameters})
-                metadata["agent_turns"] = 1
-                started = time.monotonic()
-                while True:
-                    message = client.receive(timeout=None)
-                    method = message.get("method")
-                    params = message.get("params", {})
-                    if message.get("id") == turn_request_id and "error" in message:
-                        raise InfrastructureError(f"turn/start: {message['error']}")
-                    if method == "item/tool/call":
-                        if params.get("threadId") != thread_id or params.get("namespace"):
-                            raise InfrastructureError("Unexpected tool-call routing")
-                        tool = params.get("tool")
-                        if tool not in {t["name"] for t in public_task()["tools"]}:
-                            raise InfrastructureError("Unexpected tool outside the adapter")
-                        tool_result = session.dispatch(tool, params.get("arguments"))
-                        client.send({"id": message["id"], "result": {
-                            "contentItems": [{"type": "inputText", "text": json.dumps(tool_result, ensure_ascii=False)}],
-                            "success": "error" not in tool_result}})
-                    elif "id" in message and method:
-                        client.send({"id": message["id"], "error": {"code": -32601, "message": "Capability unavailable"}})
-                        raise InfrastructureError(f"Unexpected client capability requested: {method}")
-                    elif method == "thread/tokenUsage/updated":
-                        metadata["model_tokens"] = params.get("tokenUsage")
-                    elif method == "turn/completed":
-                        metadata["turn_status"] = params.get("turn", {}).get("status")
-                        if metadata["turn_status"] != "completed":
-                            session.infrastructure_error = "Codex turn did not complete: " + json.dumps(params.get("turn", {}).get("error"))
-                        break
-                metadata["agent_duration_seconds"] = time.monotonic() - started
-                return session.finish()
-    except (InfrastructureError, OSError, subprocess.SubprocessError, KeyboardInterrupt) as exc:
-        write_json(output / "runner-error.json", {"status": "infrastructure_error", "error": str(exc), "metadata": metadata})
-        if session and not session.finished:
-            session.infrastructure_error = str(exc) or "Coordinator interrupted"
-            return session.finish()
-        return {"status": "infrastructure_error", "reason": str(exc), "automatic": {"score": None, "max_score": 8}}
-    finally:
-        if client:
-            client.close()
+            url = stack.enter_context(serve(variant == "A"))
+            session = Session(variant, url, output / "session", task=runtime_task)
+            session.model_metadata = metadata
+            if session.infrastructure_error:
+                raise InfrastructureError(session.infrastructure_error)
+            termination = execute_turn(client, session, thread_id, task, metadata, time_limit)
+        except BudgetExhausted as exc:
+            termination = {"status": "budget_exhausted", "resource": exc.resource, "reason": str(exc)}
+        except KeyboardInterrupt as exc:
+            termination = {"status": "manual_cancelled", "reason": str(exc) or "KeyboardInterrupt"}
+        except (UnresolvedInterruption, subprocess.TimeoutExpired) as exc:
+            termination = {"status": "interrupted_unclassified", "reason": str(exc)}
+        except (InfrastructureError, OSError, subprocess.CalledProcessError) as exc:
+            termination = {"status": "infrastructure_error", "reason": str(exc)}
+        except Exception as exc:
+            termination = {"status": "infrastructure_error", "reason": f"Runner exception {type(exc).__name__}: {exc}"}
+        finally:
+            if client:
+                if termination:
+                    write_json(output / "termination-checkpoint.json", {"termination": termination, "metadata": metadata})
+                if termination and termination["status"] not in ("completed", "no_submission") and metadata.get("codex_turn_id"):
+                    try:
+                        client.sequence += 1
+                        client.send({"id": client.sequence, "method": "turn/interrupt", "params": {
+                            "threadId": metadata["codex_thread_id"], "turnId": metadata["codex_turn_id"]}})
+                    except OSError:
+                        pass
+                try:
+                    client.close()
+                except KeyboardInterrupt as exc:
+                    termination = {"status": "manual_cancelled", "reason": str(exc) or "Cancelled during cleanup"}
+                except Exception as exc:
+                    metadata["cleanup_error"] = f"{type(exc).__name__}: {exc}"
+                    if not termination or termination["status"] in ("completed", "no_submission"):
+                        termination = {"status": "infrastructure_error", "reason": metadata["cleanup_error"]}
+            signal.signal(signal.SIGTERM, old_handler)
+        if session:
+            session.termination = termination
+            if termination["status"] == "infrastructure_error":
+                session.infrastructure_error = termination["reason"]
+            report = session.finish()
+        else:
+            report = {"status": termination["status"], "termination": termination,
+                      "automatic": {"score": None, "max_score": 8, "criteria": {}},
+                      "human_review": {"status": "pending", "score": None, "max_score": 2},
+                      "complete_success": None}
+        metadata["attempt_duration_seconds"] = time.monotonic() - started
+        write_json(output / "attempt-result.json", {"variant": variant, "metadata": metadata, "score": report})
+        return report
