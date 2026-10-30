@@ -15,9 +15,18 @@ def main():
     session.add_argument("--output", type=Path, required=True)
     validate = sub.add_parser("validate", help="Real Noodle runs with scripted reference answers; no models")
     validate.add_argument("--output", type=Path, required=True)
+    codex = sub.add_parser("codex", help="Fresh isolated gpt-6-astra/xhigh session via Codex CLI")
+    codex.add_argument("--variant", choices=["A", "B", "C"], required=True)
+    codex.add_argument("--output", type=Path, required=True)
+    codex.add_argument("--preflight", action="store_true", help="Check startup isolation without calling the model")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output must be a new directory (evidence is never overwritten)")
+    if args.command == "codex":
+        from .codex_runner import run_codex
+        result = run_codex(args.variant, args.output, args.preflight)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
         from .validation import validate_references
         result = validate_references(args.output)

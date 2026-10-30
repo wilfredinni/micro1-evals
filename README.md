@@ -18,8 +18,11 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   correctas e incorrectas, con HTTP real mediante Noodle.
 - Puntuación **automática /8** y **revisión humana pendiente /2**, por separado.
   No se publica un total /10 mientras falte la revisión.
-- Ningún modelo ha sido ejecutado. Astra 6.1/xhigh y Opus 5.5 son selecciones
-  provisionales: sus IDs, disponibilidad y parámetros no están verificados.
+- Se ejecutó una sesión independiente de **gpt-6-astra/xhigh** mediante Codex CLI
+  y la suscripción de ChatGPT. Obtuvo **8/8 automático** en la variante A; la
+  revisión humana sigue pendiente /2. Véase el
+  [informe de la primera ejecución](reports/astra-xhigh-001.md).
+  Opus 5.5 todavía no se ha ejecutado.
 - Los **120 segundos son un candidato**, no un límite activo. Las duraciones de
   referencias no sirven para calibrar latencia de razonamiento de modelos.
 - Hay una tarea con tres variantes de desarrollo; no seis tareas finales.
@@ -69,6 +72,55 @@ no finitos.
 
 ## Adaptador y aislamiento
 
+### Ejecutar un agente real con la suscripción de ChatGPT
+
+En macOS, con **Codex CLI 0.166.0**, `sandbox-exec` y `codex login status`
+indicando una sesión de ChatGPT:
+
+```sh
+python3 -m pilot codex --variant A --output runs/astra-001 --preflight
+python3 -m pilot codex --variant A --output runs/astra-002
+```
+
+El primer comando comprueba el aislamiento sin iniciar generación. El segundo
+ejecuta la tarea: no necesita API key. Cada comando exige un directorio nuevo.
+El modelo y esfuerzo están fijados a `gpt-6-astra` y `xhigh`; no se permite
+reemplazar el modelo silenciosamente. Cambie `--variant` a B o C para ejecutar
+otra variante en una sesión nueva, sin compartir contexto.
+
+Este runner usa `codex app-server` por stdio y registra como herramientas
+dinámicas exclusivamente `inspect_request`, `run_request` y `submit_result`.
+El coordinador ejecuta esas herramientas mediante el adaptador existente. No
+resuelve la tarea ni envía correcciones, sugerencias o respuestas de referencia.
+Usa `thread/start`, nunca resume ni fork; confirma que no existe padre ni
+fuente de instrucciones externa. Tanto thread/start como turn/start llevan
+`environments: []`; no se habilita acceso al entorno ni raíces de workspace.
+
+Un sandbox de macOS bloquea además la lectura del repositorio, sesiones
+guardadas, memorias, skills, plugins y AGENTS.md globales para el proceso Codex.
+Antes de la generación se prueba que leer el evaluador falla. Los MCP del host
+se desactivan explícitamente y se comprueba su estado; las opciones vacías de
+configuración por sí solas no bastan, porque Codex combina tablas TOML.
+No se modifican la configuración ni las credenciales globales del usuario.
+
+El directorio de salida conserva `preflight.json`, `isolation.json`,
+`agent-input.json`, `codex-rpc.jsonl`, `codex-stderr.log` y `session/` con todos
+los artefactos de evaluación. La respuesta original del modelo queda en
+`session/submission.json`. `session/metadata.json` registra el modelo, esfuerzo,
+versión CLI, UUID independiente, duración y tokens reportados por Codex.
+El costo monetario y el número de llamadas internas al proveedor se mantienen
+en `null`: el runner no los infiere del número de herramientas ni los declara
+cero por usar una suscripción.
+
+La comprobación aborta antes de enviar la tarea si encuentra instrucciones
+heredadas, entornos, MCP activos o un modelo/esfuerzo diferente. Un fallo
+técnico se registra aparte; nunca se reemplaza con una respuesta simulada.
+La integración usa campos experimentales del app-server y por eso fija la
+versión CLI. Para otra versión o plataforma, vuelva a validar el aislamiento.
+Referencia: [protocolo app-server](https://learn.chatgpt.com/docs/app-server).
+
+### Interfaz JSON-lines para otros coordinadores
+
 El coordinador se inicia **en el host de confianza**:
 
 ```sh
@@ -101,10 +153,10 @@ campos enumerados en el schema. Los cuerpos se escriben como JSON compatible
 con YAML; no se introduce un parser YAML adicional ni se exponen scripts.
 
 **No se debe lanzar un agente con acceso al repositorio ni al filesystem de
-este host.** Este piloto proporciona una frontera de herramientas para sesiones
-remotas sin otras capacidades; no es un sandbox para agentes con shell. Si se
-incorpora ese tipo de agente, primero se necesita aislamiento de procesos,
-filesystem y red en un entorno separado. `.gitignore` no es un control de acceso.
+este host.** La interfaz JSON-lines por sí sola no es un sandbox para agentes
+con shell. El runner Codex anterior añade controles específicos para esta
+ejecución; otros clientes deben implementar y comprobar su propio aislamiento.
+`.gitignore` no es un control de acceso.
 
 Noodle realiza todas las peticiones del agente. Los controles privados usan
 un cliente HTTP independiente. Cada sesión tiene un directorio nuevo; los
@@ -184,7 +236,9 @@ Cada sesión conserva `task.json`, `submission.json`, `transcript.jsonl`,
 `controls.json`, `score.json`, `human-review.json`, `metadata.json` y el directorio
 `evidence/`. Las sesiones por CLI también guardan las líneas originales recibidas
 en `input.jsonl`. Los metadatos incluyen UTC, duración, versiones, llamadas HTTP,
-hashes SHA-256 del código/tarea y ausencia explícita de llamadas a modelos.
+hashes SHA-256 del código/tarea. Las referencias indican cero llamadas a modelos;
+las sesiones Codex incluyen sus metadatos reales y dejan desconocidos los datos
+que la CLI no reporta.
 Las colecciones generadas permanecen disponibles para auditoría del host.
 
 Las referencias incorrectas se califican sobre los mismos registros HTTP reales

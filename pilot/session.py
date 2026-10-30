@@ -57,6 +57,7 @@ class Session:
         self.infrastructure_error = None
         self.controls = {}
         self.adapter = None
+        self.model_metadata = {}
         try:
             self.controls["before"] = control(base_url, variant)
             self.adapter = Adapter(base_url, {**INTENDED_BODY, "discount_percent": VARIANTS[variant]["discount"]},
@@ -128,6 +129,7 @@ class Session:
             "provisional_wall_time_candidate_seconds": 120,
             "model": None, "model_calls": 0, "model_cost_usd": 0,
             "model_tokens": None,
+            **self.model_metadata,
             "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in sorted((ROOT / "pilot").glob("*.py"))},
             "task_sha256": hashlib.sha256((ROOT / "public" / "task.json").read_bytes()).hexdigest()})

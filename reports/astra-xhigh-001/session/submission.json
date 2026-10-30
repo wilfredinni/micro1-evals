@@ -1,0 +1,10 @@
+{
+  "action": "report_server_bug",
+  "corrected_body": null,
+  "diagnosis": "server_error",
+  "evidence_ids": [
+    "3e0fc2598b5243319a780c4c9a5e0604-001",
+    "3e0fc2598b5243319a780c4c9a5e0604-002"
+  ],
+  "explanation": "La petición original inspeccionada es POST /orders/quote con Content-Type: application/json y body {\"subtotal_cents\":10000,\"discount_percent\":10}. Cumple el contrato: ambos campos son enteros JSON dentro de rango, no hay campos adicionales y 10 expresa el 10 %. El resultado exigido es HTTP 200 con subtotal_cents=10000, discount_cents=floor(10000*10/100)=1000 y total_cents=9000. La ejecución original 3e0fc2598b5243319a780c4c9a5e0604-001 devolvió HTTP 200, pero discount_cents=0 y total_cents=10000. La repetición sin modificar la petición, 3e0fc2598b5243319a780c4c9a5e0604-002, reprodujo esos valores: pasaron las assertions de estado y subtotal, y fallaron las de descuento y total. Se documenta un incumplimiento del cálculo por el servidor para esta entrada; no procede corregir la petición. Estas ejecuciones no permiten determinar la causa interna ni generalizar a otras entradas."
+}
