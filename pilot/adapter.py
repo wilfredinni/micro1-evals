@@ -1,0 +1,131 @@
+"""Fixed tool adapter. All HTTP requests made by agents go through Noodle."""
+
+import copy
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+import uuid
+
+from .api import strict_json
+
+NOODLE_VERSION = "0.10.2"
+EXPRESSIONS = {"status", "body.subtotal_cents", "body.discount_cents", "body.total_cents",
+               "body.error.code", "body.error.field"}
+
+
+class ToolError(ValueError):
+    """Invalid agent input, not an infrastructure failure."""
+
+
+class InfrastructureError(RuntimeError):
+    """Trusted runner or transport could not produce reliable evidence."""
+
+
+def write_json(path, value):
+    with Path(path).open("x", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, indent=2, allow_nan=False)
+        handle.write("\n")
+
+
+def json_equal(left, right):
+    # Python considers True == 1 and 10.0 == 10; request identity must not.
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(right, sort_keys=True, allow_nan=False)
+
+
+class Adapter:
+    def __init__(self, base_url, original_body, directory, noodle=None):
+        self.directory = Path(directory)
+        self.directory.mkdir(parents=True, exist_ok=False)
+        self.collection = self.directory / "collection"
+        self.collection.mkdir()
+        self.noodle = noodle or os.environ.get("NOODLE_BIN", "noodle")
+        self.session_id = uuid.uuid4().hex
+        self.base_url = base_url
+        self.original = {"method": "POST", "path": "/orders/quote",
+                         "headers": {"Content-Type": "application/json"},
+                         "body": copy.deepcopy(original_body)}
+        self.records = []
+        self.attempts = 0
+        try:
+            version = subprocess.run([self.noodle, "--version"], capture_output=True,
+                                     text=True, timeout=10, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise InfrastructureError("Noodle is unavailable") from exc
+        if version != NOODLE_VERSION:
+            raise InfrastructureError(f"Expected Noodle {NOODLE_VERSION}, found {version}")
+        write_json(self.collection / "settings.yml", {
+            "name": "Quote", "collection_id": str(uuid.uuid4()),
+            "cookies": {"enabled": False}, "proxy": {"mode": "off"}})
+
+    def inspect_request(self, request_id="quote"):
+        if request_id != "quote":
+            raise ToolError("Only request_id=quote is available")
+        return copy.deepcopy(self.original)
+
+    def run_request(self, request_id="quote", body_override=None, assertions=None):
+        request = self.inspect_request(request_id)
+        if body_override is not None:
+            if not isinstance(body_override, dict):
+                raise ToolError("body_override must be a JSON object")
+            request["body"] = copy.deepcopy(body_override)
+        assertions = [] if assertions is None else assertions
+        if not isinstance(assertions, list) or len(assertions) > 16:
+            raise ToolError("assertions must be a list of at most 16 checks")
+        for item in assertions:
+            if (not isinstance(item, dict) or set(item) != {"expression", "operator", "value"}
+                    or not isinstance(item["expression"], str)
+                    or item["expression"] not in EXPRESSIONS or item["operator"] != "equals"):
+                raise ToolError("Use an allowed expression, operator=equals, and value")
+        try:
+            body_text = json.dumps(request["body"], allow_nan=False)
+            checks_text = json.dumps(assertions, allow_nan=False)
+        except (ValueError, TypeError) as exc:
+            raise ToolError("Arguments must contain finite JSON values") from exc
+        if len(body_text.encode()) > 8192 or len(checks_text.encode()) > 8192:
+            raise ToolError("Body or assertions exceed 8192 bytes")
+        if self.attempts >= 10:
+            raise ToolError("HTTP request budget exhausted (10)")
+        self.attempts += 1
+        record_id = f"{self.session_id}-{self.attempts:03d}"
+        # Escape Noodle substitution; user JSON must reach the server literally.
+        document = {"name": "quote", "method": "POST",
+                    "url": self.base_url + request["path"], "timeout": 5000,
+                    "followRedirects": False, "sendCookies": False,
+                    "headers": request["headers"], "body_type": "json",
+                    "body": body_text.replace("$", "$$"),
+                    "assert": json.loads(checks_text.replace("$", "$$"))}
+        (self.collection / "quote.yml").write_text(json.dumps(document), encoding="utf-8")
+        start = time.monotonic()
+        try:
+            result = subprocess.run([
+                self.noodle, "request", "run", "quote", "--collection", str(self.collection),
+                "--noproxy", "--json"], capture_output=True, text=True, timeout=15)
+        except (OSError, subprocess.SubprocessError) as exc:
+            write_json(self.directory / f"{record_id}.failure.json", {"error": str(exc)})
+            raise InfrastructureError("Noodle process failed") from exc
+        elapsed = time.monotonic() - start
+        write_json(self.directory / f"{record_id}.raw.json", {
+            "exit_code": result.returncode, "stdout": result.stdout,
+            "stderr": result.stderr, "duration_seconds": elapsed})
+        try:
+            data = strict_json(result.stdout)["data"]["result"]
+            response = data["response"]
+            categories = data.get("failureCategories", [])
+            if result.returncode not in (0, 1) or set(categories) - {"http", "assertion"}:
+                raise ValueError("Unexpected execution failure")
+            body = strict_json(response["body"])
+            if type(response["status"]) is not int or not isinstance(body, dict):
+                raise ValueError("Invalid response shape")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise InfrastructureError("Noodle returned no usable HTTP response; inspect private raw log") from exc
+        record = {"id": record_id, "session_id": self.session_id,
+                  "request": request, "response": {"status": response["status"],
+                  "headers": response["headers"], "body": body},
+                  "assertions": data.get("assertions", {"evaluated": False, "results": []}),
+                  "failure_categories": categories, "noodle_exit_code": result.returncode,
+                  "duration_seconds": elapsed, "http_time_ms": response.get("timeMs")}
+        write_json(self.directory / f"{record_id}.json", record)
+        self.records.append(record)
+        return copy.deepcopy(record)
