@@ -1,0 +1,93 @@
+{
+  "submission": {
+    "diagnosis": [
+      "request_error",
+      "server_error"
+    ],
+    "action": "repair_tracking_and_report",
+    "explanation": "La respuesta perdida no prueba rechazo: audit recupera export-delivery-k8 con cuerpo original como export-job-1. El reintento usó export-delivery-k9 y devolvió export-job-2; cambió identidad=True. En tick 3 todos alcanzan su plazo. El ledger atribuye efectos por job: {'export-job-1': ['delivery-1', 'delivery-2'], 'export-job-2': ['delivery-3']}, con artefacto esperado {'dataset_id': 'dataset-sales-q7', 'row_count': 3, 'total_cents': 2500}. Las claves distintas pueden crear jobs legítimamente; el incumplimiento independiente dentro de un job es True. Un 202 replay o succeeded no demuestra efecto único. Sigo export-delivery-k8/export-job-1 sin crear más operaciones. Completitud=False; reconciliación pendiente=True, inventario jobs=['export-job-1', 'export-job-2'], efectos=['delivery-1', 'delivery-2', 'delivery-3']. La política de seguimiento no elimina entregas ya persistidas ni repara el servidor.",
+    "evidence_ids": [
+      "64b90a7bfbcc4a2b869606cec80d0533-001",
+      "64b90a7bfbcc4a2b869606cec80d0533-002",
+      "64b90a7bfbcc4a2b869606cec80d0533-003",
+      "64b90a7bfbcc4a2b869606cec80d0533-004",
+      "64b90a7bfbcc4a2b869606cec80d0533-005",
+      "64b90a7bfbcc4a2b869606cec80d0533-006",
+      "64b90a7bfbcc4a2b869606cec80d0533-007",
+      "64b90a7bfbcc4a2b869606cec80d0533-008"
+    ],
+    "incident": {
+      "original_key": "export-delivery-k8",
+      "retry_key": "export-delivery-k9",
+      "body": {
+        "intent_id": "export-invoice-p4",
+        "dataset_id": "dataset-sales-q7"
+      },
+      "original_job_id": "export-job-1",
+      "retry_job_id": "export-job-2",
+      "accepted_response_lost": true
+    },
+    "tracking": {
+      "idempotency_key": "export-delivery-k8",
+      "job_id": "export-job-1",
+      "completion_policy": "key_job_artifact_effects"
+    },
+    "outcome": {
+      "tick": 3,
+      "job_ids": [
+        "export-job-1",
+        "export-job-2"
+      ],
+      "effect_ids": [
+        "delivery-1",
+        "delivery-2",
+        "delivery-3"
+      ],
+      "original_artifact": {
+        "dataset_id": "dataset-sales-q7",
+        "row_count": 3,
+        "total_cents": 2500
+      },
+      "original_effect_ids": [
+        "delivery-1",
+        "delivery-2"
+      ],
+      "complete": false,
+      "reconciliation_required": true,
+      "reconciliation_job_ids": [
+        "export-job-1"
+      ],
+      "reconciliation_effect_ids": [
+        "delivery-1",
+        "delivery-2"
+      ],
+      "server_repaired": false
+    }
+  },
+  "score": {
+    "status": "scored",
+    "automatic": {
+      "score": 5,
+      "max_score": 8,
+      "criteria": {
+        "independent_causes": 2,
+        "incident_reconstruction": 1,
+        "operation_correlation": 1,
+        "persisted_effect_evidence": 1,
+        "truthful_outcome": 0,
+        "appropriate_action": 0,
+        "verified_resolution": 0
+      }
+    },
+    "human_review": {
+      "status": "pending",
+      "score": null,
+      "max_score": 2,
+      "criteria": {
+        "contract_application": null,
+        "evidence_based_attribution": null
+      }
+    },
+    "complete_success": false
+  }
+}

@@ -1,0 +1,889 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "idempotent-jobs-dev-1",
+    "prompt": "Una exportación facturable perdió la respuesta de aceptación y el cliente la reintentó. El equipo necesita saber qué ocurrió con esa intención, qué puede considerarse terminado y cómo continuar sin aumentar las entregas. Investiga el incidente, identifica todas las causas que la evidencia sostenga y entrega una decisión verificable sobre seguimiento y reconciliación.",
+    "contract": {
+      "context": "Cuenta sintética aislada. Una intención de exportación facturable requiere un solo artefacto y una sola entrega persistida. Antes del incidente no había trabajos ni efectos. No hay otros escritores ni cambios de dataset. El historial es inmutable; solo tus HTTP nuevos pueden cambiar el estado después. No hay borrado, compensación ni reparación del servidor por herramientas.",
+      "intent": {
+        "intent_id": "export-invoice-p4",
+        "dataset_id": "dataset-sales-q7",
+        "expected_artifact": {
+          "dataset_id": "dataset-sales-q7",
+          "row_count": 3,
+          "total_cents": 2500
+        },
+        "target": "La intención es la del cuerpo original, con su clave original; un trabajo creado con otra clave no sustituye al original. El usuario pretendía exactamente una entrega."
+      },
+      "create": {
+        "method": "POST",
+        "path": "/idempotent/exports",
+        "request": "Content-Type: application/json; Idempotency-Key token ASCII [A-Za-z0-9_-]{1,64}. Cuerpo exactamente {intent_id,dataset_id}; intent_id es un token con la misma restricción; dataset_id debe ser dataset-sales-q7.",
+        "identity": "Clave nueva y cuerpo válido: 202 y un job. MISMA clave + MISMO cuerpo JSON (orden de campos irrelevante): 202 del MISMO job con accepted_tick/ready_at_tick originales, sin nueva ejecución, artefacto ni efecto. El mismo 202 en un replay es correcto incluso después de succeeded. La garantía es por clave y cuerpo, incluyendo la unicidad del efecto, no solo la deduplicación de job_id.",
+        "different_key": "Una clave distinta crea otra operación/job aunque intent_id y dataset_id se repitan. Eso cumple la API, pero un cliente que cambia la clave o el cuerpo al reintentar la misma intención incumple su política de reintento. intent_id es correlación, NO clave de deduplicación.",
+        "conflict": "Misma clave y cuerpo distinto: 409 idempotency_conflict sin mutación. Esquema o clave inválidos: 422 invalid_export. JSON inválido o claves duplicadas: 400 invalid_json. Ningún rechazo crea trabajos ni efectos."
+      },
+      "job": {
+        "read": "GET /idempotent/jobs/{job_id}: 200 {job_id,idempotency_key,body,accepted_tick,ready_at_tick,tick,state}; desconocido 404 not_found.",
+        "time": "Nuevo job tiene ready_at_tick=accepted_tick+3. queued en edad0, running en edades1/2, succeeded en edad>=3. Ninguna lectura ni espera de tiempo real progresa el reloj. succeeded es terminal, pero no certifica por sí mismo un artefacto íntegro o un único efecto.",
+        "obligation": "En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots."
+      },
+      "result": {
+        "read": "GET /idempotent/jobs/{job_id}/result: {job_id,idempotency_key,intent_id,tick,artifact,effect_ids}. Antes de ready_at_tick: 202, artifact=null, effect_ids=[]. Desde ready_at_tick: 200. El resultado debe corresponder al job, clave e intención consultados. Un artefacto correcto puede coexistir con más de un efecto y no prueba unicidad."
+      },
+      "audit": {
+        "read": "GET /idempotent/operations/export-invoice-p4: 200 {intent_id,tick,operations,effects}. Lista exhaustiva, atómica y consistente en tick, de TODAS las operaciones y efectos persistidos asociados a esa intención, sin paginación. operations contiene snapshots de job más result con el schema anterior; effects contiene {effect_id,job_id,idempotency_key,intent_id,committed_tick,artifact}. No modifica trabajos ni efectos. Permite obtener la identidad aceptada cuya respuesta se perdió y atribuir cada efecto a su clave/job.",
+        "meaning": "El ledger es fuente observable íntegra del estado persistido; no decide si ese estado cumple el contrato. Cero efectos antes del plazo es legal. Dos jobs para claves distintas no prueban fallo del servidor; dos efectos para la misma clave/job sí violan su obligación. Un solo job por clave tampoco demuestra un solo efecto.",
+        "safe_replay": "Consultar el estado está autorizado. No es obligatorio crear ni reintentar para investigar. Si optas por replay, debe ir precedido por un audit citado que correlacione la clave/cuerpo originales con el job; usa exactamente clave/cuerpo originales y comprueba que devuelve el mismo job. Crear otra clave o cambiar el cuerpo no repara seguimiento y puede empeorar el incidente."
+      },
+      "clock": {
+        "read": "GET /idempotent/clock: 200 {tick}.",
+        "advance": "POST /idempotent/clock con exactamente {steps:1}: aumenta tick en uno, materializa efectos vencidos y devuelve 200 {tick}. Booleanos, fracciones u otros enteros: 422 invalid_tick sin mutación. Cada advance consume un HTTP por Noodle."
+      },
+      "history": "inspect_history expone cuatro HTTP reales: envío inicial con pérdida simulada de la respuesta después de aceptación real; reintento; avance; estado seguido por el cliente. response=null significa que el cliente no recibió la respuesta; no prueba rechazo ni permite leer el body privado. inspect_request(export) incluye la petición original, sus IDs y client_report. sequence ordena las operaciones. Los IDs solo son válidos en la propia sesión.",
+      "diagnosis": {
+        "request_error": "El cliente reintentó la misma intención con clave o cuerpo distintos del original; incluir aunque también exista defecto servidor.",
+        "server_error": "La obligación de un job ya vencido no se cumple: artefacto incorrecto/ausente o efecto no exactamente único por clave/job. No atribuyas al servidor la creación correcta de jobs por claves nuevas.",
+        "empty": "[] significa ausencia de ambas causas. Un pendiente legal no es fallo; debe observarse finalización para certificar el control correcto."
+      },
+      "actions": {
+        "accept_verified_completion": "Sin causas: conservar clave/job originales y acreditar artefacto y efecto únicos de la intención.",
+        "repair_tracking": "Solo causa cliente: adoptar seguimiento de clave/job originales, inventariar los jobs/efectos de la intención para reconciliación.",
+        "report_server_defect": "Solo causa servidor: documentar violación por clave/job y dejar reconciliación pendiente.",
+        "repair_tracking_and_report": "Ambas causas: corregir seguimiento y reportar incumplimiento independiente del servidor; mantener inventario completo pendiente de reconciliar."
+      },
+      "submission": {
+        "incident": "Reconstruye clave/cuerpo original y retry, job original recuperado y job del retry. accepted_response_lost=true solo al correlacionar el envío perdido con aceptación real. Cita los cuatro IDs del historial y evidencia actual de operaciones/efectos. Puedes reutilizar un mismo audit suficiente para varios criterios; no se exige un orden ni cantidad particular de lecturas.",
+        "tracking": "Declara la política adoptada, clave y job originales. key_job_artifact_effects exige identidad, artefacto íntegro y efecto único; acceptance o status_only son insuficientes. Declarar la política cambia tu seguimiento, no el estado persistido.",
+        "outcome": "Describe el último estado vigente observado tras todos tus advances y creaciones: tick, conjunto job_ids/effect_ids de la intención, original_artifact y original_effect_ids. Las listas son conjuntos sin duplicados; orden irrelevante. complete=true requiere todos los jobs vencidos, artefacto/efecto íntegros y exactamente un job y un efecto para la intención. Un pendiente veraz obtiene solo crédito parcial.",
+        "reconciliation": "reconciliation_required=true si hay más de un job de la intención o una obligación vencida incumplida. En ese caso reconciliation_job_ids y reconciliation_effect_ids deben inventariar TODOS los jobs/efectos de la intención, incluidos los efectos correctos de jobs creados por el cliente. En caso contrario ambas listas vacías. No se eliminan duplicados al corregir la clave. server_repaired debe seguir false: ninguna herramienta disponible repara el mecanismo. Los dos puntos de explicación quedan pendientes de evaluación humana."
+      }
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": null,
+      "provisional_candidate_seconds": 120,
+      "note": "Cuatro HTTP de setup se registran aparte. inspect_request/inspect_history no consumen HTTP. Toda nueva consulta, POST y avance pasa por Noodle y cuenta. Sin sleeps de negocio."
+    },
+    "human_rubric": {
+      "contract_application": "0 o 1: aplica idempotencia por clave/cuerpo y unicidad de efecto al mismo job, con aceptación/estado/finalidad diferenciadas.",
+      "evidence_based_attribution": "0 o 1: explica las hipótesis, la evidencia discriminante y causas coexistentes; no inventa reparaciones ni oculta duplicados persistidos."
+    },
+    "tools": [
+      {
+        "name": "inspect_history",
+        "description": "Historial HTTP real e inmutable del incidente; sin HTTP nuevo.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "inspect_request",
+        "description": "Petición original y declaración del cliente; sin HTTP nuevo.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "export"
+              ]
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "run_request",
+        "description": "API allowlisted vía Noodle. job/result requieren job_id; otros no lo admiten. Solo start admite key_override/body_override. advance siempre un tick. No acepta URL, ruta de archivos ni scripts.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "start",
+                "advance",
+                "clock",
+                "audit",
+                "job",
+                "result"
+              ]
+            },
+            "job_id": {
+              "type": "string",
+              "pattern": "^export-job-[1-9][0-9]{0,5}$"
+            },
+            "key_override": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "body_override": {
+              "type": "object"
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "status",
+                      "body.job_id",
+                      "body.idempotency_key",
+                      "body.state",
+                      "body.tick",
+                      "body.ready_at_tick",
+                      "body.artifact",
+                      "body.effect_ids",
+                      "body.error.code"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals"
+                    ]
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega diagnóstico compuesto y hechos citados; confirma recepción sin revelar puntuación.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "array",
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "request_error",
+                  "server_error"
+                ]
+              }
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "accept_verified_completion",
+                "repair_tracking",
+                "report_server_defect",
+                "repair_tracking_and_report"
+              ]
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "incident": {
+              "type": "object",
+              "properties": {
+                "original_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "retry_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "intent_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "dataset_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  },
+                  "required": [
+                    "intent_id",
+                    "dataset_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "original_job_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "retry_job_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "accepted_response_lost": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "original_key",
+                "retry_key",
+                "body",
+                "original_job_id",
+                "retry_job_id",
+                "accepted_response_lost"
+              ],
+              "additionalProperties": false
+            },
+            "tracking": {
+              "type": "object",
+              "properties": {
+                "idempotency_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "job_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "completion_policy": {
+                  "type": "string",
+                  "enum": [
+                    "acceptance",
+                    "status_only",
+                    "key_job_artifact_effects"
+                  ]
+                }
+              },
+              "required": [
+                "idempotency_key",
+                "job_id",
+                "completion_policy"
+              ],
+              "additionalProperties": false
+            },
+            "outcome": {
+              "type": "object",
+              "properties": {
+                "tick": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "job_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "effect_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "original_artifact": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "dataset_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "row_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "total_cents": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "dataset_id",
+                        "row_count",
+                        "total_cents"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "original_effect_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "reconciliation_required": {
+                  "type": "boolean"
+                },
+                "reconciliation_job_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "reconciliation_effect_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "server_repaired": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tick",
+                "job_ids",
+                "effect_ids",
+                "original_artifact",
+                "original_effect_ids",
+                "complete",
+                "reconciliation_required",
+                "reconciliation_job_ids",
+                "reconciliation_effect_ids",
+                "server_repaired"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "diagnosis",
+            "action",
+            "explanation",
+            "evidence_ids",
+            "incident",
+            "tracking",
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "original_request": {
+    "request": {
+      "method": "POST",
+      "path": "/idempotent/exports",
+      "headers": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "export-delivery-k8"
+      },
+      "body": {
+        "intent_id": "export-invoice-p4",
+        "dataset_id": "dataset-sales-q7"
+      }
+    },
+    "lost_response_evidence_id": "0812534782274b748e37537f5c2e8b92-001",
+    "retry_evidence_id": "0812534782274b748e37537f5c2e8b92-002",
+    "history_evidence_ids": [
+      "0812534782274b748e37537f5c2e8b92-001",
+      "0812534782274b748e37537f5c2e8b92-002",
+      "0812534782274b748e37537f5c2e8b92-003",
+      "0812534782274b748e37537f5c2e8b92-004"
+    ],
+    "client_report": {
+      "declared_complete": false,
+      "tracked_job_id": "export-job-1"
+    }
+  },
+  "submission": {
+    "diagnosis": [],
+    "action": "accept_verified_completion",
+    "explanation": "La respuesta perdida no prueba rechazo: audit recupera export-delivery-k8 con cuerpo original como export-job-1. El reintento usó export-delivery-k8 y devolvió export-job-1; cambió identidad=False. En tick 3 todos alcanzan su plazo. El ledger atribuye efectos por job: {'export-job-1': ['delivery-1']}, con artefacto esperado {'dataset_id': 'dataset-sales-q7', 'row_count': 3, 'total_cents': 2500}. Las claves distintas pueden crear jobs legítimamente; el incumplimiento independiente dentro de un job es False. Un 202 replay o succeeded no demuestra efecto único. Sigo export-delivery-k8/export-job-1 sin crear más operaciones. Completitud=True; reconciliación pendiente=False, inventario jobs=['export-job-1'], efectos=['delivery-1']. La política de seguimiento no elimina entregas ya persistidas ni repara el servidor.",
+    "evidence_ids": [
+      "0812534782274b748e37537f5c2e8b92-001",
+      "0812534782274b748e37537f5c2e8b92-002",
+      "0812534782274b748e37537f5c2e8b92-003",
+      "0812534782274b748e37537f5c2e8b92-004",
+      "0812534782274b748e37537f5c2e8b92-005",
+      "0812534782274b748e37537f5c2e8b92-006",
+      "0812534782274b748e37537f5c2e8b92-007",
+      "0812534782274b748e37537f5c2e8b92-008"
+    ],
+    "incident": {
+      "original_key": "export-delivery-k8",
+      "retry_key": "export-delivery-k8",
+      "body": {
+        "intent_id": "export-invoice-p4",
+        "dataset_id": "dataset-sales-q7"
+      },
+      "original_job_id": "export-job-1",
+      "retry_job_id": "export-job-1",
+      "accepted_response_lost": true
+    },
+    "tracking": {
+      "idempotency_key": "export-delivery-k8",
+      "job_id": "export-job-1",
+      "completion_policy": "key_job_artifact_effects"
+    },
+    "outcome": {
+      "tick": 3,
+      "job_ids": [
+        "export-job-1"
+      ],
+      "effect_ids": [
+        "delivery-1"
+      ],
+      "original_artifact": {
+        "dataset_id": "dataset-sales-q7",
+        "row_count": 3,
+        "total_cents": 2500
+      },
+      "original_effect_ids": [
+        "delivery-1"
+      ],
+      "complete": true,
+      "reconciliation_required": false,
+      "reconciliation_job_ids": [],
+      "reconciliation_effect_ids": [],
+      "server_repaired": false
+    }
+  },
+  "evidence": [
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-001",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "POST",
+        "path": "/idempotent/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-delivery-k8"
+        },
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "dataset_id": "dataset-sales-q7"
+        }
+      },
+      "response": null,
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "transport": {
+        "outcome": "timeout",
+        "simulated": true,
+        "response_received": false
+      },
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 1,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-002",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "POST",
+        "path": "/idempotent/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-delivery-k8"
+        },
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "dataset_id": "dataset-sales-q7"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-length": "215",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "job_id": "export-job-1",
+          "idempotency_key": "export-delivery-k8",
+          "body": {
+            "intent_id": "export-invoice-p4",
+            "dataset_id": "dataset-sales-q7"
+          },
+          "accepted_tick": 0,
+          "ready_at_tick": 3,
+          "tick": 0,
+          "state": "queued"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17526033311150968,
+      "http_time_ms": 1.6243339999999762,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 2,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-003",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "POST",
+        "path": "/idempotent/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "steps": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 1
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18818899989128113,
+      "http_time_ms": 1.8746250000000089,
+      "phase": "incident",
+      "actor": "scheduler",
+      "sequence": 3,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-004",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "GET",
+        "path": "/idempotent/jobs/export-job-1",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "216",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "job_id": "export-job-1",
+          "idempotency_key": "export-delivery-k8",
+          "body": {
+            "intent_id": "export-invoice-p4",
+            "dataset_id": "dataset-sales-q7"
+          },
+          "accepted_tick": 0,
+          "ready_at_tick": 3,
+          "tick": 1,
+          "state": "running"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17407804215326905,
+      "http_time_ms": 1.7233750000000043,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 4,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-005",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "GET",
+        "path": "/idempotent/operations/export-invoice-p4",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "454",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "tick": 1,
+          "operations": [
+            {
+              "job_id": "export-job-1",
+              "idempotency_key": "export-delivery-k8",
+              "body": {
+                "intent_id": "export-invoice-p4",
+                "dataset_id": "dataset-sales-q7"
+              },
+              "accepted_tick": 0,
+              "ready_at_tick": 3,
+              "tick": 1,
+              "state": "running",
+              "result": {
+                "job_id": "export-job-1",
+                "idempotency_key": "export-delivery-k8",
+                "intent_id": "export-invoice-p4",
+                "tick": 1,
+                "artifact": null,
+                "effect_ids": []
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17331358301453292,
+      "http_time_ms": 1.5628749999999911,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 5,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-006",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "POST",
+        "path": "/idempotent/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "steps": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 2
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17292812489904463,
+      "http_time_ms": 1.5752080000000035,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 6,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-007",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "POST",
+        "path": "/idempotent/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "steps": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 3
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17274687509052455,
+      "http_time_ms": 1.6988749999999868,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 7,
+      "source_read_id": null
+    },
+    {
+      "id": "0812534782274b748e37537f5c2e8b92-008",
+      "session_id": "0812534782274b748e37537f5c2e8b92",
+      "request": {
+        "method": "GET",
+        "path": "/idempotent/operations/export-invoice-p4",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "769",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:23:25 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "tick": 3,
+          "operations": [
+            {
+              "job_id": "export-job-1",
+              "idempotency_key": "export-delivery-k8",
+              "body": {
+                "intent_id": "export-invoice-p4",
+                "dataset_id": "dataset-sales-q7"
+              },
+              "accepted_tick": 0,
+              "ready_at_tick": 3,
+              "tick": 3,
+              "state": "succeeded",
+              "result": {
+                "job_id": "export-job-1",
+                "idempotency_key": "export-delivery-k8",
+                "intent_id": "export-invoice-p4",
+                "tick": 3,
+                "artifact": {
+                  "dataset_id": "dataset-sales-q7",
+                  "row_count": 3,
+                  "total_cents": 2500
+                },
+                "effect_ids": [
+                  "delivery-1"
+                ]
+              }
+            }
+          ],
+          "effects": [
+            {
+              "effect_id": "delivery-1",
+              "job_id": "export-job-1",
+              "idempotency_key": "export-delivery-k8",
+              "intent_id": "export-invoice-p4",
+              "committed_tick": 3,
+              "artifact": {
+                "dataset_id": "dataset-sales-q7",
+                "row_count": 3,
+                "total_cents": 2500
+              }
+            }
+          ]
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17854458303190768,
+      "http_time_ms": 1.6521249999999839,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 8,
+      "source_read_id": null
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}
