@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from .api import serve, strict_json
-from .session import Session, public_task
+from .session import Session, public_task, task_variants
 
 
 def main():
@@ -26,11 +26,13 @@ def main():
     calibrate.add_argument("--repetitions", type=int, default=5)
     calibrate.add_argument("--time-limit", type=float, default=120)
     for command in (session, validate, codex, calibrate):
-        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness"], default="discount")
+        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness", "auth_cache", "idempotent_jobs", "live_pagination"], default="discount")
     review = sub.add_parser("review", help="Prepare a non-blind human review packet without assigning scores")
     review.add_argument("--batch", type=Path, required=True)
     review.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if hasattr(args, "variant") and args.variant not in task_variants(args.task):
+        parser.error("This task only defines variants A and B")
     if args.output.exists():
         parser.error("output must be a new directory (evidence is never overwritten)")
     if hasattr(args, "time_limit") and (not math.isfinite(args.time_limit) or args.time_limit <= 0):
@@ -50,7 +52,13 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
-        if args.task == "authorization":
+        if args.task == "auth_cache":
+            from .auth_cache_validation import validate_references
+        elif args.task == "idempotent_jobs":
+            from .idempotent_jobs_validation import validate_references
+        elif args.task == "live_pagination":
+            from .live_pagination_validation import validate_references
+        elif args.task == "authorization":
             from .authorization_validation import validate_references
         elif args.task == "async_jobs":
             from .async_jobs_validation import validate_references
@@ -87,6 +95,15 @@ def main():
     elif args.task == "cache_freshness":
         from .cache_freshness import CacheSession, serve_cache
         session_type, server = CacheSession, serve_cache(args.variant)
+    elif args.task == "auth_cache":
+        from .auth_cache import AuthCacheSession, serve_auth_cache
+        session_type, server = AuthCacheSession, serve_auth_cache(args.variant)
+    elif args.task == "idempotent_jobs":
+        from .idempotent_jobs import IdempotentJobsSession, serve_idempotent_jobs
+        session_type, server = IdempotentJobsSession, serve_idempotent_jobs(args.variant)
+    elif args.task == "live_pagination":
+        from .live_pagination import LivePaginationSession, serve_live_pagination
+        session_type, server = LivePaginationSession, serve_live_pagination(args.variant)
     with server as url:
         runner = session_type(args.variant, url, args.output)
         print(json.dumps({"task": public_task(args.task)}, ensure_ascii=False), flush=True)

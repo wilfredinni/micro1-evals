@@ -41,6 +41,8 @@ class IdempotencyTests(unittest.TestCase):
             session = OrdersSession("C", url, Path(directory) / "session")
             history = session.dispatch("inspect_history", {})
             self.assertIsNone(history[0]["response"])
+            for key in ("failure_categories", "noodle_exit_code", "http_time_ms", "duration_seconds"):
+                self.assertNotIn(key, history[0])
             self.assertEqual(history[0]["transport"]["outcome"], "timeout")
             self.assertIsNone(session.infrastructure_error)
             raw = json.loads((session.adapter.directory / (history[0]["id"] + ".raw.json")).read_text())

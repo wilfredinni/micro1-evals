@@ -17,7 +17,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def task_path(task_name="discount"):
-    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json", "pagination": "pagination.json", "authorization": "authorization.json", "async_jobs": "async_jobs.json", "cache_freshness": "cache_freshness.json"}[task_name]
+    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json", "pagination": "pagination.json", "authorization": "authorization.json", "async_jobs": "async_jobs.json", "cache_freshness": "cache_freshness.json", "auth_cache": "auth_cache.json", "idempotent_jobs": "idempotent_jobs.json", "live_pagination": "live_pagination.json"}[task_name]
+
+
+def task_variants(task_name):
+    return "AB" if task_name in ("auth_cache", "idempotent_jobs", "live_pagination") else "ABC"
 
 
 def public_task(task_name="discount"):

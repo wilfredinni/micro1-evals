@@ -172,12 +172,15 @@ class Adapter:
                   "failure_categories": categories, "noodle_exit_code": result.returncode,
                   "duration_seconds": elapsed, "http_time_ms": response.get("timeMs")}
         if mask_response:
-            if response["status"] != 201:
-                raise InfrastructureError("Cannot simulate a lost creation response without a confirmed creation")
+            if response["status"] not in (201, 202):
+                raise InfrastructureError("Cannot simulate a lost response without confirmed creation or acceptance")
             # Deterministic client-delivery fault, not a fabricated Noodle transport failure.
             record["response"] = None
             record["transport"] = {"outcome": "timeout", "simulated": True, "response_received": False}
             record["assertions"] = {"evaluated": False, "results": []}
+            # Internal transport success is private when client delivery was lost.
+            for key in ("failure_categories", "noodle_exit_code", "http_time_ms", "duration_seconds"):
+                record.pop(key, None)
         if self.setup_attempts:
             record["phase"] = phase
         record.update(context)

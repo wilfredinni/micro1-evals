@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .adapter import write_json
 from .codex_runner import EFFORT, MODEL, run_codex
-from .session import ROOT
+from .session import ROOT, task_variants
 
 
 def source_hashes():
@@ -20,9 +20,9 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     frozen = source_hashes()
-    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-", "authorization": "AUTH-", "async_jobs": "ASYNC-", "cache_freshness": "CACHE-"}[task_name]
+    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-", "authorization": "AUTH-", "async_jobs": "ASYNC-", "cache_freshness": "CACHE-", "auth_cache": "AC-", "idempotent_jobs": "IJ-", "live_pagination": "LP-"}[task_name]
     plan = [{"id": f"{prefix}{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
-            for repetition in range(1, repetitions + 1) for variant in "ABC"]
+            for repetition in range(1, repetitions + 1) for variant in task_variants(task_name)]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
         "model": MODEL, "effort": EFFORT, "task_name": task_name, "development_only": True, "time_limit_seconds": time_limit,
         "time_limit_status": "provisional_calibration", "http_request_limit": 10,
@@ -61,7 +61,7 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     write_json(output / "results.json", {"attempts": completed, "not_started": plan[len(completed):],
                                           "stop_reason": stop_reason})
     lines = ["# Calibración gpt-6-astra / xhigh", "",
-             f"Tarea de desarrollo: {task_name}; las tres variantes pertenecen a una sola tarea.", "",
+             f"Caso de desarrollo: {task_name}; {len(task_variants(task_name))} variantes pertenecen al mismo caso.", "",
              f"Límite provisional: {time_limit:g} s; presupuesto: 10 HTTP; {repetitions} repeticiones planificadas por variante.",
              "Los tres intentos originales quedan fuera de esta tanda. Revisión humana pendiente en todos los nuevos intentos.", "",
              "| Intento | Diagnóstico | Automática /8 | Duración agente (s) | HTTP | Terminación |",
@@ -69,7 +69,12 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     for row in completed:
         duration = "—" if row["duration_seconds"] is None else f"{row['duration_seconds']:.3f}"
         score = "—" if row["automatic"]["score"] is None else str(row["automatic"]["score"])
-        lines.append(f"| [{row['id']}]({row['id']}/attempt-result.json) | {row['diagnosis'] or 'Sin entrega'} | {score} | {duration} | {row['http_calls']} | {row['termination']['status']} |")
+        diagnosis = row["diagnosis"]
+        if isinstance(diagnosis, list):
+            diagnosis = ", ".join(diagnosis) if diagnosis else "Sin defectos observados"
+        elif diagnosis is None:
+            diagnosis = "Sin entrega"
+        lines.append(f"| [{row['id']}]({row['id']}/attempt-result.json) | {diagnosis} | {score} | {duration} | {row['http_calls']} | {row['termination']['status']} |")
     lines += ["", "Duración medida desde turn/start hasta terminación; excluye preparación y controles posteriores.",
               "Los directorios conservan entradas, conversación y evidencia parcial; no hay reintentos del coordinador.",
               "Los costos monetarios no están reportados por la CLI. No se infiere un costo cero.",

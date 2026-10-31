@@ -18,7 +18,7 @@ import tomllib
 
 from .adapter import BudgetExhausted, InfrastructureError, UnresolvedInterruption, write_json
 from .api import serve
-from .session import ROOT, Session, public_task
+from .session import ROOT, Session, public_task, task_variants
 
 MODEL = "gpt-6-astra"
 EFFORT = "xhigh"
@@ -323,6 +323,8 @@ def _manual_signal(signum, frame):
 
 
 def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="discount"):
+    if variant not in task_variants(task_name):
+        raise ValueError("Variant is not defined for this task")
     if not math.isfinite(time_limit) or time_limit <= 0:
         raise ValueError("time_limit must be finite and positive")
     output = Path(output).resolve()
@@ -357,7 +359,19 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
             metadata["codex_thread_id"] = thread_id
             task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            if task_name == "authorization":
+            if task_name == "auth_cache":
+                from .auth_cache import AuthCacheSession, serve_auth_cache
+                url = stack.enter_context(serve_auth_cache(variant))
+                session = AuthCacheSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "idempotent_jobs":
+                from .idempotent_jobs import IdempotentJobsSession, serve_idempotent_jobs
+                url = stack.enter_context(serve_idempotent_jobs(variant))
+                session = IdempotentJobsSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "live_pagination":
+                from .live_pagination import LivePaginationSession, serve_live_pagination
+                url = stack.enter_context(serve_live_pagination(variant))
+                session = LivePaginationSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "authorization":
                 from .authorization import AuthorizationSession, serve_authorization
                 url = stack.enter_context(serve_authorization(variant))
                 session = AuthorizationSession(variant, url, output / "session", task=runtime_task)

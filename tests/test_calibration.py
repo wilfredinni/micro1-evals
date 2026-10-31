@@ -162,5 +162,45 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(len(json.loads((output / "results.json").read_text())["attempts"]), 6)
 
 
+class CompoundPlanTests(unittest.TestCase):
+    def test_compound_pairs_keep_both_attempts_and_multiple_diagnoses(self):
+        from pilot.calibration import calibrate
+        for task in ("auth_cache", "idempotent_jobs", "live_pagination"):
+            calls = []
+            def run(variant, output, time_limit, task_name):
+                self.assertEqual(task_name, task)
+                calls.append(variant)
+                output.mkdir()
+                session = output / "session"
+                session.mkdir()
+                (session / "submission.json").write_text(json.dumps({"diagnosis": ["client_context", "cache_scope"] if variant == "A" else []}))
+                score = {"automatic": {"score": 8, "max_score": 8},
+                         "human_review": {"status": "pending", "score": None, "max_score": 2},
+                         "termination": {"status": "completed"}}
+                (output / "attempt-result.json").write_text(json.dumps({"metadata": {
+                    "attempt_duration_seconds": 1}, "score": score}))
+                return score
+            with self.subTest(task=task), tempfile.TemporaryDirectory() as directory, patch("pilot.calibration.run_codex", side_effect=run):
+                output = Path(directory) / "batch"
+                self.assertEqual(calibrate(output, repetitions=1, task_name=task), 0)
+                result = json.loads((output / "results.json").read_text())
+                self.assertEqual(calls, ["A", "B"])
+                self.assertEqual(result["not_started"], [])
+                self.assertEqual(result["attempts"][0]["diagnosis"], ["client_context", "cache_scope"])
+                self.assertEqual(result["attempts"][1]["diagnosis"], [])
+                self.assertIn("Sin defectos observados", (output / "RESULTS.md").read_text())
+                self.assertNotIn("Sin entrega", (output / "RESULTS.md").read_text())
+                self.assertTrue(all(r["human_review"]["score"] is None for r in result["attempts"]))
+
+    def test_undefined_compound_variant_fails_before_startup(self):
+        for task in ("auth_cache", "idempotent_jobs", "live_pagination"):
+            with self.subTest(task=task), tempfile.TemporaryDirectory() as directory, patch("pilot.codex_runner.Client") as client:
+                output = Path(directory) / "attempt"
+                with self.assertRaisesRegex(ValueError, "Variant"):
+                    run_codex("C", output, task_name=task)
+                client.assert_not_called()
+                self.assertFalse(output.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
