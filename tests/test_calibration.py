@@ -196,8 +196,9 @@ class CompoundPlanTests(unittest.TestCase):
         for task in ("auth_cache", "idempotent_jobs", "live_pagination"):
             with self.subTest(task=task), tempfile.TemporaryDirectory() as directory, patch("pilot.codex_runner.Client") as client:
                 output = Path(directory) / "attempt"
-                with self.assertRaisesRegex(ValueError, "Variant"):
-                    run_codex("C", output, task_name=task)
+                for invalid in ("C", "AB", "", None):
+                    with self.subTest(variant=invalid), self.assertRaisesRegex(ValueError, "Variant"):
+                        run_codex(invalid, output, task_name=task)
                 client.assert_not_called()
                 self.assertFalse(output.exists())
 

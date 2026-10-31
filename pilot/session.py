@@ -21,7 +21,7 @@ def task_path(task_name="discount"):
 
 
 def task_variants(task_name):
-    return "AB" if task_name in ("auth_cache", "idempotent_jobs", "live_pagination") else "ABC"
+    return ("A", "B") if task_name in ("auth_cache", "idempotent_jobs", "live_pagination") else ("A", "B", "C")
 
 
 def public_task(task_name="discount"):
