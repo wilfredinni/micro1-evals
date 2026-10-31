@@ -11,6 +11,11 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 
 ## Estado y resultados
 
+- **62 intentos con revisión humana completada; ninguno pendiente.** Carlos aprobó las
+  [seis revisiones históricas v1/v2](reports/resume-regression-v1-v2-human-review-001/REPORT.md),
+  no ciegas: contrato 1/1 y atribución 1/1. Totales v1 **10, 2, 10/10** y v2 **10, 6, 10/10**.
+  Las notas automáticas y los resultados semánticos originales se conservan.
+
 - Nueva capacidad: [generación de colecciones de contrato](SUITE-GENERATION.md), separada de las escalas históricas.
   La [tanda de nueve sesiones](reports/suite-generation-development-001/REPORT-reviewed.md) obtuvo **9/9 éxitos automáticos**:
   18 controles correctos aprobados y 54 casos defectuosos detectados, sin falsos positivos.
@@ -23,23 +28,23 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 - [Cierre de confirmación de regresiones](reports/resume-regression-confirmation-001/REPORT-reviewed.md):
   la auditoría confirmó los falsos positivos originales y una omisión material de documentación en v2.
   V3 explicita las reglas de campos ausentes/null; cinco intentos prefijados obtuvieron **8, 8, 8, 8, 8 /8**.
-  V1 y v2 conservan sus notas originales y seis revisiones pendientes. Carlos aprobó los cinco v3: **10/10**, en revisión no ciega.
+  V1 y v2 conservan sus notas originales; sus seis revisiones humanas están aprobadas. Carlos aprobó los cinco v3: **10/10**, en revisión no ciega.
   [Respuestas y evidencia de confirmación](reports/resume-regression-astra-xhigh-003-confirmation-human-review/index-reviewed.html).
-- [Protocolo v2 de regresiones](reports/resume-regression-protocol-v2-001/REPORT.md): esquema completo,
+- [Protocolo v2 de regresiones](reports/resume-regression-protocol-v2-001/REPORT-reviewed.md): esquema completo,
   errores por campo, diez HTTP y240s provisionales; mismo objetivo y rúbrica semántica.
   Las tres entregas nuevas fueron aceptadas: **8/8,4/8,8/8**, sin agotar presupuesto.
   El4/8 corresponde a falsos positivos contra la implementación corregida por leer hijos de null.
-  [Sus revisiones humanas siguen pendientes](reports/resume-regression-astra-xhigh-002-human-review/index.html).
-  V1 conserva8/0/8 y sus tres revisiones pendientes; su plan no ejecutado es semánticamente **no evaluado**.
+  [Sus revisiones humanas están aprobadas](reports/resume-regression-astra-xhigh-002-human-review/index-reviewed.html): 2/2 cada una.
+  V1 conserva8/0/8 y sus tres revisiones aprobadas con 2/2; su plan no ejecutado es semánticamente **no evaluado**.
   Esquema y tiempo cambiaron juntos: no se puede atribuir una mejora causal por separado.
 
 - Nueva capacidad separada: [diseño de una regresión de reanudación](RESUME-REGRESSION.md).
-  La [tanda de tres sesiones](reports/resume-regression-development-001/REPORT.md) obtuvo **8/8, 0/8 y 8/8**.
+  La [tanda de tres sesiones](reports/resume-regression-development-001/REPORT-reviewed.md) obtuvo **8/8, 0/8 y 8/8**.
   La segunda entrega fue rechazada por assertions serializadas como cadenas y agotó los 120 segundos;
   no ejecutó replays y no se excluye como infraestructura. Las otras dos regresiones distinguen
   versiones defectuosa/corregida y detectan omisiones y duplicados en datos equivalentes.
   Se conservan también los rechazos y la imprecisión del esquema observada;
-  [revisión humana de las tres pendiente](reports/resume-regression-astra-xhigh-001-human-review/index-with-rejected.html).
+  [revisión humana de las tres aprobada](reports/resume-regression-astra-xhigh-001-human-review/index-reviewed.html).
   Pasaron 103 tests, 35 controles HTTP, revisión independiente y aislamiento antes de congelar.
   Las notas de `regression_design` se mantienen separadas de `api_diagnosis`.
 
@@ -152,7 +157,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** en cada intento.
   Se añadieron razones y doce fragmentos verificados, conservando originales y
   puntuaciones automáticas. Las nueve aprobaciones previas se mantienen sin duplicar.
-- El resumen actual reúne **53 intentos reales: 47 aprobados por Carlos (42 de diagnóstico y cinco de confirmación v3), con seis revisiones históricas de regresiones pendientes**.
+- El resumen actual reúne **62 intentos reales con revisión completada y ninguno pendiente**: 42 de diagnóstico y 11 de regresiones aprobados por Carlos en sus rúbricas; nueve colecciones revisadas sin escala numérica.
   Hay siete familias y tres casos compuestos dentro de ellas; las variantes no
   son tareas independientes ni forman un conjunto final reservado. Los aciertos
   se conservan y no demuestran una limitación de los modelos frontier.

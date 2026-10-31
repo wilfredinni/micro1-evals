@@ -26,46 +26,23 @@ La [verificación de esta revisión](human-review-6-verification.json) comprueba
 
 ## Capacidad separada: diseño de regresiones
 
-Se añadieron **tres intentos de una única tarea de desarrollo**, inspirada en un incidente de reanudación de importaciones. Al cierre de v1 había **45 intentos: 42 aprobados de diagnóstico y 3 con revisión humana pendiente**. Las puntuaciones de ambas capacidades no se suman.
+Una tarea de desarrollo con **11 intentos**, separados por protocolo: tres v1, tres exploratorios v2 y cinco de confirmación v3. Carlos completó las once revisiones, no ciegas. Se conservan las puntuaciones automáticas originales; no se suman entre versiones ni capacidades.
 
-| Intento | Automático /8 | HTTP exploración | Segundos agente | Terminación | Humano /2 |
-|---|---:|---:|---:|---|---|
-| RR-A-01 | 8 | 9 | 106.964 | completed | Pendiente |
-| RR-A-02 | 0 | 10 | 120.005 | budget_exhausted | Pendiente |
-| RR-A-03 | 8 | 9 | 106.345 | completed | Pendiente |
+| Protocolo | Intentos | Automático /8 por intento | Humano /2 por intento | Total /10 por intento | Semántica |
+|---|---:|---|---|---|---|
+| v1, 120 s | 3 | 8, 0, 8 | 2, 2, 2 | 10, 2, 10 | Pasa; no evaluado; pasa |
+| v2, 240 s | 3 | 8, 4, 8 | 2, 2, 2 | 10, 6, 10 | Pasa; falla en corregida; pasa |
+| v3, 240 s, confirmación | 5 | 8, 8, 8, 8, 8 | 2, 2, 2, 2, 2 | 10, 10, 10, 10, 10 | Cinco regresiones pasan los controles congelados |
 
-RR-A-01 y RR-A-03 entregaron regresiones aceptadas que detectaron la implementación defectuosa y pasaron la corregida con ambos juegos de datos. Detectaron también los tres controles de cobertura/duplicación. RR-A-02 presentó assertions como cadenas JSON, recibió un rechazo y agotó el tiempo sin entrega aceptada: su 0/8 original se conserva; no es un fallo semántico demostrado ni se excluye como infraestructura. RR-A-03 corrigió ese mismo formato durante su propio turno.
+Los seis pendientes históricos de v1/v2 fueron aprobados por Carlos: contrato 1/1 y atribución 1/1, documentados en [seis decisiones y doce fragmentos verificados](resume-regression-v1-v2-human-review-001/human-review-carlos.json). [Informe de aprobación](resume-regression-v1-v2-human-review-001/REPORT.md), [explicaciones y evidencia v1](resume-regression-astra-xhigh-001-human-review/index-reviewed.html) y [v2](resume-regression-astra-xhigh-002-human-review/index-reviewed.html). Las cinco decisiones v3 permanecen sin cambios.
 
-El esquema de herramienta no declara el tipo de cada elemento de assertions; contrato y validador sí exigen objetos. La contribución de esa imprecisión al error no está demostrada. Los límites siguen provisionales. [Informe y límites](resume-regression-development-001/REPORT.md), [auditoría](resume-regression-development-001/model-audit.json) y [revisión humana completa, incluidas propuestas rechazadas](resume-regression-astra-xhigh-001-human-review/index-with-rejected.html).
+**RR-A-02 v1 conserva 0/8 automático y semántica «no evaluado»**: la propuesta fue rechazada y agotó el presupuesto sin entrega aceptada ni replays. Los 2/2 humanos valoran su explicación y evidencia exploratoria conservadas; no validan ni corrigen el plan rechazado. La [auditoría de formato](resume-regression-protocol-v2-001/RR-A-02-audit.md) documenta el esquema incompleto y unos 8,1–8,3 segundos restantes tras el rechazo.
 
-Las seis aprobaciones compuestas ya estaban registradas; se verificaron sus doce fragmentos y no se crearon decisiones duplicadas. La nueva revisión no ciega sigue pendiente, con contrato /1 y atribución /1 sin asignar.
+**RR-A-02 v2 conserva 4/8 y sus falsos positivos en las implementaciones corregidas**; total con revisión humana 6/10. La [auditoría posterior](resume-regression-confirmation-001/RR-A-02-v2-audit.md) confirmó las assertions que leían hijos de error:null y una omisión material de esa regla pública: no se atribuye el resultado exclusivamente al modelo. No se recalifica retrospectivamente.
 
-## Protocolo v2 de la misma tarea de regresiones
+V3 incorporó la regla general antes de los cinco intentos prefijados; todos obtuvieron 8/8 y después 2/2 humano, sin agotamientos ni incidencias de infraestructura. [Informe y revisión v3 conservados](resume-regression-confirmation-001/REPORT-reviewed.md). V1 tuvo un agotamiento; v2 ninguno. Las diferencias de esquema, documentación y tiempo impiden atribuir causalmente una mejora a un factor aislado. Los tiempos siguen provisionales.
 
-**48 intentos en total: 42 de diagnóstico aprobados y 6 de regresiones pendientes de revisión humana.** La tanda v1 conserva 8/0/8; su segundo plan no fue ejecutado: resultado semántico **no evaluado**.
-
-| Protocolo | Entregas aceptadas | Resultado semántico por repetición | Agotamientos | Automático /8 | Humano |
-|---|---:|---|---:|---|---|
-| v1, 120 s |2/3|Pasa; no evaluado; pasa|1|8,0,8|Tres pendientes /2|
-| v2, 240 s |3/3|Pasa; falla en corregida; pasa|0|8,4,8|Tres pendientes /2|
-
-La [auditoría original](resume-regression-protocol-v2-001/RR-A-02-audit.md) identifica un esquema incompleto y unos 8,1–8,3 s disponibles tras el rechazo. El formato se corrigió y se validó antes de congelar v2. El segundo plan de v2 sí se ejecutó, pero sus assertions leían hijos de error cuando error era null; también falló en ambas implementaciones corregidas. Ese comportamiento se confirmó con la herramienta pública, sin modelos.
-
-[Informe v2 y comparación](resume-regression-protocol-v2-001/REPORT.md) · [Revisión humana v2 pendiente](resume-regression-astra-xhigh-002-human-review/index.html). La nueva versión cambió esquema/ejemplo/feedback y tiempo a la vez: **no permite atribuir una mejora causal a cada factor por separado**. Las tres sesiones terminaron antes de 120 s, pero esa observación tampoco aísla el efecto del presupuesto declarado. No se combinan puntuaciones entre capacidades o versiones del protocolo.
-
-## Confirmación de la tarea de regresiones: protocolo v3
-
-**53 intentos totales: 47 revisados (42 de diagnóstico y cinco de confirmación v3) y seis revisiones históricas de regresiones pendientes.** V1 conserva 8/0/8 y v2 conserva 8/4/8. El segundo intento v1 sigue semánticamente no evaluado.
-
-La auditoría reprodujo los ocho falsos positivos de RR-A-02 v2 en cada corregida, pero identificó una **omisión material de la regla pública de rutas ausentes/null**. El comportamiento era observable, pero no estaba definido inequívocamente. Se conserva el resultado histórico y se limita su interpretación; no se atribuye exclusivamente al modelo.
-
-Se preparó y congeló v3 con esa regla general, sin cambiar esquema, enunciado, ejecución ni rúbrica. Los cinco intentos fijados previamente completaron la tanda: **8, 8, 8, 8, 8 /8**, con 0 agotamientos y 0 incidencias de infraestructura. Se mantienen separados de los tres exploratorios v2.
-
-[Informe de cierre](resume-regression-confirmation-001/REPORT-reviewed.md) · [Auditoría exacta de RR-A-02 v2](resume-regression-confirmation-001/RR-A-02-v2-audit.md) · [Cinco revisiones humanas aprobadas por Carlos](resume-regression-astra-xhigh-003-confirmation-human-review/index-reviewed.html). La comparación no es una réplica exacta ni una estimación causal del efecto de la aclaración.
-
-## Aprobación humana de la confirmación v3
-
-Carlos aprobó los cinco intentos RR-A-01 a RR-A-05 en revisión **no ciega**: contrato 1/1, atribución 1/1, humano 2/2, automático original 8/8 y total 10/10 por intento. El [registro](resume-regression-confirmation-001/human-review-carlos.json) contiene razones y diez fragmentos literales verificados. Las seis revisiones v1/v2 siguen pendientes y sus puntuaciones originales se conservan. No se ejecutaron modelos ni se recalcularon puntuaciones automáticas.
+Las respuestas, puntuaciones, paquetes e informes originales quedan intactos, incluidos sus estados pendientes históricos. Esta actualización solo registra las decisiones humanas y deriva los totales; no ejecuta modelos ni regresiones. Los resúmenes anteriores están archivados junto al registro de aprobación.
 
 ## Capacidad separada: generación de colecciones
 
@@ -73,7 +50,7 @@ La tanda nueva completó **nueve sesiones, tres por familia**, con gpt-6-astra/x
 
 Se conservan seis peticiones exploratorias rechazadas y cuatro propuestas de colección rechazadas por formato que el agente corrigió dentro de sus sesiones; sus resultados semánticos previos eran no evaluados. Cero reintentos del coordinador. Carlos completó las nueve revisiones humanas nuevas, no ciegas y sin puntuaciones numéricas asignadas.
 
-El total actual es **62 intentos: 56 revisados y seis pendientes** (los seis históricos de regresiones v1/v2). No se agregan puntuaciones entre capacidades.
+El total actual es **62 intentos: 62 revisados y ninguno pendiente**. No se agregan puntuaciones entre capacidades.
 
 [Informe y límites](suite-generation-development-001/REPORT-reviewed.md) · [Colecciones y evidencia para revisión](suite-generation-astra-xhigh-001-human-review/index-reviewed.html) · [Inventario de entrega](suite-generation-development-001/HACKATHON-INVENTORY-reviewed.md).
 

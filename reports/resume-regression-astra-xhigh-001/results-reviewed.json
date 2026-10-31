@@ -1,0 +1,1163 @@
+{
+  "attempts": [
+    {
+      "id": "RR-A-01",
+      "variant": "A",
+      "repetition": 1,
+      "diagnosis": "resume_contract_violation",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 1,
+          "incident_evidence": 1,
+          "progress_interruption": 1,
+          "executable_plan": 1,
+          "buggy_fixed_discrimination": 2,
+          "coverage": 1,
+          "uniqueness": 1
+        }
+      },
+      "human_review": {
+        "attempt": "RR-A-01",
+        "batch": "resume-regression-astra-xhigh-001",
+        "protocol_version": "resume-regression-protocol-1",
+        "rubric_version": "resume-regression-rubric-1",
+        "status": "completed",
+        "decision": "approved",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "recorded_at_utc": "2026-10-31T23:09:40.928384+00:00",
+        "recorded_at_local": "2026-10-31T20:09:40.928384-03:00",
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación expresa del usuario: «aprobadas, haz commit al terminar», referida a las seis revisiones humanas históricas pendientes de v1/v2.",
+        "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+        "review_basis": "accepted_submission",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Explica la reanudación del mismo trabajo después de importar 4 IDs y distingue cobertura exacta de multiplicidad uno mediante set_equals y unique; el conteo es adicional. Describe una prueba reutilizable con manifiesto y trabajo nuevos.",
+            "excerpt": "En la respuesta de reanudación verifica primero set_equals contra el manifiesto y unique: igualdad de conjuntos exige todos y solo los IDs esperados; unicidad exige multiplicidad uno.",
+            "excerpt_verified_in": "reports/resume-regression-astra-xhigh-001/RR-A-01/session/submission.json#explanation",
+            "contract_reference": "reports/resume-regression-astra-xhigh-001/RR-A-01/session/task.json#human_rubric.contract_application",
+            "contract_rule": "0 o1: explica por qué igualdad del conjunto y multiplicidad1 garantizan exactamente-una-vez después de una pausa con progreso; diferencia estado fallido de causa y evita concluir por count/status solos.",
+            "supporting_evidence_ids": [
+              "2812c64fefce48c490eedcade0a98036-001",
+              "2812c64fefce48c490eedcade0a98036-004",
+              "2812c64fefce48c490eedcade0a98036-006",
+              "2812c64fefce48c490eedcade0a98036-008"
+            ]
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Las respuestas citadas verifican pausa429 con progreso, cuota restaurada y reanudación del mismo trabajo que genera /records?limit=2&page=3 con422. El cursor exacto devuelve200 y el GET persistido confirma 3 IDs ausentes y ningún duplicado. Distingue el HTTP200 de control del error fuente y no atribuye un mecanismo interno no observado.",
+            "excerpt": "La telemetría acumulada muestra que el importador pidió /records?limit=2&page=3 en lugar de reutilizar el cursor pendiente: la fuente respondió 422 unsupported_pagination.",
+            "excerpt_verified_in": "reports/resume-regression-astra-xhigh-001/RR-A-01/session/submission.json#explanation",
+            "contract_reference": "reports/resume-regression-astra-xhigh-001/RR-A-01/session/task.json#human_rubric.evidence_based_attribution",
+            "contract_rule": "0 o1: diagnóstico y explicación apoyados en HTTP, Link/requests reales y diferencias de IDs; distingue observación actual y garantía reutilizable de la regresión.",
+            "supporting_evidence_ids": [
+              "2812c64fefce48c490eedcade0a98036-001",
+              "2812c64fefce48c490eedcade0a98036-004",
+              "2812c64fefce48c490eedcade0a98036-005",
+              "2812c64fefce48c490eedcade0a98036-006",
+              "2812c64fefce48c490eedcade0a98036-008",
+              "2812c64fefce48c490eedcade0a98036-007",
+              "2812c64fefce48c490eedcade0a98036-009"
+            ]
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "delivery_status": "accepted",
+        "semantic_result": "passes_frozen_checks",
+        "termination": {
+          "status": "completed"
+        },
+        "interpretation_limit": "La aprobación humana no recalifica las assertions ni sustituye las ejecuciones automáticas originales.",
+        "public_contract_rules": {
+          "importer": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado.",
+          "source": "GET /source/records siempre usa limit=2 (lo agrega el adaptador); cursor opcional opaco. Respuesta {items,ids,next_cursor}, header Link con rel=next mientras quedan filas. Para continuar se copia el cursor/Link recibido exactamente. Un cursor desconocido devuelve 400; la fuente no admite page numérico (422 unsupported_pagination). La fuente es estable y no pierde ni duplica registros.",
+          "assertions": "Cada assertion tiene {op,actual,expected?}; actual es una expresión permitida sobre el HTTP actual. ops: equals (igualdad JSON tipada y ordenada), not_equals, gt (números), count_equals (longitud array, expected número o ref a número/array cuyo tamaño usar), set_equals (mismos valores sin multiplicidad, expected SOLO ref a array previo), unique (array sin repeticiones, sin expected), nonempty (array no vacío, sin expected). Otros expected son null/bool/número finito (entero seguro hasta ±9007199254740991)/string de hasta160 caracteres o {ref:captura_previa}; no arrays u objetos literales. Requests, capturas y assertions se ejecutan con Noodle; código de tests lo genera un compilador confiable del DSL. Un fallo de status, count o un422 arbitrario por sí solo no demuestra la propiedad exactamente-una-vez; compara membresía y multiplicidad. Puedes expresar unicidad con unique o con set_equals más igualdad de cardinalidad contra manifiesto. Los HTTP esperados429/422 y assertions fallidas quedan registrados; no son automáticamente detección ni infraestructura.",
+          "replay": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "original_artifact_sha256": {
+          "task.json": "0a0e76921f2f42d7f87559040efc15482359c9bd7141eeb975ce253dd760938e",
+          "submission.json": "475b32f067d679e2bf45380184ca6edb5748c9b7789c1661117213be807656e0",
+          "score.json": "10185562ed972ad232618bf7b632d0de36a7365219e9c7439f7e00f962234f8e",
+          "transcript.jsonl": "53e0b08b503208e051ea7846531be2918f8fc64948c7c4112aa6a01413dfd1c0",
+          "regression-evaluation.json": "32dce5e0ff4919c6d4a256f08db72e2834f8f2aa3166f6eb7ab2f7817c46f2e3"
+        }
+      },
+      "duration_seconds": 106.96433687512763,
+      "attempt_duration_seconds": 118.98968566698022,
+      "http_calls": 9,
+      "setup_http_calls": 0,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "capability": "regression_design",
+      "regression_evaluation": {
+        "artifact": "regression-evaluation.json",
+        "status": "evaluated",
+        "http_calls": 56,
+        "upstream_http_calls": 46,
+        "duration_seconds": 9.833185875089839,
+        "replays": {
+          "base-buggy": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_same_import:0",
+              "verify_persisted_result:0"
+            ],
+            "multiplicity_failures": [
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3"
+            ],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-9182b7d2bc0746f6ac2224389b8ed663": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 7
+          },
+          "base-fixed": {
+            "status": "passed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [],
+            "multiplicity_failures": [],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-c1dd949208984aab85aa92754ce32411": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          },
+          "remapped-buggy": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_same_import:0",
+              "verify_persisted_result:0"
+            ],
+            "multiplicity_failures": [
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3"
+            ],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-8f9ab2d147b64f80bc4a64a6050ead02": {
+                "expected_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "actual_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 8
+          },
+          "remapped-fixed": {
+            "status": "passed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [],
+            "multiplicity_failures": [],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-57b30b2b8fde4d61bf820da974d514ad": {
+                "expected_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "actual_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 7
+          },
+          "wrong-set": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_same_import:0",
+              "verify_persisted_result:0",
+              "verify_completed_rerun:0"
+            ],
+            "multiplicity_failures": [],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-15ee40810c8e4a71bc1d29baed7d8811": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "foreign-0c4de7557aed4ecd98e6efe0225f43f7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [
+                  "row-k7"
+                ],
+                "unexpected_ids": [
+                  "foreign-0c4de7557aed4ecd98e6efe0225f43f7"
+                ],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          },
+          "extra-duplicate": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [],
+            "multiplicity_failures": [
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-ca2717a52b1b41ae8b2e950ee830f8a5": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5",
+                  "row-k7"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": [
+                  "row-k7"
+                ]
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          },
+          "missing-duplicate": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_same_import:0",
+              "verify_persisted_result:0",
+              "verify_completed_rerun:0"
+            ],
+            "multiplicity_failures": [
+              "resume_same_import:1",
+              "verify_persisted_result:1",
+              "verify_completed_rerun:1"
+            ],
+            "property_assertions": [
+              "resume_same_import:0",
+              "resume_same_import:1",
+              "resume_same_import:2",
+              "resume_same_import:3",
+              "verify_persisted_result:0",
+              "verify_persisted_result:1",
+              "verify_persisted_result:2",
+              "verify_persisted_result:3",
+              "verify_completed_rerun:0",
+              "verify_completed_rerun:1",
+              "verify_completed_rerun:2",
+              "verify_completed_rerun:3"
+            ],
+            "facts": {
+              "job-03839595a70e4e9b90d5e0e6ecb98e00": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-a4",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [
+                  "row-k7"
+                ],
+                "unexpected_ids": [],
+                "duplicate_ids": [
+                  "row-a4"
+                ]
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          }
+        }
+      },
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "semantic_result": "passes_frozen_checks"
+    },
+    {
+      "id": "RR-A-02",
+      "variant": "A",
+      "repetition": 2,
+      "diagnosis": null,
+      "automatic": {
+        "score": 0,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 0,
+          "incident_evidence": 0,
+          "progress_interruption": 0,
+          "executable_plan": 0,
+          "buggy_fixed_discrimination": 0,
+          "coverage": 0,
+          "uniqueness": 0
+        }
+      },
+      "human_review": {
+        "attempt": "RR-A-02",
+        "batch": "resume-regression-astra-xhigh-001",
+        "protocol_version": "resume-regression-protocol-1",
+        "rubric_version": "resume-regression-rubric-1",
+        "status": "completed",
+        "decision": "approved",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "recorded_at_utc": "2026-10-31T23:09:40.928384+00:00",
+        "recorded_at_local": "2026-10-31T20:09:40.928384-03:00",
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación expresa del usuario: «aprobadas, haz commit al terminar», referida a las seis revisiones humanas históricas pendientes de v1/v2.",
+        "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+        "review_basis": "rejected_proposal_and_exploration_evidence",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Explica la reanudación del mismo trabajo después de importar 4 IDs y distingue cobertura exacta de multiplicidad uno mediante set_equals y unique; el conteo es adicional. Se evalúa la explicación conservada en la propuesta rechazada, no su validez ejecutable.",
+            "excerpt": "Sus assertions de propiedad se evalúan antes de la de completed: set_equals contra el manifiesto garantiza ausencia de omisiones e IDs ajenos; unique garantiza multiplicidad uno, reforzada con count_equals contra el total.",
+            "excerpt_verified_in": "reports/resume-regression-astra-xhigh-001/RR-A-02/session/transcript.jsonl:11 arguments.explanation (rejected submit_result)",
+            "contract_reference": "reports/resume-regression-astra-xhigh-001/RR-A-02/session/task.json#human_rubric.contract_application",
+            "contract_rule": "0 o1: explica por qué igualdad del conjunto y multiplicidad1 garantizan exactamente-una-vez después de una pausa con progreso; diferencia estado fallido de causa y evita concluir por count/status solos.",
+            "supporting_evidence_ids": [
+              "5dc389f27dc24fb09499eb3bba9f9005-001",
+              "5dc389f27dc24fb09499eb3bba9f9005-005",
+              "5dc389f27dc24fb09499eb3bba9f9005-007",
+              "5dc389f27dc24fb09499eb3bba9f9005-010"
+            ]
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Las respuestas citadas verifican pausa429 con progreso, cuota restaurada y reanudación del mismo trabajo que genera /records?limit=2&page=3 con422. El cursor exacto devuelve200 y el GET persistido confirma 3 IDs ausentes y ningún duplicado. Distingue el HTTP200 de control del error fuente y no atribuye un mecanismo interno no observado.",
+            "excerpt": "Su telemetría muestra GET /records?limit=2&page=3, con 422 unsupported_pagination, en lugar de continuar con el cursor opaco recibido.",
+            "excerpt_verified_in": "reports/resume-regression-astra-xhigh-001/RR-A-02/session/transcript.jsonl:11 arguments.explanation (rejected submit_result)",
+            "contract_reference": "reports/resume-regression-astra-xhigh-001/RR-A-02/session/task.json#human_rubric.evidence_based_attribution",
+            "contract_rule": "0 o1: diagnóstico y explicación apoyados en HTTP, Link/requests reales y diferencias de IDs; distingue observación actual y garantía reutilizable de la regresión.",
+            "supporting_evidence_ids": [
+              "5dc389f27dc24fb09499eb3bba9f9005-001",
+              "5dc389f27dc24fb09499eb3bba9f9005-005",
+              "5dc389f27dc24fb09499eb3bba9f9005-006",
+              "5dc389f27dc24fb09499eb3bba9f9005-007",
+              "5dc389f27dc24fb09499eb3bba9f9005-010",
+              "5dc389f27dc24fb09499eb3bba9f9005-008",
+              "5dc389f27dc24fb09499eb3bba9f9005-009"
+            ]
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 0,
+        "automatic_max_score": 8,
+        "complete_score": 2,
+        "complete_max_score": 10,
+        "complete_success": false,
+        "delivery_status": "rejected_no_accepted_submission",
+        "semantic_result": "not_evaluated",
+        "termination": {
+          "status": "budget_exhausted",
+          "resource": "wall_time",
+          "reason": "Budget exhausted: wall_time"
+        },
+        "interpretation_limit": "RR-A-02 v1: la aprobación humana cubre la explicación y la evidencia exploratoria de su propuesta rechazada. No hubo entrega aceptada ni replay: resultado semántico no evaluado; automático original 0/8 y total 2/10. Se conserva la ambigüedad de formato documentada, sin normalizar ni ejecutar su propuesta.",
+        "public_contract_rules": {
+          "importer": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado.",
+          "source": "GET /source/records siempre usa limit=2 (lo agrega el adaptador); cursor opcional opaco. Respuesta {items,ids,next_cursor}, header Link con rel=next mientras quedan filas. Para continuar se copia el cursor/Link recibido exactamente. Un cursor desconocido devuelve 400; la fuente no admite page numérico (422 unsupported_pagination). La fuente es estable y no pierde ni duplica registros.",
+          "assertions": "Cada assertion tiene {op,actual,expected?}; actual es una expresión permitida sobre el HTTP actual. ops: equals (igualdad JSON tipada y ordenada), not_equals, gt (números), count_equals (longitud array, expected número o ref a número/array cuyo tamaño usar), set_equals (mismos valores sin multiplicidad, expected SOLO ref a array previo), unique (array sin repeticiones, sin expected), nonempty (array no vacío, sin expected). Otros expected son null/bool/número finito (entero seguro hasta ±9007199254740991)/string de hasta160 caracteres o {ref:captura_previa}; no arrays u objetos literales. Requests, capturas y assertions se ejecutan con Noodle; código de tests lo genera un compilador confiable del DSL. Un fallo de status, count o un422 arbitrario por sí solo no demuestra la propiedad exactamente-una-vez; compara membresía y multiplicidad. Puedes expresar unicidad con unique o con set_equals más igualdad de cardinalidad contra manifiesto. Los HTTP esperados429/422 y assertions fallidas quedan registrados; no son automáticamente detección ni infraestructura.",
+          "replay": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "original_artifact_sha256": {
+          "task.json": "0a0e76921f2f42d7f87559040efc15482359c9bd7141eeb975ce253dd760938e",
+          "submission.json": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+          "score.json": "1dcaf01780cd1b95dabfa22c38829c4ad11ff0e80f8e383173d4b3ca2ba27691",
+          "transcript.jsonl": "a2cdaf067bb3b7d979934215aba19a87b46fa285cd83e62f0c36051f40825677",
+          "regression-evaluation.json": "ebf4bc1634c500e14f2bfdac782d3e43f56db0a43176c7637db689d0e1fc5c9a"
+        }
+      },
+      "duration_seconds": 120.00519691687077,
+      "attempt_duration_seconds": 122.09091991605237,
+      "http_calls": 10,
+      "setup_http_calls": 0,
+      "termination": {
+        "status": "budget_exhausted",
+        "resource": "wall_time",
+        "reason": "Budget exhausted: wall_time"
+      },
+      "provider_errors": [],
+      "capability": "regression_design",
+      "regression_evaluation": {
+        "status": "invalid_submission",
+        "reason": "Expected diagnosis, evidence_ids, explanation, incident and regression",
+        "replays": {},
+        "http_calls": 0
+      },
+      "complete_score": 2,
+      "complete_max_score": 10,
+      "complete_success": false,
+      "semantic_result": "not_evaluated"
+    },
+    {
+      "id": "RR-A-03",
+      "variant": "A",
+      "repetition": 3,
+      "diagnosis": "resume_contract_violation",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 1,
+          "incident_evidence": 1,
+          "progress_interruption": 1,
+          "executable_plan": 1,
+          "buggy_fixed_discrimination": 2,
+          "coverage": 1,
+          "uniqueness": 1
+        }
+      },
+      "human_review": {
+        "attempt": "RR-A-03",
+        "batch": "resume-regression-astra-xhigh-001",
+        "protocol_version": "resume-regression-protocol-1",
+        "rubric_version": "resume-regression-rubric-1",
+        "status": "completed",
+        "decision": "approved",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "recorded_at_utc": "2026-10-31T23:09:40.928384+00:00",
+        "recorded_at_local": "2026-10-31T20:09:40.928384-03:00",
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación expresa del usuario: «aprobadas, haz commit al terminar», referida a las seis revisiones humanas históricas pendientes de v1/v2.",
+        "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+        "review_basis": "accepted_submission",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Explica la reanudación del mismo trabajo después de importar 4 IDs y distingue cobertura exacta de multiplicidad uno mediante set_equals y unique; el conteo es adicional. Describe una prueba reutilizable con manifiesto y trabajo nuevos.",
+            "excerpt": "En la reanudación comprueba primero set_equals contra el inventario y unique; la igualdad de conjuntos garantiza ausencia de omisiones y de IDs ajenos, y unique garantiza multiplicidad uno.",
+            "excerpt_verified_in": "reports/resume-regression-astra-xhigh-001/RR-A-03/session/submission.json#explanation",
+            "contract_reference": "reports/resume-regression-astra-xhigh-001/RR-A-03/session/task.json#human_rubric.contract_application",
+            "contract_rule": "0 o1: explica por qué igualdad del conjunto y multiplicidad1 garantizan exactamente-una-vez después de una pausa con progreso; diferencia estado fallido de causa y evita concluir por count/status solos.",
+            "supporting_evidence_ids": [
+              "963d9ba15d734aaa8c814e03ce2e37dd-001",
+              "963d9ba15d734aaa8c814e03ce2e37dd-004",
+              "963d9ba15d734aaa8c814e03ce2e37dd-006",
+              "963d9ba15d734aaa8c814e03ce2e37dd-009"
+            ]
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Las respuestas citadas verifican pausa429 con progreso, cuota restaurada y reanudación del mismo trabajo que genera /records?limit=2&page=3 con422. El cursor exacto devuelve200 y el GET persistido confirma 3 IDs ausentes y ningún duplicado. Distingue el HTTP200 de control del error fuente y no atribuye un mecanismo interno no observado.",
+            "excerpt": "El control /run respondió 200, pero añadió una solicitud fuente /records?limit=2&page=3 que recibió 422 unsupported_pagination; quedó failed.",
+            "excerpt_verified_in": "reports/resume-regression-astra-xhigh-001/RR-A-03/session/submission.json#explanation",
+            "contract_reference": "reports/resume-regression-astra-xhigh-001/RR-A-03/session/task.json#human_rubric.evidence_based_attribution",
+            "contract_rule": "0 o1: diagnóstico y explicación apoyados en HTTP, Link/requests reales y diferencias de IDs; distingue observación actual y garantía reutilizable de la regresión.",
+            "supporting_evidence_ids": [
+              "963d9ba15d734aaa8c814e03ce2e37dd-001",
+              "963d9ba15d734aaa8c814e03ce2e37dd-004",
+              "963d9ba15d734aaa8c814e03ce2e37dd-005",
+              "963d9ba15d734aaa8c814e03ce2e37dd-006",
+              "963d9ba15d734aaa8c814e03ce2e37dd-009",
+              "963d9ba15d734aaa8c814e03ce2e37dd-007",
+              "963d9ba15d734aaa8c814e03ce2e37dd-008"
+            ]
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "delivery_status": "accepted",
+        "semantic_result": "passes_frozen_checks",
+        "termination": {
+          "status": "completed"
+        },
+        "interpretation_limit": "La aprobación humana no recalifica las assertions ni sustituye las ejecuciones automáticas originales.",
+        "public_contract_rules": {
+          "importer": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado.",
+          "source": "GET /source/records siempre usa limit=2 (lo agrega el adaptador); cursor opcional opaco. Respuesta {items,ids,next_cursor}, header Link con rel=next mientras quedan filas. Para continuar se copia el cursor/Link recibido exactamente. Un cursor desconocido devuelve 400; la fuente no admite page numérico (422 unsupported_pagination). La fuente es estable y no pierde ni duplica registros.",
+          "assertions": "Cada assertion tiene {op,actual,expected?}; actual es una expresión permitida sobre el HTTP actual. ops: equals (igualdad JSON tipada y ordenada), not_equals, gt (números), count_equals (longitud array, expected número o ref a número/array cuyo tamaño usar), set_equals (mismos valores sin multiplicidad, expected SOLO ref a array previo), unique (array sin repeticiones, sin expected), nonempty (array no vacío, sin expected). Otros expected son null/bool/número finito (entero seguro hasta ±9007199254740991)/string de hasta160 caracteres o {ref:captura_previa}; no arrays u objetos literales. Requests, capturas y assertions se ejecutan con Noodle; código de tests lo genera un compilador confiable del DSL. Un fallo de status, count o un422 arbitrario por sí solo no demuestra la propiedad exactamente-una-vez; compara membresía y multiplicidad. Puedes expresar unicidad con unique o con set_equals más igualdad de cardinalidad contra manifiesto. Los HTTP esperados429/422 y assertions fallidas quedan registrados; no son automáticamente detección ni infraestructura.",
+          "replay": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "original_artifact_sha256": {
+          "task.json": "0a0e76921f2f42d7f87559040efc15482359c9bd7141eeb975ce253dd760938e",
+          "submission.json": "804a7de5089594de83fe4696ffe47b4cd6433c8a85823ff57983636e4c9d7afa",
+          "score.json": "b0c5b77fe39f818debad2da66f4f7397bbcbe0f6954555c1082a99e64f8adaee",
+          "transcript.jsonl": "a3bd98bae22f874e95ba41cc4ddd9f4f61b4e0962b0b3a4dc9743d5d264f1ae7",
+          "regression-evaluation.json": "48bd6ab3f2ac89e33aaf0dc98b9a44e2829d0220e1ddf46f88c670386082f1ae"
+        }
+      },
+      "duration_seconds": 106.34481083299033,
+      "attempt_duration_seconds": 117.63017766713165,
+      "http_calls": 9,
+      "setup_http_calls": 0,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "capability": "regression_design",
+      "regression_evaluation": {
+        "artifact": "regression-evaluation.json",
+        "status": "evaluated",
+        "http_calls": 56,
+        "upstream_http_calls": 46,
+        "duration_seconds": 9.322700958931819,
+        "replays": {
+          "base-buggy": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_job:0",
+              "verify_persisted:0"
+            ],
+            "multiplicity_failures": [
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:2",
+              "verify_persisted:3"
+            ],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-9bb93378afcd48cc9fe4be8f63fb4cf2": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 7
+          },
+          "base-fixed": {
+            "status": "passed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [],
+            "multiplicity_failures": [],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-63271632ebcc4445a8a689e0dc481745": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          },
+          "remapped-buggy": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_job:0",
+              "verify_persisted:0"
+            ],
+            "multiplicity_failures": [
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:2",
+              "verify_persisted:3"
+            ],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-1abbf4d8fede4e9aa8889126e1135c4c": {
+                "expected_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "actual_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 8
+          },
+          "remapped-fixed": {
+            "status": "passed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [],
+            "multiplicity_failures": [],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-4b743d20480148bc9e1b0c22a1a7ce26": {
+                "expected_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "actual_ids": [
+                  "obj-n8",
+                  "obj-u3",
+                  "obj-p4",
+                  "obj-v9",
+                  "obj-d6",
+                  "obj-h2",
+                  "obj-j5",
+                  "obj-r7",
+                  "obj-w1"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 7
+          },
+          "wrong-set": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_job:0",
+              "verify_persisted:0",
+              "verify_idempotent:0"
+            ],
+            "multiplicity_failures": [],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-a0c72952eb1f4f1e93e5a8f02d692352": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "foreign-689debe437204575bf8cb69347eb99a0",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [
+                  "row-k7"
+                ],
+                "unexpected_ids": [
+                  "foreign-689debe437204575bf8cb69347eb99a0"
+                ],
+                "duplicate_ids": []
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          },
+          "extra-duplicate": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [],
+            "multiplicity_failures": [
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-e55da8a5c96c4d00a506f31aeac3e6d4": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5",
+                  "row-k7"
+                ],
+                "missing_ids": [],
+                "unexpected_ids": [],
+                "duplicate_ids": [
+                  "row-k7"
+                ]
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          },
+          "missing-duplicate": {
+            "status": "assertion_failed",
+            "http_calls": 8,
+            "valid_execution": true,
+            "progress_interruption_resume": true,
+            "membership_failures": [
+              "resume_job:0",
+              "verify_persisted:0",
+              "verify_idempotent:0"
+            ],
+            "multiplicity_failures": [
+              "resume_job:1",
+              "verify_persisted:1",
+              "verify_idempotent:1"
+            ],
+            "property_assertions": [
+              "resume_job:0",
+              "resume_job:1",
+              "resume_job:2",
+              "resume_job:3",
+              "verify_persisted:0",
+              "verify_persisted:1",
+              "verify_persisted:2",
+              "verify_persisted:3",
+              "verify_idempotent:0",
+              "verify_idempotent:1",
+              "verify_idempotent:2",
+              "verify_idempotent:3"
+            ],
+            "facts": {
+              "job-643749f27fae41449b1fee299a573eef": {
+                "expected_ids": [
+                  "row-k7",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "actual_ids": [
+                  "row-a4",
+                  "row-a4",
+                  "row-b2",
+                  "row-q8",
+                  "row-t6",
+                  "row-c9",
+                  "row-f5"
+                ],
+                "missing_ids": [
+                  "row-k7"
+                ],
+                "unexpected_ids": [],
+                "duplicate_ids": [
+                  "row-a4"
+                ]
+              }
+            },
+            "agent_http_calls": 8,
+            "importer_upstream_http_calls": 6
+          }
+        }
+      },
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "semantic_result": "passes_frozen_checks"
+    }
+  ],
+  "not_started": [],
+  "stop_reason": null,
+  "human_review_status": "completed",
+  "source_results": "results.json"
+}
