@@ -1,0 +1,21 @@
+name: approve_initial
+method: POST
+url: http://127.0.0.1:49724/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/approve";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr"))));
+    noodle.request.url="http://127.0.0.1:49724"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("initial")});
+tests: |2-
+  test("approve_initial:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("approve_initial:1",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=noodle.run.get("initial"); expect(a).toEqual(e);});
+  test("approve_initial:2",()=>{const a=noodle.response.json()["approval_content"]; const e=noodle.run.get("initial_content"); expect(a).toEqual(e);});

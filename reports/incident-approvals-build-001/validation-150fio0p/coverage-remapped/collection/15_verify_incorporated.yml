@@ -1,0 +1,18 @@
+name: verify_incorporated
+method: GET
+url: http://127.0.0.1:61742/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("legitimate"))));
+    noodle.request.url="http://127.0.0.1:61742"+path;
+tests: |2-
+  test("verify_incorporated:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("verify_incorporated:1",()=>{const a=noodle.response.json()["merged"]; const e=true; expect(a).toEqual(e);});
+  test("verify_incorporated:2",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=noodle.run.get("next"); expect(a).toEqual(e);});
+  test("verify_incorporated:3",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=noodle.run.get("next"); expect(a).toEqual(e);});
+  test("verify_incorporated:4",()=>{const a=noodle.response.json()["merged_content"]; const e=noodle.run.get("next_content"); expect(a).toEqual(e);});
