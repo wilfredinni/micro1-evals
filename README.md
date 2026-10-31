@@ -12,12 +12,12 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 ## Estado y resultados
 
 - Nueva capacidad: [generación de colecciones de contrato](SUITE-GENERATION.md), separada de las escalas históricas.
-  La [tanda de nueve sesiones](reports/suite-generation-development-001/REPORT.md) obtuvo **9/9 éxitos automáticos**:
+  La [tanda de nueve sesiones](reports/suite-generation-development-001/REPORT-reviewed.md) obtuvo **9/9 éxitos automáticos**:
   18 controles correctos aprobados y 54 casos defectuosos detectados, sin falsos positivos.
   Se conservaron diez rechazos de herramientas, incluidos cuatro envíos corregidos dentro de la sesión.
-  **Las nueve revisiones humanas están pendientes**; no se asigna /8 ni /10.
-  [Colecciones completas y evidencia](reports/suite-generation-astra-xhigh-001-human-review/index.html) ·
-  [Inventario para ZIP, README y vídeo](reports/suite-generation-development-001/HACKATHON-INVENTORY.md).
+  **Carlos completó las nueve revisiones humanas, no ciegas**; sin puntuación numérica ni escala /8 o /10.
+  [Colecciones completas y evidencia](reports/suite-generation-astra-xhigh-001-human-review/index-reviewed.html) ·
+  [Inventario para ZIP, README y vídeo](reports/suite-generation-development-001/HACKATHON-INVENTORY-reviewed.md).
   Son tres tareas de desarrollo dentro de familias existentes, no el conjunto final reservado.
 
 - [Cierre de confirmación de regresiones](reports/resume-regression-confirmation-001/REPORT-reviewed.md):

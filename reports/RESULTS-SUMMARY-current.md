@@ -71,8 +71,10 @@ Carlos aprobó los cinco intentos RR-A-01 a RR-A-05 en revisión **no ciega**: c
 
 La tanda nueva completó **nueve sesiones, tres por familia**, con gpt-6-astra/xhigh: **9/9 colecciones cumplen los criterios automáticos**, 18 controles correctos aprobados, 54 casos defectuosos detectados y cero falsos positivos, omisiones, agotamientos o incidencias de infraestructura. No usa la escala /8 ni cambia las regresiones v1/v2/v3.
 
-Se conservan seis peticiones exploratorias rechazadas y cuatro propuestas de colección rechazadas por formato que el agente corrigió dentro de sus sesiones; sus resultados semánticos previos eran no evaluados. Cero reintentos del coordinador. Las nueve revisiones humanas nuevas siguen pendientes, sin puntuaciones asignadas.
+Se conservan seis peticiones exploratorias rechazadas y cuatro propuestas de colección rechazadas por formato que el agente corrigió dentro de sus sesiones; sus resultados semánticos previos eran no evaluados. Cero reintentos del coordinador. Carlos completó las nueve revisiones humanas nuevas, no ciegas y sin puntuaciones numéricas asignadas.
 
-El total actual es **62 intentos: 47 revisados y 15 pendientes** (seis históricos de regresiones y nueve de colecciones). No se agregan puntuaciones entre capacidades.
+El total actual es **62 intentos: 56 revisados y seis pendientes** (los seis históricos de regresiones v1/v2). No se agregan puntuaciones entre capacidades.
 
-[Informe y límites](suite-generation-development-001/REPORT.md) · [Colecciones y evidencia para revisión](suite-generation-astra-xhigh-001-human-review/index.html) · [Inventario de entrega](suite-generation-development-001/HACKATHON-INVENTORY.md).
+[Informe y límites](suite-generation-development-001/REPORT-reviewed.md) · [Colecciones y evidencia para revisión](suite-generation-astra-xhigh-001-human-review/index-reviewed.html) · [Inventario de entrega](suite-generation-development-001/HACKATHON-INVENTORY-reviewed.md).
+
+La [revisión de Carlos de las nueve colecciones](suite-generation-development-001/human-review-carlos.json) se registra como completada y no ciega a partir de «revisado por mi». Incluye fragmentos y evidencia verificados; no asigna notas numéricas ni modifica las métricas automáticas originales.

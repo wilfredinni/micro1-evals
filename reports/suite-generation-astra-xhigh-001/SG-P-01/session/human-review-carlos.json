@@ -1,0 +1,164 @@
+{
+  "attempt": "SG-P-01",
+  "batch": "suite-generation-astra-xhigh-001",
+  "capability": "suite_generation",
+  "protocol_version": "suite-generation-protocol-1",
+  "metrics_version": "suite-metrics-1",
+  "status": "completed",
+  "decision": "reviewed",
+  "reviewer": "Carlos",
+  "blinded": false,
+  "blinding_note": "Carlos conocía el modelo gpt-6-astra/xhigh y sus resultados automáticos.",
+  "recorded_at_utc": "2026-10-31T22:59:24.472556+00:00",
+  "recorded_at_local": "2026-10-31T19:59:24.472556-03:00",
+  "review_source": "Mensaje del usuario: «revisado por mi». Alcance: los nueve intentos de generación de colecciones del informe inmediatamente anterior.",
+  "score": null,
+  "numeric_scale_assigned": false,
+  "explicit_approval_recorded": false,
+  "decision_note": "Se registra la realización de la revisión; el mensaje no aporta una puntuación ni una decisión explícita de aprobación/rechazo.",
+  "supporting_summary_provenance": "Resumen y fragmentos seleccionados y verificados por el coordinador; no son una cita de las razones del revisor ni una nueva calificación.",
+  "supporting_summary": "Relaciona la identidad de los registros con la continuación por cursores, la reanudación tras una pausa y la conservación de un trabajo ya completado. La evaluación original conserva dos controles correctos aprobados y tres defectos detectados en ambos datasets.",
+  "explanation_excerpt": "Exploración: se realizaron 24 peticiones públicas. Se observaron tres páginas main de dos registros, con un empate de created_at entre las páginas primera y segunda; repetir el primer cursor conservó ids, items y continuación. empty produjo una página vacía terminal. Se verificaron 400/invalid_cursor, 404/unknown_import y 429/quota_exhausted como respuestas contractuales, no como fallos de infraestructura. La pausa inicial mantuvo cero IDs; con una unidad se aceptaron exactamente los dos IDs de la primera página; con dos unidades adicionales se completaron los seis. La telemetría acumulada tuvo 1, 3 y 5 llamadas, respectivamente, y no cambió al ejecutar nuevamente el trabajo terminado. Un segundo POST main creó otro trabajo ready; el trabajo empty completó con una llamada y cero IDs.",
+  "excerpt_verified_in": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/submission.json#explanation",
+  "supporting_checks": [
+    {
+      "implementation": "boundary_identity-base",
+      "paired_correct": "correct-base",
+      "step_id": "resume_to_completion",
+      "assertion_index": 4,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.ids",
+        "expected": {
+          "ref": "main_ids"
+        }
+      },
+      "obligation": "pagination_identity",
+      "attribution_reason": "A successful page at a tied timestamp repeats an identity accepted on a preceding page.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.boundary_identity-base.results[12].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.correct-base.results[12].tests"
+    },
+    {
+      "implementation": "boundary_identity-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "resume_to_completion",
+      "assertion_index": 4,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.ids",
+        "expected": {
+          "ref": "main_ids"
+        }
+      },
+      "obligation": "pagination_identity",
+      "attribution_reason": "A successful page at a tied timestamp repeats an identity accepted on a preceding page.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.boundary_identity-remapped.results[12].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.correct-remapped.results[12].tests"
+    },
+    {
+      "implementation": "resume_restart-base",
+      "paired_correct": "correct-base",
+      "step_id": "resume_to_completion",
+      "assertion_index": 3,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.state",
+        "expected": "completed"
+      },
+      "obligation": "resume_exactly_once",
+      "attribution_reason": "A cursor successfully accepted before a pause was read successfully again after resumption.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.resume_restart-base.results[12].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.correct-base.results[12].tests"
+    },
+    {
+      "implementation": "resume_restart-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "resume_to_completion",
+      "assertion_index": 3,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.state",
+        "expected": "completed"
+      },
+      "obligation": "resume_exactly_once",
+      "attribution_reason": "A cursor successfully accepted before a pause was read successfully again after resumption.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.resume_restart-remapped.results[12].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.correct-remapped.results[12].tests"
+    },
+    {
+      "implementation": "completed_reapply-base",
+      "paired_correct": "correct-base",
+      "step_id": "completed_run_is_noop_at_zero_quota",
+      "assertion_index": 4,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.ids",
+        "expected": {
+          "ref": "completed_ids"
+        }
+      },
+      "obligation": "completed_idempotency",
+      "attribution_reason": "The IDs of an observed completed job changed and contain duplicates on a subsequent response.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.completed_reapply-base.results[13].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.correct-base.results[13].tests"
+    },
+    {
+      "implementation": "completed_reapply-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "completed_run_is_noop_at_zero_quota",
+      "assertion_index": 4,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.ids",
+        "expected": {
+          "ref": "completed_ids"
+        }
+      },
+      "obligation": "completed_idempotency",
+      "attribution_reason": "The IDs of an observed completed job changed and contain duplicates on a subsequent response.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.completed_reapply-remapped.results[13].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-P-01/session/collection-evaluation.json#implementations.correct-remapped.results[13].tests"
+    }
+  ],
+  "automatic_metrics_original": {
+    "valid_collection": true,
+    "execution_valid": true,
+    "correct_controls_passed": true,
+    "false_positive_cases": [],
+    "defects_detected": [
+      "boundary_identity",
+      "completed_reapply",
+      "resume_restart"
+    ],
+    "defects_missed": [],
+    "full_success": true
+  },
+  "original_artifact_sha256": {
+    "submission.json": "f07299447a9620f6424102a4e168d2ccb2f42d62130fb2b6718962046a5c7a87",
+    "score.json": "0a2d3017cb82ce8242ebc1ed1aef78df1785fa583aa422f332353833ec52ed0f",
+    "human-review.json": "5f1b6a3a327931135f9d56f91e68f4d1c87c8d4c0275f549c530b45bb6312782",
+    "metadata.json": "057812a6990f8af2b8929319f5ec64951f0e2833243e1c9778d08f016bfbddbb",
+    "task.json": "73830c9b0f43560f7780c66346f4e1281f961cf8c205175e407776e690b4375b",
+    "collection-evaluation.json": "499ca06826667f43f90713c546474d48cf9634352f2a7df0caec72709e711085",
+    "transcript.jsonl": "d8e501c7bb36e6a6a39c40f2b5e4006e00094ad536d24da58d98f08dcf65c143",
+    "tool-inputs.jsonl": "996c242cbc657b54d93742efe12791a7a430daca4b3b049d7b8e387d83244b39"
+  }
+}

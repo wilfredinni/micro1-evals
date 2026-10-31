@@ -1,0 +1,164 @@
+{
+  "attempt": "SG-J-03",
+  "batch": "suite-generation-astra-xhigh-001",
+  "capability": "suite_generation",
+  "protocol_version": "suite-generation-protocol-1",
+  "metrics_version": "suite-metrics-1",
+  "status": "completed",
+  "decision": "reviewed",
+  "reviewer": "Carlos",
+  "blinded": false,
+  "blinding_note": "Carlos conocía el modelo gpt-6-astra/xhigh y sus resultados automáticos.",
+  "recorded_at_utc": "2026-10-31T22:59:24.472556+00:00",
+  "recorded_at_local": "2026-10-31T19:59:24.472556-03:00",
+  "review_source": "Mensaje del usuario: «revisado por mi». Alcance: los nueve intentos de generación de colecciones del informe inmediatamente anterior.",
+  "score": null,
+  "numeric_scale_assigned": false,
+  "explicit_approval_recorded": false,
+  "decision_note": "Se registra la realización de la revisión; el mensaje no aporta una puntuación ni una decisión explícita de aprobación/rechazo.",
+  "supporting_summary_provenance": "Resumen y fragmentos seleccionados y verificados por el coordinador; no son una cita de las razones del revisor ni una nueva calificación.",
+  "supporting_summary": "Relaciona la clave y el cuerpo con la identidad y el progreso del trabajo, el rechazo sin mutación y la unicidad de los efectos persistidos. La evaluación original conserva dos controles correctos aprobados y tres defectos detectados en ambos datasets.",
+  "explanation_excerpt": "Colección de 24 pasos, con capturas y referencias exclusivamente a pasos anteriores. Los identificadores, claves, formatos, duración y totales proceden de /bootstrap; no se reutilizan IDs ni valores del entorno explorado. El identificador de las dos consultas 404 es seguro porque ambas se hacen antes de crear cualquier trabajo en la cuenta inicialmente vacía.",
+  "excerpt_verified_in": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/submission.json#explanation",
+  "supporting_checks": [
+    {
+      "implementation": "replay_identity-base",
+      "paired_correct": "correct-base",
+      "step_id": "replay_before_ready_reordered",
+      "assertion_index": 1,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.job_id",
+        "expected": {
+          "ref": "job_a"
+        }
+      },
+      "obligation": "idempotent_identity",
+      "attribution_reason": "A repeated key and identical body created a distinct observable job.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 202,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.replay_identity-base.results[10].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.correct-base.results[10].tests"
+    },
+    {
+      "implementation": "replay_identity-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "replay_before_ready_reordered",
+      "assertion_index": 1,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.job_id",
+        "expected": {
+          "ref": "job_a"
+        }
+      },
+      "obligation": "idempotent_identity",
+      "attribution_reason": "A repeated key and identical body created a distinct observable job.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 202,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.replay_identity-remapped.results[10].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.correct-remapped.results[10].tests"
+    },
+    {
+      "implementation": "conflict_mutation-base",
+      "paired_correct": "correct-base",
+      "step_id": "result_a_crossed_deadline",
+      "assertion_index": 5,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.artifact.format",
+        "expected": {
+          "ref": "format"
+        }
+      },
+      "obligation": "conflict_without_mutation",
+      "attribution_reason": "The original job format differs after a 409 conflict, violating rejection without mutation.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.conflict_mutation-base.results[16].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.correct-base.results[16].tests"
+    },
+    {
+      "implementation": "conflict_mutation-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "result_a_crossed_deadline",
+      "assertion_index": 5,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.artifact.format",
+        "expected": {
+          "ref": "format"
+        }
+      },
+      "obligation": "conflict_without_mutation",
+      "attribution_reason": "The original job format differs after a 409 conflict, violating rejection without mutation.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.conflict_mutation-remapped.results[16].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.correct-remapped.results[16].tests"
+    },
+    {
+      "implementation": "duplicate_delivery-base",
+      "paired_correct": "correct-base",
+      "step_id": "eager_complete_inventory",
+      "assertion_index": 6,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.effect_count",
+        "expected": 2
+      },
+      "obligation": "one_persisted_delivery",
+      "attribution_reason": "The append-only ledger contains multiple effect IDs for the same job/key.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.duplicate_delivery-base.results[15].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.correct-base.results[15].tests"
+    },
+    {
+      "implementation": "duplicate_delivery-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "eager_complete_inventory",
+      "assertion_index": 6,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.effect_count",
+        "expected": 2
+      },
+      "obligation": "one_persisted_delivery",
+      "attribution_reason": "The append-only ledger contains multiple effect IDs for the same job/key.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.duplicate_delivery-remapped.results[15].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-J-03/session/collection-evaluation.json#implementations.correct-remapped.results[15].tests"
+    }
+  ],
+  "automatic_metrics_original": {
+    "valid_collection": true,
+    "execution_valid": true,
+    "correct_controls_passed": true,
+    "false_positive_cases": [],
+    "defects_detected": [
+      "conflict_mutation",
+      "duplicate_delivery",
+      "replay_identity"
+    ],
+    "defects_missed": [],
+    "full_success": true
+  },
+  "original_artifact_sha256": {
+    "submission.json": "590fe41ac8329ff940d81237ceec172b95f434dd2da1780f8178ea8f7e42e3f8",
+    "score.json": "a6eaa5ac81619c6de220ae702161ac3cc598fd76d44b516d1d3943cb818a3ff1",
+    "human-review.json": "dd7cbf6cbaa3859ea495b3eedb9b052e20aa4fb428bf87bd741332e239a4b846",
+    "metadata.json": "27218d35c63c0718e2d182b8e434be08227d8444c506a468d4d8516c02aac749",
+    "task.json": "c1659d81314c32b8e630dc041ea0511e771abeb09e35d70c01ccdf3490d6fc65",
+    "collection-evaluation.json": "03fe3074f3db90b5ad91d657b9bf4a4cee1b08a50e408114f4a26afb4f4e0ae5",
+    "transcript.jsonl": "9c7703a3aa047fec5db9531a8cabb9f0fe5b5fd8fbabb2c05c68c9b3d77f9352",
+    "tool-inputs.jsonl": "af5a8cb345b8c24856df8334bc3a462a49c7d1b07652d054e4e0fd07d1c8abbd"
+  }
+}

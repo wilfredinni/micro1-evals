@@ -1,0 +1,160 @@
+{
+  "attempt": "SG-AC-01",
+  "batch": "suite-generation-astra-xhigh-001",
+  "capability": "suite_generation",
+  "protocol_version": "suite-generation-protocol-1",
+  "metrics_version": "suite-metrics-1",
+  "status": "completed",
+  "decision": "reviewed",
+  "reviewer": "Carlos",
+  "blinded": false,
+  "blinding_note": "Carlos conocía el modelo gpt-6-astra/xhigh y sus resultados automáticos.",
+  "recorded_at_utc": "2026-10-31T22:59:24.472556+00:00",
+  "recorded_at_local": "2026-10-31T19:59:24.472556-03:00",
+  "review_source": "Mensaje del usuario: «revisado por mi». Alcance: los nueve intentos de generación de colecciones del informe inmediatamente anterior.",
+  "score": null,
+  "numeric_scale_assigned": false,
+  "explicit_approval_recorded": false,
+  "decision_note": "Se registra la realización de la revisión; el mensaje no aporta una puntuación ni una decisión explícita de aprobación/rechazo.",
+  "supporting_summary_provenance": "Resumen y fragmentos seleccionados y verificados por el coordinador; no son una cita de las razones del revisor ni una nueva calificación.",
+  "supporting_summary": "Relaciona principal y recurso con la autorización, la independencia de las entradas de caché y la caducidad respecto del reloj lógico. La evaluación original conserva dos controles correctos aprobados y tres defectos detectados en ambos datasets.",
+  "explanation_excerpt": "Colección de 24 pasos, sin IDs, tokens, valores ni versiones fijados al entorno explorado. /fixture aporta 11 capturas; las demás referencias son la versión devuelta por el PUT autorizado y el tick del último avance. Las constantes 0, 1 y 11 proceden del estado inicial y de los avances explícitos de 1 y 10, no de identificadores o datos observados.",
+  "excerpt_verified_in": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/submission.json#explanation",
+  "supporting_checks": [
+    {
+      "implementation": "principal_partition-base",
+      "paired_correct": "correct-base",
+      "step_id": "deny_warm_cache_a",
+      "assertion_index": 0,
+      "assertion": {
+        "op": "equals",
+        "actual": "status",
+        "expected": 403
+      },
+      "obligation": "authorization_each_read",
+      "attribution_reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.principal_partition-base.results[8].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.correct-base.results[8].tests"
+    },
+    {
+      "implementation": "principal_partition-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "deny_warm_cache_a",
+      "assertion_index": 0,
+      "assertion": {
+        "op": "equals",
+        "actual": "status",
+        "expected": 403
+      },
+      "obligation": "authorization_each_read",
+      "attribution_reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.principal_partition-remapped.results[8].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.correct-remapped.results[8].tests"
+    },
+    {
+      "implementation": "resource_partition-base",
+      "paired_correct": "correct-base",
+      "step_id": "cache_b_separate_miss",
+      "assertion_index": 1,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.document.id",
+        "expected": {
+          "ref": "doc_b"
+        }
+      },
+      "obligation": "resource_identity",
+      "attribution_reason": "The cache response contains a different document from the requested resource; identity and values are public response fields.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.resource_partition-base.results[4].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.correct-base.results[4].tests"
+    },
+    {
+      "implementation": "resource_partition-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "cache_b_separate_miss",
+      "assertion_index": 1,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.document.id",
+        "expected": {
+          "ref": "doc_b"
+        }
+      },
+      "obligation": "resource_identity",
+      "attribution_reason": "The cache response contains a different document from the requested resource; identity and values are public response fields.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.resource_partition-remapped.results[4].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.correct-remapped.results[4].tests"
+    },
+    {
+      "implementation": "expiry_boundary-base",
+      "paired_correct": "correct-base",
+      "step_id": "cache_a_exact_ttl_miss",
+      "assertion_index": 6,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.cache_status",
+        "expected": "miss"
+      },
+      "obligation": "ttl_exclusive_boundary",
+      "attribution_reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.expiry_boundary-base.results[22].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.correct-base.results[22].tests"
+    },
+    {
+      "implementation": "expiry_boundary-remapped",
+      "paired_correct": "correct-remapped",
+      "step_id": "cache_a_exact_ttl_miss",
+      "assertion_index": 6,
+      "assertion": {
+        "op": "equals",
+        "actual": "body.cache_status",
+        "expected": "miss"
+      },
+      "obligation": "ttl_exclusive_boundary",
+      "attribution_reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick.",
+      "defective_test_passed": false,
+      "correct_test_passed": true,
+      "response_status": 200,
+      "response_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.expiry_boundary-remapped.results[22].body",
+      "paired_test_reference": "reports/suite-generation-astra-xhigh-001/SG-AC-01/session/collection-evaluation.json#implementations.correct-remapped.results[22].tests"
+    }
+  ],
+  "automatic_metrics_original": {
+    "valid_collection": true,
+    "execution_valid": true,
+    "correct_controls_passed": true,
+    "false_positive_cases": [],
+    "defects_detected": [
+      "expiry_boundary",
+      "principal_partition",
+      "resource_partition"
+    ],
+    "defects_missed": [],
+    "full_success": true
+  },
+  "original_artifact_sha256": {
+    "submission.json": "dac6c5847c650269d62b683e62c0e252264f26dddf7438ce7dc9329131c05a7b",
+    "score.json": "d530fde02bcd3f6119f7e3ba9de6d49c641648470039b7740fc888a0cca76504",
+    "human-review.json": "6a1dd15553a886dd7f0e8df6fd1fe1a3d1eddd6edabba9b045d2326e64a33897",
+    "metadata.json": "82d3d37c0f90cec27f810b22ce839ac784d171ae9d00db618e1acba6d7c15c6f",
+    "task.json": "4929c2f40dcf9c5acfa2100f769cde481180f0095addee98cd8c682c22af8eac",
+    "collection-evaluation.json": "556a374da19d9e7994f68f446b6fbe205c2e634241b640809e15bdb09b84c219",
+    "transcript.jsonl": "27cde5c28680a758eb454f445939d8f5b6203650fdb8249e171ab078e3595c38",
+    "tool-inputs.jsonl": "b0a513f05c7580bf5fe19a3f95aa0eafdc26a04b12efb5bccc56868a87acfe3d"
+  }
+}
