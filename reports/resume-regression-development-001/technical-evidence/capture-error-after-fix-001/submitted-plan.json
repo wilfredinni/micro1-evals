@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "lock",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 0
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "source",
+      "request": {
+        "method": "GET",
+        "path": "/source/records"
+      },
+      "capture": {
+        "cursor": "body.next_cursor"
+      },
+      "assertions": []
+    },
+    {
+      "id": "continue",
+      "request": {
+        "method": "GET",
+        "path": "/source/records",
+        "cursor": {
+          "ref": "cursor"
+        }
+      },
+      "capture": {},
+      "assertions": []
+    }
+  ]
+}

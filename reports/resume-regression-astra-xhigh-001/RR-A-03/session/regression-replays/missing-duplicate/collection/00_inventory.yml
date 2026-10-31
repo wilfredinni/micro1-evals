@@ -1,0 +1,16 @@
+name: inventory
+method: GET
+url: http://127.0.0.1:57799/source/manifest
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+capture:
+  expected_ids:
+    value: body.ids
+  expected_total:
+    value: body.total_count
+tests: |2-
+  test("inventory:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("inventory:1",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(a.length).toBeGreaterThan(0);});
+  test("inventory:2",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(new Set(a).size).toBe(a.length);});

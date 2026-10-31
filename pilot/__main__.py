@@ -26,13 +26,13 @@ def main():
     calibrate.add_argument("--repetitions", type=int, default=5)
     calibrate.add_argument("--time-limit", type=float, default=120)
     for command in (session, validate, codex, calibrate):
-        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness", "auth_cache", "idempotent_jobs", "live_pagination"], default="discount")
+        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness", "auth_cache", "idempotent_jobs", "live_pagination", "resume_regression"], default="discount")
     review = sub.add_parser("review", help="Prepare a non-blind human review packet without assigning scores")
     review.add_argument("--batch", type=Path, required=True)
     review.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if hasattr(args, "variant") and args.variant not in task_variants(args.task):
-        parser.error("This task only defines variants A and B")
+        parser.error("Variant is not defined for this task")
     if args.output.exists():
         parser.error("output must be a new directory (evidence is never overwritten)")
     if hasattr(args, "time_limit") and (not math.isfinite(args.time_limit) or args.time_limit <= 0):
@@ -52,7 +52,9 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
-        if args.task == "auth_cache":
+        if args.task == "resume_regression":
+            from .resume_regression_validation import validate_references
+        elif args.task == "auth_cache":
             from .auth_cache_validation import validate_references
         elif args.task == "idempotent_jobs":
             from .idempotent_jobs_validation import validate_references
@@ -95,6 +97,9 @@ def main():
     elif args.task == "cache_freshness":
         from .cache_freshness import CacheSession, serve_cache
         session_type, server = CacheSession, serve_cache(args.variant)
+    elif args.task == "resume_regression":
+        from .resume_regression import ResumeRegressionSession, serve_resume_regression
+        session_type, server = ResumeRegressionSession, serve_resume_regression(args.variant)
     elif args.task == "auth_cache":
         from .auth_cache import AuthCacheSession, serve_auth_cache
         session_type, server = AuthCacheSession, serve_auth_cache(args.variant)

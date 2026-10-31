@@ -102,6 +102,8 @@ def verify_filesystem_isolation(profile, paths):
         root = Path(name)
         candidates += [root / "pilot" / "evaluation.py", root / "CONCURRENT-DEVELOPMENT.md", root / ".git"]
         candidates += list((root / "pilot").glob("*_validation.py"))
+        candidates += list((root / "pilot").glob("resume_regression*.py"))
+        candidates += [root / "RESUME-REGRESSION.md", root / "reports" / "resume-regression-development-001" / "primary-source.json"]
         candidates += list((root / "reports").glob("build-*/BUILD-SUMMARY.md"))
     common = Path(paths["git_common_dir"])
     candidates += [common / "HEAD", common / "logs" / "HEAD"]
@@ -359,7 +361,11 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
             metadata["codex_thread_id"] = thread_id
             task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            if task_name == "auth_cache":
+            if task_name == "resume_regression":
+                from .resume_regression import ResumeRegressionSession, serve_resume_regression
+                url = stack.enter_context(serve_resume_regression(variant))
+                session = ResumeRegressionSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "auth_cache":
                 from .auth_cache import AuthCacheSession, serve_auth_cache
                 url = stack.enter_context(serve_auth_cache(variant))
                 session = AuthCacheSession(variant, url, output / "session", task=runtime_task)

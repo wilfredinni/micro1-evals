@@ -17,10 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def task_path(task_name="discount"):
-    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json", "pagination": "pagination.json", "authorization": "authorization.json", "async_jobs": "async_jobs.json", "cache_freshness": "cache_freshness.json", "auth_cache": "auth_cache.json", "idempotent_jobs": "idempotent_jobs.json", "live_pagination": "live_pagination.json"}[task_name]
+    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json", "pagination": "pagination.json", "authorization": "authorization.json", "async_jobs": "async_jobs.json", "cache_freshness": "cache_freshness.json", "auth_cache": "auth_cache.json", "idempotent_jobs": "idempotent_jobs.json", "live_pagination": "live_pagination.json", "resume_regression": "resume_regression.json"}[task_name]
 
 
 def task_variants(task_name):
+    if task_name == "resume_regression":
+        return ("A",)
     return ("A", "B") if task_name in ("auth_cache", "idempotent_jobs", "live_pagination") else ("A", "B", "C")
 
 
@@ -136,6 +138,7 @@ class Session:
         if self.finished:
             raise RuntimeError("Session already finalized")
         self.finished = True
+        exploration_duration = time.monotonic() - self.started
         try:
             self.controls["after"] = self.check_control("after")
         except InfrastructureError as exc:
@@ -164,7 +167,11 @@ class Session:
         write_json(self.output / "controls.json", self.controls)
         write_json(self.output / "metadata.json", {
             "variant": self.variant, "session_id": session_id, "started_at_utc": self.started_at,
-            "duration_seconds": time.monotonic() - self.started,
+            "duration_seconds": (exploration_duration if self.task_name == "resume_regression"
+                                 else time.monotonic() - self.started),
+            **({"exploration_duration_seconds": exploration_duration,
+                "session_including_evaluation_seconds": time.monotonic() - self.started}
+               if self.task_name == "resume_regression" else {}),
             "http_calls": adapter.attempts if adapter else 0,
             "setup_http_calls": adapter.setup_attempts if adapter else 0,
             "python_version": platform.python_version(), "noodle_version": "0.10.2",

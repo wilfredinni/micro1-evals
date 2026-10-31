@@ -1,0 +1,12 @@
+name: catalog
+method: GET
+url: http://127.0.0.1:51122/source/manifest
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+capture:
+  wanted:
+    value: body.ids
+tests: |2-
+  test("catalog:0",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(a.length).toBeGreaterThan(0);});

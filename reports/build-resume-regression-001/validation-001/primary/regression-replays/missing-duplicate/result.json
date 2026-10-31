@@ -1,0 +1,541 @@
+{
+  "status": "assertion_failed",
+  "results": [
+    {
+      "step": {
+        "id": "inventory",
+        "request": {
+          "method": "GET",
+          "path": "/source/manifest"
+        },
+        "capture": {
+          "expected": "body.ids"
+        },
+        "assertions": []
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "row-k7",
+          "row-a4",
+          "row-b2",
+          "row-q8",
+          "row-t6",
+          "row-c9",
+          "row-f5"
+        ],
+        "total_count": 7
+      },
+      "headers": {
+        "content-length": "97",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:46:08 GMT, Sat, 31 Oct 2026 17:46:08 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "expected",
+            "expression": "body.ids",
+            "success": true,
+            "type": "array",
+            "value": [
+              "row-k7",
+              "row-a4",
+              "row-b2",
+              "row-q8",
+              "row-t6",
+              "row-c9",
+              "row-f5"
+            ]
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 98.09,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_inventory",
+              "path": "00_inventory.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "limit",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 1
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 1
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:46:08 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 26.74,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_limit",
+              "path": "01_limit.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "create",
+        "request": {
+          "method": "POST",
+          "path": "/imports",
+          "body": {}
+        },
+        "capture": {
+          "job": "body.id"
+        },
+        "assertions": []
+      },
+      "status": 201,
+      "body": {
+        "id": "job-5a1bd647fcc04c79b43b87c07deb4aa0",
+        "state": "ready",
+        "ids": [],
+        "imported_count": 0,
+        "error": null,
+        "requests": []
+      },
+      "headers": {
+        "content-length": "127",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:46:08 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "job",
+            "expression": "body.id",
+            "success": true,
+            "type": "string",
+            "value": "job-5a1bd647fcc04c79b43b87c07deb4aa0"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.71,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_create",
+              "path": "02_create.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "pause",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "job_id": {
+            "ref": "job"
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "paused"
+          },
+          {
+            "op": "nonempty",
+            "actual": "body.ids"
+          }
+        ]
+      },
+      "status": 200,
+      "body": {
+        "id": "job-5a1bd647fcc04c79b43b87c07deb4aa0",
+        "state": "paused",
+        "ids": [
+          "row-k7",
+          "row-a4"
+        ],
+        "imported_count": 2,
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/records?limit=2",
+            "status": 200,
+            "link": "</records?limit=2&cursor=d27d51d6315348c8917cf3503ab3f40e>; rel=\"next\"",
+            "accepted_ids": [
+              "row-k7",
+              "row-a4"
+            ]
+          },
+          {
+            "method": "GET",
+            "path": "/records?limit=2&cursor=d27d51d6315348c8917cf3503ab3f40e",
+            "status": 429,
+            "link": null,
+            "accepted_ids": []
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "511",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:46:08 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "pause:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_pause",
+              "path": "03_pause.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "pause:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_pause",
+              "path": "03_pause.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.01,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "03_pause",
+              "path": "03_pause.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "restore",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": null
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": null
+      },
+      "headers": {
+        "content-length": "26",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:46:08 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.34,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "04_restore",
+              "path": "04_restore.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "resume",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "job_id": {
+            "ref": "job"
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "completed"
+          },
+          {
+            "op": "set_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "expected"
+            }
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          }
+        ]
+      },
+      "status": 200,
+      "body": {
+        "id": "job-5a1bd647fcc04c79b43b87c07deb4aa0",
+        "state": "completed",
+        "ids": [
+          "row-a4",
+          "row-a4",
+          "row-b2",
+          "row-q8",
+          "row-t6",
+          "row-c9",
+          "row-f5"
+        ],
+        "imported_count": 7,
+        "error": null,
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/records?limit=2",
+            "status": 200,
+            "link": "</records?limit=2&cursor=d27d51d6315348c8917cf3503ab3f40e>; rel=\"next\"",
+            "accepted_ids": [
+              "row-k7",
+              "row-a4"
+            ]
+          },
+          {
+            "method": "GET",
+            "path": "/records?limit=2&cursor=d27d51d6315348c8917cf3503ab3f40e",
+            "status": 429,
+            "link": null,
+            "accepted_ids": []
+          },
+          {
+            "method": "GET",
+            "path": "/records?limit=2&cursor=d27d51d6315348c8917cf3503ab3f40e",
+            "status": 200,
+            "link": "</records?limit=2&cursor=7a7e251f426f4aac919164531f26a99e>; rel=\"next\"",
+            "accepted_ids": [
+              "row-b2",
+              "row-q8"
+            ]
+          },
+          {
+            "method": "GET",
+            "path": "/records?limit=2&cursor=7a7e251f426f4aac919164531f26a99e",
+            "status": 200,
+            "link": "</records?limit=2&cursor=49c2985a8e2b4bdca673edc2e2e55d38>; rel=\"next\"",
+            "accepted_ids": [
+              "row-t6",
+              "row-c9"
+            ]
+          },
+          {
+            "method": "GET",
+            "path": "/records?limit=2&cursor=49c2985a8e2b4bdca673edc2e2e55d38",
+            "status": 200,
+            "link": null,
+            "accepted_ids": [
+              "row-f5"
+            ]
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "1109",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:46:08 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "resume:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_resume",
+              "path": "05_resume.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "resume:1",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_resume",
+              "path": "05_resume.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "resume:2",
+            "passed": false,
+            "message": "Expected value to satisfy toBe",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_resume",
+              "path": "05_resume.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 25.03,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "05_resume",
+              "path": "05_resume.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    }
+  ],
+  "http_calls": 6,
+  "exit_code": 1,
+  "duration_seconds": 0.8050922090187669,
+  "noodle_summary": {
+    "selected": 6,
+    "executed": 6,
+    "completed": 6,
+    "cancelled": 0,
+    "unstarted": 0,
+    "skipped": 0,
+    "requestSuccesses": 5,
+    "requestFailures": 1,
+    "testPasses": 3,
+    "testFailures": 2,
+    "testScriptErrors": 0,
+    "assertionPasses": 0,
+    "assertionFailures": 0,
+    "captureFailures": 0,
+    "durationMs": 303,
+    "failureCategories": [
+      "test"
+    ]
+  }
+}

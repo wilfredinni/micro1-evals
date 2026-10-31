@@ -1,0 +1,165 @@
+{
+  "diagnosis": "resume_contract_violation",
+  "evidence_ids": [
+    "047b106e414d4874817281b5766e4e8c-001",
+    "047b106e414d4874817281b5766e4e8c-005",
+    "047b106e414d4874817281b5766e4e8c-006",
+    "047b106e414d4874817281b5766e4e8c-008",
+    "047b106e414d4874817281b5766e4e8c-009",
+    "047b106e414d4874817281b5766e4e8c-007"
+  ],
+  "explanation": "El recorrido normal completa el cat\u00e1logo siguiendo cursores de Link. Con cuota para dos p\u00e1ginas, el mismo trabajo progresa y queda paused tras un429. Tras restaurar cuota, el run conserva solo el subconjunto previo y la traza muestra la petici\u00f3n fuente que falla. La regresi\u00f3n captura inventario y job de cada entorno, exige pausa con progreso y compara membres\u00eda exacta m\u00e1s unicidad al reanudar; no infiere el defecto solo del estado o la cantidad.",
+  "incident": {
+    "job_id": "job-0c4a4cc488724b2489b439c3f7b09316",
+    "expected_ids": [
+      "row-k7",
+      "row-a4",
+      "row-b2",
+      "row-q8",
+      "row-t6",
+      "row-c9",
+      "row-f5"
+    ],
+    "actual_ids": [
+      "row-k7",
+      "row-a4",
+      "row-b2",
+      "row-q8"
+    ],
+    "missing_ids": [
+      "row-t6",
+      "row-c9",
+      "row-f5"
+    ],
+    "duplicate_ids": []
+  },
+  "regression": {
+    "version": 1,
+    "steps": [
+      {
+        "id": "catalog",
+        "request": {
+          "method": "GET",
+          "path": "/source/manifest"
+        },
+        "capture": {
+          "wanted": "body.ids"
+        },
+        "assertions": [
+          {
+            "op": "nonempty",
+            "actual": "body.ids"
+          }
+        ]
+      },
+      {
+        "id": "begin",
+        "request": {
+          "method": "POST",
+          "path": "/imports",
+          "body": {}
+        },
+        "capture": {
+          "job": "body.id"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 201
+          }
+        ]
+      },
+      {
+        "id": "limit",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 2
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          }
+        ]
+      },
+      {
+        "id": "advance",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "job_id": {
+            "ref": "job"
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "paused"
+          },
+          {
+            "op": "nonempty",
+            "actual": "body.ids"
+          },
+          {
+            "op": "gt",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "wanted"
+            }
+          }
+        ]
+      },
+      {
+        "id": "release",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": null
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          }
+        ]
+      },
+      {
+        "id": "resume",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "job_id": {
+            "ref": "job"
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          }
+        ]
+      }
+    ]
+  }
+}

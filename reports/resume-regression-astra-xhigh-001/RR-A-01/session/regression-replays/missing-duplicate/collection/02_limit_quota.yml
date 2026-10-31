@@ -1,0 +1,14 @@
+name: limit_quota
+method: POST
+url: http://127.0.0.1:57523/quota
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{"successful_pages": 2}'
+body_type: json
+tests: |2-
+  test("limit_quota:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("limit_quota:1",()=>{const a=noodle.response.json()["successful_pages"]; const e=2; expect(a).toEqual(e);});

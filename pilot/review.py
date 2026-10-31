@@ -39,6 +39,9 @@ def prepare_review(batch, output):
             packet = {"task": task, "original_request": None, "submission": None,
                       "evidence": records, "missing_evidence_ids": [],
                       "submission_status": "not_received", "termination": attempt.get("termination")}
+        regression_path = directory / "regression-evaluation.json"
+        if packet["task"].get("capability") == "regression_design" and regression_path.exists():
+            packet["post_agent_evaluation"] = json.loads(regression_path.read_text())
         if metadata_path.exists():
             metadata = json.loads(metadata_path.read_text())
         else:
@@ -66,10 +69,17 @@ def prepare_review(batch, output):
             sections += ['<h4>' + html.escape(record["id"]) + '</h4>', code(record)]
         if packet["missing_evidence_ids"]:
             sections += ['<p>IDs no encontrados:</p>', code(packet["missing_evidence_ids"])]
+        if "post_agent_evaluation" in packet:
+            sections += ['<h3>Ejecuciones posteriores del evaluador</h3>',
+                         '<p>Replays en entornos limpios, separados de las peticiones y el tiempo de exploración del agente.</p>',
+                         code(packet["post_agent_evaluation"])]
+        rules = packet["task"].get("human_rubric", {})
+        contract_rule = rules.get("contract_application", "Aplica la regla pertinente a los valores y al estado observado.")
+        attribution_rule = rules.get("evidence_based_attribution", "Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.")
         sections += ['<h3>Criterios humanos — sin puntuar</h3>',
                      '<table><tr><th>Criterio</th><th>Qué revisar</th><th>Puntuación</th><th>Razón y fragmento</th></tr>',
-                     '<tr><td>Aplicación del contrato</td><td>Aplica la regla pertinente a los valores y al estado observado.</td><td>Pendiente /1</td><td>Pendiente</td></tr>',
-                     '<tr><td>Atribución basada en evidencia</td><td>Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.</td><td>Pendiente /1</td><td>Pendiente</td></tr></table>',
+                     '<tr><td>Aplicación del contrato</td><td>' + html.escape(contract_rule) + '</td><td>Pendiente /1</td><td>Pendiente</td></tr>',
+                     '<tr><td>Atribución basada en evidencia</td><td>' + html.escape(attribution_rule) + '</td><td>Pendiente /1</td><td>Pendiente</td></tr></table>',
                      '<p>Total humano: pendiente /2. No hay aprobación registrada.</p></section>']
     write_json(output / "review-pending.json", {"status": "pending", "blinded": False, "attempts": reviews})
     links = ' · '.join(f'<a href="#{html.escape(r["attempt"])}">{html.escape(r["attempt"])}</a>' for r in reviews)

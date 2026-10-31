@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "catalog",
+      "request": {
+        "method": "GET",
+        "path": "/source/manifest"
+      },
+      "capture": {
+        "wanted": "body.ids"
+      },
+      "assertions": [
+        {
+          "op": "nonempty",
+          "actual": "body.ids"
+        }
+      ]
+    },
+    {
+      "id": "begin",
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {}
+      },
+      "capture": {
+        "job": "body.id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 2
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "job_id": {
+          "ref": "job"
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "paused"
+        },
+        {
+          "op": "nonempty",
+          "actual": "body.ids"
+        },
+        {
+          "op": "gt",
+          "actual": "body.imported_count",
+          "expected": 0
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "wanted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": null
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "job_id": {
+          "ref": "job"
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "set_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "wanted"
+          }
+        },
+        {
+          "op": "unique",
+          "actual": "body.ids"
+        },
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 999
+        }
+      ]
+    }
+  ]
+}

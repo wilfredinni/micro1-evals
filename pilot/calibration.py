@@ -20,14 +20,18 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     frozen = source_hashes()
-    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-", "authorization": "AUTH-", "async_jobs": "ASYNC-", "cache_freshness": "CACHE-", "auth_cache": "AC-", "idempotent_jobs": "IJ-", "live_pagination": "LP-"}[task_name]
+    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-", "authorization": "AUTH-", "async_jobs": "ASYNC-", "cache_freshness": "CACHE-", "auth_cache": "AC-", "idempotent_jobs": "IJ-", "live_pagination": "LP-", "resume_regression": "RR-"}[task_name]
     plan = [{"id": f"{prefix}{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
             for repetition in range(1, repetitions + 1) for variant in task_variants(task_name)]
+    capability = ({"capability": "regression_design", "rubric_file": "rubrics/resume_regression.json",
+                   "evaluation_phase": "after_agent_turn",
+                   "http_budget_scope": "agent exploration; clean regression replays counted separately"}
+                  if task_name == "resume_regression" else {})
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
         "model": MODEL, "effort": EFFORT, "task_name": task_name, "development_only": True, "time_limit_seconds": time_limit,
         "time_limit_status": "provisional_calibration", "http_request_limit": 10,
         "source_sha256": frozen, "order": plan, "coordinator_retries": 0,
-        "original_attempts_included": False, "human_review": "pending"})
+        "original_attempts_included": False, "human_review": "pending", **capability})
     completed = []
     stop_reason = None
     for item in plan:
@@ -46,6 +50,9 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
                "attempt_duration_seconds": metadata["attempt_duration_seconds"],
                "http_calls": 0, "setup_http_calls": 0, "termination": result["termination"],
                "provider_errors": metadata.get("provider_errors", [])}
+        if capability:
+            row["capability"] = capability["capability"]
+            row["regression_evaluation"] = result.get("regression_evaluation")
         session_meta = output / item["id"] / "session" / "metadata.json"
         if session_meta.exists():
             session_metadata = json.loads(session_meta.read_text())
@@ -88,6 +95,10 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     if task_name == "pagination":
         lines += ["", "HTTP cuenta las peticiones del agente; el recorrido original usa tres HTTP adicionales por intento.",
                   "Omisiones, duplicados y respuestas 400 del ejercicio se puntúan; no se excluyen como infraestructura."]
+    if task_name == "resume_regression":
+        lines += ["", "Capacidad regression_design; rúbrica propia, sin sumar estas notas a api_diagnosis.",
+                  "HTTP y duración del agente describen solo exploración. Los replays limpios de la regresión",
+                  "se ejecutan después del turno y se conservan por separado en cada sesión."]
     if stop_reason:
         lines += ["", stop_reason]
     (output / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -11,6 +11,16 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 
 ## Estado y resultados
 
+- Nueva capacidad separada: [diseño de una regresión de reanudación](RESUME-REGRESSION.md).
+  La [tanda de tres sesiones](reports/resume-regression-development-001/REPORT.md) obtuvo **8/8, 0/8 y 8/8**.
+  La segunda entrega fue rechazada por assertions serializadas como cadenas y agotó los 120 segundos;
+  no ejecutó replays y no se excluye como infraestructura. Las otras dos regresiones distinguen
+  versiones defectuosa/corregida y detectan omisiones y duplicados en datos equivalentes.
+  Se conservan también los rechazos y la imprecisión del esquema observada;
+  [revisión humana de las tres pendiente](reports/resume-regression-astra-xhigh-001-human-review/index-with-rejected.html).
+  Pasaron 103 tests, 35 controles HTTP, revisión independiente y aislamiento antes de congelar.
+  Las notas de `regression_design` se mantienen separadas de `api_diagnosis`.
+
 - Implementados: API, adaptador fijo, coordinador JSON-lines, registros originales,
   controles privados antes/después y evaluador automático.
 - [Resultados de referencias](reports/validation/RESULTS.md) y
@@ -120,7 +130,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** en cada intento.
   Se añadieron razones y doce fragmentos verificados, conservando originales y
   puntuaciones automáticas. Las nueve aprobaciones previas se mantienen sin duplicar.
-- El resumen actual reúne **42 intentos reales revisados por Carlos, sin revisiones humanas pendientes**.
+- El resumen actual reúne **45 intentos reales: 42 de diagnóstico aprobados por Carlos y 3 de diseño de regresiones con revisión humana pendiente**.
   Hay siete familias y tres casos compuestos dentro de ellas; las variantes no
   son tareas independientes ni forman un conjunto final reservado. Los aciertos
   se conservan y no demuestran una limitación de los modelos frontier.

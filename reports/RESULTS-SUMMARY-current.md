@@ -12,7 +12,7 @@ Hay **siete familias existentes y tres casos compuestos dentro de ellas**. Las v
 | Autorización, operaciones asíncronas y caché | 9 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
 | Tres casos compuestos, defectuoso y control | 6 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
 
-**42 intentos reales, todos revisados por Carlos; ninguno pendiente.** Cada intento conserva 8/8 automático + 2/2 humano = 10/10. Los 336 puntos automáticos y 84 puntos humanos suman 420 puntos completos; se mantienen separados los dos tipos de puntuación.
+**Diagnóstico: 42 intentos reales, todos revisados por Carlos; ninguno pendiente dentro de esa capacidad.** Cada intento conserva 8/8 automático + 2/2 humano = 10/10. Los 336 puntos automáticos y 84 puntos humanos suman 420 puntos completos; se mantienen separados los dos tipos de puntuación.
 
 Las [nueve aprobaciones de Carlos](human-review-carlos-9.json) ya estaban registradas: contrato 1/1, atribución 1/1, humano 2/2 y total 10/10. La [verificación actual](compound-development-001/approval-verification.json) comprobó sus 18 fragmentos literales y hashes; no creó decisiones duplicadas ni extendió la aprobación a la nueva tanda.
 
@@ -23,3 +23,19 @@ La revisión de dificultad ejecutó procedimientos públicos fijos con HTTP real
 Se preservan las versiones anteriores del resumen y todos los registros históricos. La [auditoría](compound-development-001/model-audit.json) verifica 7737 archivos previos sin cambios, seis sesiones nuevas secuenciales, código congelado, aislamiento y ausencia de reintentos del coordinador. El límite de 120 segundos sigue provisional. La CLI con suscripción no informa costo monetario por ejecución; no se interpreta como costo cero.
 
 La [verificación de esta revisión](human-review-6-verification.json) comprueba fragmentos, evidencia, hashes y sumas sin ejecutar nuevos modelos. La auditoría de generación y sus estados pendientes originales se conservan como registro de aquel momento; las decisiones humanas posteriores se añaden por separado.
+
+## Capacidad separada: diseño de regresiones
+
+Se añadieron **tres intentos de una única tarea de desarrollo**, inspirada en un incidente de reanudación de importaciones. Ahora hay **45 intentos de modelos: 42 aprobados de diagnóstico y 3 con revisión humana pendiente**. Las puntuaciones de ambas capacidades no se suman.
+
+| Intento | Automático /8 | HTTP exploración | Segundos agente | Terminación | Humano /2 |
+|---|---:|---:|---:|---|---|
+| RR-A-01 | 8 | 9 | 106.964 | completed | Pendiente |
+| RR-A-02 | 0 | 10 | 120.005 | budget_exhausted | Pendiente |
+| RR-A-03 | 8 | 9 | 106.345 | completed | Pendiente |
+
+RR-A-01 y RR-A-03 entregaron regresiones aceptadas que detectaron la implementación defectuosa y pasaron la corregida con ambos juegos de datos. Detectaron también los tres controles de cobertura/duplicación. RR-A-02 presentó assertions como cadenas JSON, recibió un rechazo y agotó el tiempo sin entrega aceptada: su 0/8 original se conserva; no es un fallo semántico demostrado ni se excluye como infraestructura. RR-A-03 corrigió ese mismo formato durante su propio turno.
+
+El esquema de herramienta no declara el tipo de cada elemento de assertions; contrato y validador sí exigen objetos. La contribución de esa imprecisión al error no está demostrada. Los límites siguen provisionales. [Informe y límites](resume-regression-development-001/REPORT.md), [auditoría](resume-regression-development-001/model-audit.json) y [revisión humana completa, incluidas propuestas rechazadas](resume-regression-astra-xhigh-001-human-review/index-with-rejected.html).
+
+Las seis aprobaciones compuestas ya estaban registradas; se verificaron sus doce fragmentos y no se crearon decisiones duplicadas. La nueva revisión no ciega sigue pendiente, con contrato /1 y atribución /1 sin asignar.
