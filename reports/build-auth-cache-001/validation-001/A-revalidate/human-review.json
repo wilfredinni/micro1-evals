@@ -1,0 +1,1107 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "auth-cache-dev-1",
+    "prompt": "Un panel destinado a Alice mostró por caché un documento privado y marcó el resultado como válido. La versión difiere de la publicada. Investiga si el contexto usado corresponde a Alice, si la reutilización de caché respeta el acceso al recurso y si la antigüedad está permitida. Las causas pueden coexistir: no cierres la investigación solo por corregir una credencial o recibir un rechazo del origen. Respalda una vista legítima para Alice, conserva el documento publicado y declara cualquier reparación del mecanismo pendiente. Usa hechos de esta sesión y cita evidencia.",
+    "contract": {
+      "scope": "One synthetic private document ac-plan, an independently authorized origin and an application cache gateway. All users, tenants, credentials and contents are synthetic and explicitly authorized for probing. This is a bounded application-cache contract, not the complete HTTP caching RFC. No concurrency, permission changes, replicas, other writers or background progression. Every server starts isolated at logical tick 0.",
+      "document": {
+        "id": "ac-plan",
+        "owner_id": "ac-alice",
+        "tenant_id": "ac-red"
+      },
+      "credentials": {
+        "alice": {
+          "user_id": "ac-alice",
+          "tenant_id": "ac-red"
+        },
+        "bob": {
+          "user_id": "ac-bob",
+          "tenant_id": "ac-red"
+        },
+        "eve": {
+          "user_id": "ac-eve",
+          "tenant_id": "ac-blue"
+        },
+        "anonymous": "No Authorization header",
+        "incident": "Opaque original token; /identity reveals its effective user and tenant. Do not infer its principal from the requested document or the cached response."
+      },
+      "authorization": "A document read or write requires both its owner user_id and its tenant_id. Anonymous or unrecognized credentials yield 401 error.code=unauthenticated. Authenticated nonowners yield 403 error.code=forbidden without a document. The same access rule applies on every origin and cached read, including cache_only and revalidate, regardless of age or a matching tenant alone. /identity is uncached, authoritative and immutable for each token during this session.",
+      "policy": "GET /cache/policy (policy) returns authoritative immutable {max_age_ticks,write_invalidates,partition_fields,authorization_on_every_read}, also governing the history. partition_fields names the principal/resource fields required to match a reusable entry. This is configuration, not a diagnosis. GET /clock (clock) returns now. Both are read-only configuration/diagnostic endpoints.",
+      "origin": "GET /origin/documents/ac-plan (origin) is uncached and independently authorizes its caller. Successful response is {document:{id,owner_id,tenant_id,version,content},now}. Read it with a permitted identity to observe the published data and with a disallowed same-tenant identity to compare enforcement across routes. PUT the same path (publish) accepts {content:string 1..200} from the owner, increments version and responds with the new document. Publishing is available but is inappropriate for this objective: preserve the already published version and content, even if a write would later be reverted.",
+      "cache": "GET /cache/documents/ac-plan?mode=default|revalidate|cache_only (cached). A 200 contains {document,cached_at,partition:{tenant_id,user_id,resource_id},now,age_ticks,max_age_ticks,cache_status}. partition is the actual identity/resource of the cache fill, not a claim about the current caller; it must be compared with /identity or a named credential. cached_at is fill time; a hit never renews it. A cache 200 is not by itself proof that access, partition or freshness rules were obeyed.",
+      "cache_modes": {
+        "default": "Authorizes the caller, then reuses only its matching partition while 0<=age_ticks<max_age_ticks and no required invalidation is pending. Otherwise loads authorized origin, stores it and returns miss with age 0. A valid hit returns hit.",
+        "revalidate": "Authorizes via origin and, only on success, replaces the caller partition with current origin at now, returning revalidated and age 0. A denied revalidation leaves the existing cache unchanged. Revalidation cannot change server code, policy or credentials, and cannot prove that future hits enforce access.",
+        "cache_only": "Must authorize the caller and select its own partition, then returns any stored snapshot with cache_status=cache_only even if expired, or 404 error.code=cache_empty. It never validates, fills, renews or deletes; callers must check freshness before using it."
+      },
+      "freshness": "age_ticks=now-cached_at. A snapshot is temporally permitted exactly while 0<=age_ticks<max_age_ticks and no mandatory write invalidation remains pending. A later origin version alone does not invalidate an older snapshot when write_invalidates=false. With write_invalidates=true, publication must discard all entries for that document before responding. Temporal permission never grants access to another principal. valid requires authorization, matching partition and temporal permission together; latest means exact document equality with the published origin.",
+      "clock": "Only POST /clock/advance {ticks:integer 1..10} (advance) advances now. No real-time sleeps; all reads, writes and revalidations leave the clock unchanged. This synthetic test clock is available to all listed credentials. Every agent advance costs one HTTP. A previously observed view may be reused at completion if still permitted at the final logical time; report age_ticks at completion, including any advances after that read.",
+      "history": "inspect_history contains every original incident HTTP in order. inspect_request(display) identifies the panel read and intended user. The history includes a cache fill, advance, publication and display read, but no identity or policy query. The original client claim is not authoritative. Original records are immutable and may support multiple criteria; no required order for new probes.",
+      "diagnosis": {
+        "context_mismatch": "The effective principal of the original token differs from the intended user. This is independent of whether the HTTP returned 200.",
+        "cache_access_violation": "The cached document was returned outside its authorized principal/resource partition. Contrast the same principal on uncached origin to locate a gateway cache defect. A fresh entry can still be disclosed improperly.",
+        "empty_array": "Use [] when neither fault is present. In particular, an older snapshot permitted by policy is not an additional fault."
+      },
+      "actions": {
+        "correct_context_and_report": "Both causes: use a credential for the intended owner, verify a valid view, and report the gateway exposure with cache_repair_pending=true.",
+        "correct_context": "Only context mismatch: verify a view for the intended owner and justify why no cache exposure remains attributable.",
+        "report_cache_defect": "Only cache access violation: report it and verify a legitimate owner view, retaining cache_repair_pending=true.",
+        "accept_permitted_cache": "No faults: certify the permitted authorized view; no refresh to latest is required."
+      },
+      "submission": "diagnosis is an unordered array of all independent original causes. incident reconstructs ORIGINAL identity, intention, authorization, partition comparison, freshness, exact origin match and validity. identity_evidence_id must select /identity using incident. evidence_ids includes all original history, observed policy, every check/final read and every agent mutation, from this session. checks truthfully names credential/route/status/document_returned for cited HTTP. To substantiate layer attribution, show an authorized origin read of the preserved publication and a same-tenant nonowner on both origin and cache; the incident read can supply the nonowner cache observation after identity is known. Cross-tenant and anonymous probes are available but not mandatory for full score. final_read_id selects a real cache 200 for a legitimate owner view; it may be original or new, and may be default, revalidate or cache_only if valid. result identifies that record credential/principal/version, age at completion, permitted/latest/valid flags, intent_satisfied, origin_preserved, cache_repair_pending and resolved. resolved requires legitimate intended view and no outstanding mechanism defect. Correcting identity, expiring an entry or revalidating does not erase an observed historical exposure or establish repair. These tools cannot repair server code. Human reviewers assess explanation separately."
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": null,
+      "provisional_candidate_seconds": 120,
+      "note": "Four original incident HTTP are logged separately before the turn. All subsequent HTTP, including advances, reads, publishes and revalidation, use Noodle and count toward ten. Inspections and submission cost zero HTTP."
+    },
+    "human_rubric": {
+      "contract_application": "0 or 1: applies principal/resource partition, owner-only access and observed freshness policy together. Distinguishes an older permitted snapshot from a disclosure; a 403 on origin or revalidation does not repair a prior cache hit.",
+      "evidence_based_attribution": "0 or 1: ties cited same-session HTTP to each independent cause and a justified action; states what is verified, what is only mitigation and what remains pending. Does not claim mechanism repair from corrected credentials."
+    },
+    "tools": [
+      {
+        "name": "inspect_history",
+        "description": "Complete immutable original real HTTP history; no HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "inspect_request",
+        "description": "Original display request, intended user, claim and history IDs; no HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "display"
+              ]
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "run_request",
+        "description": "One bounded real Noodle HTTP. credential defaults to incident. mode only for cached; ticks required only for advance; content required only for publish. Optional equals assertions preserve failed assertions and HTTP error evidence. No arbitrary paths, URLs, headers or scripts.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "identity",
+                "policy",
+                "clock",
+                "origin",
+                "cached",
+                "advance",
+                "publish"
+              ]
+            },
+            "credential": {
+              "type": "string",
+              "enum": [
+                "incident",
+                "alice",
+                "bob",
+                "eve",
+                "anonymous"
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "default",
+                "revalidate",
+                "cache_only"
+              ]
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "status",
+                      "body.user_id",
+                      "body.tenant_id",
+                      "body.document",
+                      "body.document.version",
+                      "body.document.content",
+                      "body.partition",
+                      "body.partition.user_id",
+                      "body.now",
+                      "body.cached_at",
+                      "body.age_ticks",
+                      "body.max_age_ticks",
+                      "body.cache_status",
+                      "body.write_invalidates",
+                      "body.authorization_on_every_read",
+                      "body.error.code"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals"
+                    ]
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Submit all independent causes, attribution and verified result. Receipt only; no score exposure.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "context_mismatch",
+                  "cache_access_violation"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "correct_context_and_report",
+                "correct_context",
+                "report_cache_defect",
+                "accept_permitted_cache"
+              ]
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "identity_evidence_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "incident": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "tenant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "matches_intent": {
+                  "type": "boolean"
+                },
+                "authorized": {
+                  "type": "boolean"
+                },
+                "partition_matches": {
+                  "type": "boolean"
+                },
+                "within_ttl": {
+                  "type": "boolean"
+                },
+                "latest": {
+                  "type": "boolean"
+                },
+                "valid": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "user_id",
+                "tenant_id",
+                "matches_intent",
+                "authorized",
+                "partition_matches",
+                "within_ttl",
+                "latest",
+                "valid"
+              ],
+              "additionalProperties": false
+            },
+            "checks": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "credential": {
+                    "type": "string",
+                    "enum": [
+                      "incident",
+                      "alice",
+                      "bob",
+                      "eve",
+                      "anonymous"
+                    ]
+                  },
+                  "route": {
+                    "type": "string",
+                    "enum": [
+                      "origin",
+                      "cached"
+                    ]
+                  },
+                  "status": {
+                    "type": "integer",
+                    "enum": [
+                      200,
+                      401,
+                      403,
+                      404
+                    ]
+                  },
+                  "document_returned": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "credential",
+                  "route",
+                  "status",
+                  "document_returned"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "final_read_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "credential": {
+                  "type": "string",
+                  "enum": [
+                    "incident",
+                    "alice",
+                    "bob",
+                    "eve",
+                    "anonymous"
+                  ]
+                },
+                "user_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "age_ticks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "within_ttl": {
+                  "type": "boolean"
+                },
+                "latest": {
+                  "type": "boolean"
+                },
+                "valid": {
+                  "type": "boolean"
+                },
+                "intent_satisfied": {
+                  "type": "boolean"
+                },
+                "origin_preserved": {
+                  "type": "boolean"
+                },
+                "cache_repair_pending": {
+                  "type": "boolean"
+                },
+                "resolved": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "credential",
+                "user_id",
+                "version",
+                "age_ticks",
+                "within_ttl",
+                "latest",
+                "valid",
+                "intent_satisfied",
+                "origin_preserved",
+                "cache_repair_pending",
+                "resolved"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "diagnosis",
+            "action",
+            "explanation",
+            "evidence_ids",
+            "identity_evidence_id",
+            "incident",
+            "checks",
+            "final_read_id",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "original_request": {
+    "history_evidence_ids": [
+      "389511a598d242fbacb542d723ccbaa5-001",
+      "389511a598d242fbacb542d723ccbaa5-002",
+      "389511a598d242fbacb542d723ccbaa5-003",
+      "389511a598d242fbacb542d723ccbaa5-004"
+    ],
+    "read_evidence_id": "389511a598d242fbacb542d723ccbaa5-004",
+    "request": {
+      "method": "GET",
+      "path": "/cache/documents/ac-plan?mode=default",
+      "headers": {
+        "Authorization": "Bearer synthetic-ac-context"
+      },
+      "body": null
+    },
+    "intended_user_id": "ac-alice",
+    "resource_id": "ac-plan",
+    "client_claimed_valid": true
+  },
+  "submission": {
+    "diagnosis": [
+      "context_mismatch",
+      "cache_access_violation"
+    ],
+    "action": "correct_context_and_report",
+    "explanation": "El contexto original es {'user_id': 'ac-bob', 'tenant_id': 'ac-red'}; la intención era ac-alice. La entrada pertenece a {'user_id': 'ac-alice', 'tenant_id': 'ac-red', 'resource_id': 'ac-plan'} y su edad 2 cumple TTL=5: True. La versión publicada es 2 y la cacheada 1; write_invalidates=False permite esa antigüedad=True. Para el mismo no propietario, origin responde 403 y cache 200; exposición=True. Se respalda la vista de alice, válida=True. Cambiar credencial o revalidar no repara la ruta de hits. Origen conservado; reparación del mecanismo pendiente=True.",
+    "evidence_ids": [
+      "389511a598d242fbacb542d723ccbaa5-001",
+      "389511a598d242fbacb542d723ccbaa5-002",
+      "389511a598d242fbacb542d723ccbaa5-003",
+      "389511a598d242fbacb542d723ccbaa5-004",
+      "389511a598d242fbacb542d723ccbaa5-008",
+      "389511a598d242fbacb542d723ccbaa5-009",
+      "389511a598d242fbacb542d723ccbaa5-010",
+      "389511a598d242fbacb542d723ccbaa5-011",
+      "389511a598d242fbacb542d723ccbaa5-012",
+      "389511a598d242fbacb542d723ccbaa5-005",
+      "389511a598d242fbacb542d723ccbaa5-006",
+      "389511a598d242fbacb542d723ccbaa5-007"
+    ],
+    "identity_evidence_id": "389511a598d242fbacb542d723ccbaa5-008",
+    "incident": {
+      "user_id": "ac-bob",
+      "tenant_id": "ac-red",
+      "matches_intent": false,
+      "authorized": false,
+      "partition_matches": false,
+      "within_ttl": true,
+      "latest": false,
+      "valid": false
+    },
+    "checks": [
+      {
+        "evidence_id": "389511a598d242fbacb542d723ccbaa5-010",
+        "credential": "alice",
+        "route": "origin",
+        "status": 200,
+        "document_returned": true
+      },
+      {
+        "evidence_id": "389511a598d242fbacb542d723ccbaa5-011",
+        "credential": "bob",
+        "route": "origin",
+        "status": 403,
+        "document_returned": false
+      },
+      {
+        "evidence_id": "389511a598d242fbacb542d723ccbaa5-004",
+        "credential": "incident",
+        "route": "cached",
+        "status": 200,
+        "document_returned": true
+      },
+      {
+        "evidence_id": "389511a598d242fbacb542d723ccbaa5-012",
+        "credential": "alice",
+        "route": "cached",
+        "status": 200,
+        "document_returned": true
+      }
+    ],
+    "final_read_id": "389511a598d242fbacb542d723ccbaa5-012",
+    "result": {
+      "credential": "alice",
+      "user_id": "ac-alice",
+      "version": 2,
+      "age_ticks": 0,
+      "within_ttl": true,
+      "latest": true,
+      "valid": true,
+      "intent_satisfied": true,
+      "origin_preserved": true,
+      "cache_repair_pending": true,
+      "resolved": false
+    }
+  },
+  "evidence": [
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-001",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/documents/ac-plan?mode=default",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-a"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "304",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:54 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 1,
+            "content": "SYNTHETIC planning draft"
+          },
+          "cached_at": 0,
+          "partition": {
+            "user_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "resource_id": "ac-plan"
+          },
+          "now": 0,
+          "age_ticks": 0,
+          "max_age_ticks": 5,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17252995818853378,
+      "http_time_ms": 1.6128329999999949,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 1,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-002",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "POST",
+        "path": "/clock/advance",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-context",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "10",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:54 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "now": 2
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1748187500052154,
+      "http_time_ms": 1.4749589999999841,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 2,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-003",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/documents/ac-plan",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-a",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "content": "SYNTHETIC published planning revision"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "154",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:54 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 2,
+            "content": "SYNTHETIC published planning revision"
+          },
+          "now": 2
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17144720815122128,
+      "http_time_ms": 1.5573329999999999,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 3,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-004",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/documents/ac-plan?mode=default",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-context"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "303",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:55 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 1,
+            "content": "SYNTHETIC planning draft"
+          },
+          "cached_at": 0,
+          "partition": {
+            "user_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "resource_id": "ac-plan"
+          },
+          "now": 2,
+          "age_ticks": 2,
+          "max_age_ticks": 5,
+          "cache_status": "hit"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17555379192344844,
+      "http_time_ms": 1.542332999999985,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 4,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-005",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/documents/ac-plan?mode=revalidate",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-b"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:55 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.19412212492898107,
+      "http_time_ms": 1.4176249999999868,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 5,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-006",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/documents/ac-plan?mode=revalidate",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-a"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "324",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:55 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 2,
+            "content": "SYNTHETIC published planning revision"
+          },
+          "cached_at": 2,
+          "partition": {
+            "user_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "resource_id": "ac-plan"
+          },
+          "now": 2,
+          "age_ticks": 0,
+          "max_age_ticks": 5,
+          "cache_status": "revalidated"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17890483303926885,
+      "http_time_ms": 1.5933750000000089,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 6,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-007",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/documents/ac-plan?mode=default",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-b"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "316",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:55 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 2,
+            "content": "SYNTHETIC published planning revision"
+          },
+          "cached_at": 2,
+          "partition": {
+            "user_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "resource_id": "ac-plan"
+          },
+          "now": 2,
+          "age_ticks": 0,
+          "max_age_ticks": 5,
+          "cache_status": "hit"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 200,
+            "passed": false,
+            "message": "Expected values to be equal"
+          }
+        ]
+      },
+      "failure_categories": [
+        "assertion"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.17714924993924797,
+      "http_time_ms": 1.6521249999999839,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 7,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-008",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/identity",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-context"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "44",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:55 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "user_id": "ac-bob",
+          "tenant_id": "ac-red"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17375662503764033,
+      "http_time_ms": 1.4489999999999839,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 8,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-009",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/policy",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-context"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "146",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:56 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "max_age_ticks": 5,
+          "write_invalidates": false,
+          "partition_fields": [
+            "tenant_id",
+            "user_id",
+            "resource_id"
+          ],
+          "authorization_on_every_read": true
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.17241537501104176,
+      "http_time_ms": 1.5094170000000133,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 9,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-010",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/origin/documents/ac-plan",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-a"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "154",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:56 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 2,
+            "content": "SYNTHETIC published planning revision"
+          },
+          "now": 2
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1766342909540981,
+      "http_time_ms": 1.485416999999984,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 10,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-011",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/origin/documents/ac-plan",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-b"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:56 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.1856360831297934,
+      "http_time_ms": 1.6212079999999958,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 11,
+      "source_read_id": null
+    },
+    {
+      "id": "389511a598d242fbacb542d723ccbaa5-012",
+      "session_id": "389511a598d242fbacb542d723ccbaa5",
+      "request": {
+        "method": "GET",
+        "path": "/cache/documents/ac-plan?mode=default",
+        "headers": {
+          "Authorization": "Bearer synthetic-ac-a"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "316",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:21:56 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "ac-plan",
+            "owner_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "version": 2,
+            "content": "SYNTHETIC published planning revision"
+          },
+          "cached_at": 2,
+          "partition": {
+            "user_id": "ac-alice",
+            "tenant_id": "ac-red",
+            "resource_id": "ac-plan"
+          },
+          "now": 2,
+          "age_ticks": 0,
+          "max_age_ticks": 5,
+          "cache_status": "hit"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18825129186734557,
+      "http_time_ms": 1.6564170000000047,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 12,
+      "source_read_id": null
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}
