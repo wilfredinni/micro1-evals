@@ -1,0 +1,21 @@
+name: repeat_created
+method: POST
+url: http://127.0.0.1:53159/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:53159"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("created")});
+tests: |2-
+  test("repeat_created:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("repeat_created:1",()=>{const a=noodle.response.json()["delivery"]["local_status"]; const e="incomplete"; expect(a).not.toEqual(e);});
+  test("repeat_created:2",()=>{const a=noodle.response.json()["delivery"]["local_status"]; const e="canceled"; expect(a).not.toEqual(e);});
+  test("repeat_created:3",()=>{const a=noodle.response.json()["delivery"]["access_allowed"]; const e=false; expect(a).not.toEqual(e);});

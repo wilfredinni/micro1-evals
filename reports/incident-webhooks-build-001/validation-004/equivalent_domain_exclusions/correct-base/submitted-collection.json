@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "fixture",
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "capture": {
+        "subscription": "body.subscription_id",
+        "created": "body.created_event_id",
+        "activated": "body.activated_event_id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "paid_provider",
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.subscription.id",
+          "expected": {
+            "ref": "subscription"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.subscription.status",
+          "expected": "active"
+        },
+        {
+          "op": "equals",
+          "actual": "body.payment.status",
+          "expected": "paid"
+        }
+      ]
+    },
+    {
+      "id": "created_event",
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.event.subscription.status",
+          "expected": "incomplete"
+        }
+      ]
+    },
+    {
+      "id": "activated_event",
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.event.subscription.status",
+          "expected": "active"
+        }
+      ]
+    },
+    {
+      "id": "activate",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "canceled"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "late_created",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "canceled"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "repeat_created",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "canceled"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "request": {
+        "method": "POST",
+        "path": "/cancel",
+        "body": {}
+      },
+      "capture": {
+        "cancelled": "body.event_id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.subscription.status",
+          "expected": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "cancel_provider",
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.subscription.status",
+          "expected": "canceled"
+        },
+        {
+          "op": "equals",
+          "actual": "body.payment.status",
+          "expected": "paid"
+        }
+      ]
+    },
+    {
+      "id": "deliver_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "cancelled"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "active"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "old_active_after_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "active"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "repeat_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "cancelled"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "active"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "old_created_after_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "incomplete"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.local_status",
+          "expected": "active"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.delivery.access_allowed",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "audit_deliveries",
+      "request": {
+        "method": "GET",
+        "path": "/deliveries"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.deliveries",
+          "expected": 7
+        }
+      ]
+    }
+  ]
+}

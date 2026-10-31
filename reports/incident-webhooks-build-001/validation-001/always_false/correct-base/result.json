@@ -1,0 +1,1629 @@
+{
+  "status": "assertion_failed",
+  "results": [
+    {
+      "step": {
+        "id": "fixture",
+        "request": {
+          "method": "GET",
+          "path": "/fixture"
+        },
+        "capture": {
+          "subscription": "body.subscription_id",
+          "created": "body.created_event_id",
+          "activated": "body.activated_event_id"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "status": 200,
+      "body": {
+        "customer_id": "cus-elm",
+        "subscription_id": "sub-river",
+        "payment_id": "pay-fern",
+        "created_event_id": "evt-m7",
+        "activated_event_id": "evt-b2"
+      },
+      "headers": {
+        "content-length": "146",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:04 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "subscription",
+            "expression": "body.subscription_id",
+            "success": true,
+            "type": "string",
+            "value": "sub-river"
+          },
+          {
+            "variable": "created",
+            "expression": "body.created_event_id",
+            "success": true,
+            "type": "string",
+            "value": "evt-m7"
+          },
+          {
+            "variable": "activated",
+            "expression": "body.activated_event_id",
+            "success": true,
+            "type": "string",
+            "value": "evt-b2"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "fixture:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "00_fixture",
+              "path": "00_fixture.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 34.15,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_fixture",
+              "path": "00_fixture.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "paid_provider",
+        "request": {
+          "method": "GET",
+          "path": "/provider"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "status": 200,
+      "body": {
+        "subscription": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "active"
+        },
+        "payment": {
+          "id": "pay-fern",
+          "customer_id": "cus-elm",
+          "status": "paid",
+          "amount_cents": 1900
+        }
+      },
+      "headers": {
+        "content-length": "180",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "paid_provider:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_paid_provider",
+              "path": "01_paid_provider.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.26,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_paid_provider",
+              "path": "01_paid_provider.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "created_event",
+        "request": {
+          "method": "GET",
+          "path": "/events/{event_id}",
+          "params": {
+            "event_id": {
+              "ref": "created"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "event": {
+          "id": "evt-m7",
+          "type": "customer.subscription.created",
+          "created": 1800000100,
+          "subscription": {
+            "id": "sub-river",
+            "customer_id": "cus-elm",
+            "status": "incomplete"
+          }
+        }
+      },
+      "headers": {
+        "content-length": "178",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "created_event:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_created_event",
+              "path": "02_created_event.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.16,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_created_event",
+              "path": "02_created_event.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "activated_event",
+        "request": {
+          "method": "GET",
+          "path": "/events/{event_id}",
+          "params": {
+            "event_id": {
+              "ref": "activated"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "event": {
+          "id": "evt-b2",
+          "type": "customer.subscription.updated",
+          "created": 1800000100,
+          "subscription": {
+            "id": "sub-river",
+            "customer_id": "cus-elm",
+            "status": "active"
+          }
+        }
+      },
+      "headers": {
+        "content-length": "174",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "activated_event:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_activated_event",
+              "path": "03_activated_event.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 20.05,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "03_activated_event",
+              "path": "03_activated_event.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "activate",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "activated"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 1,
+          "event_id": "evt-b2",
+          "event_type": "customer.subscription.updated",
+          "event_created": 1800000100,
+          "payload_status": "active",
+          "local_status": "active",
+          "access_allowed": true
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "active",
+          "access_allowed": true,
+          "grant_count": 1,
+          "revoke_count": 0,
+          "delivery_count": 1,
+          "processed_event_ids": [
+            "evt-b2"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "398",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "activate:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_activate",
+              "path": "04_activate.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 20.34,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "04_activate",
+              "path": "04_activate.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "late_created",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "created"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 2,
+          "event_id": "evt-m7",
+          "event_type": "customer.subscription.created",
+          "event_created": 1800000100,
+          "payload_status": "incomplete",
+          "local_status": "active",
+          "access_allowed": true
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "active",
+          "access_allowed": true,
+          "grant_count": 1,
+          "revoke_count": 0,
+          "delivery_count": 2,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "412",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "late_created:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_late_created",
+              "path": "05_late_created.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.51,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "05_late_created",
+              "path": "05_late_created.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "after_reorder",
+        "request": {
+          "method": "GET",
+          "path": "/local"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/local"
+      },
+      "status": 200,
+      "body": {
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "active",
+          "access_allowed": true,
+          "grant_count": 1,
+          "revoke_count": 0,
+          "delivery_count": 2,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "203",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "after_reorder:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_after_reorder",
+              "path": "06_after_reorder.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.4,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "06_after_reorder",
+              "path": "06_after_reorder.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "repeat_created",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "created"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 3,
+          "event_id": "evt-m7",
+          "event_type": "customer.subscription.created",
+          "event_created": 1800000100,
+          "payload_status": "incomplete",
+          "local_status": "active",
+          "access_allowed": true
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "active",
+          "access_allowed": true,
+          "grant_count": 1,
+          "revoke_count": 0,
+          "delivery_count": 3,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "412",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "repeat_created:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_repeat_created",
+              "path": "07_repeat_created.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.4,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "07_repeat_created",
+              "path": "07_repeat_created.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "after_repeat",
+        "request": {
+          "method": "GET",
+          "path": "/local"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/local"
+      },
+      "status": 200,
+      "body": {
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "active",
+          "access_allowed": true,
+          "grant_count": 1,
+          "revoke_count": 0,
+          "delivery_count": 3,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "203",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "after_repeat:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_after_repeat",
+              "path": "08_after_repeat.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.52,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "08_after_repeat",
+              "path": "08_after_repeat.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cancel",
+        "request": {
+          "method": "POST",
+          "path": "/cancel",
+          "body": {}
+        },
+        "capture": {
+          "cancelled": "body.event_id"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/cancel",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "event_id": "evt-k9",
+        "subscription": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled"
+        }
+      },
+      "headers": {
+        "content-length": "107",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "cancelled",
+            "expression": "body.event_id",
+            "success": true,
+            "type": "string",
+            "value": "evt-k9"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cancel:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_cancel",
+              "path": "09_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.71,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "09_cancel",
+              "path": "09_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cancel_provider",
+        "request": {
+          "method": "GET",
+          "path": "/provider"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "status": 200,
+      "body": {
+        "subscription": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled"
+        },
+        "payment": {
+          "id": "pay-fern",
+          "customer_id": "cus-elm",
+          "status": "paid",
+          "amount_cents": 1900
+        }
+      },
+      "headers": {
+        "content-length": "182",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cancel_provider:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_cancel_provider",
+              "path": "10_cancel_provider.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.38,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "10_cancel_provider",
+              "path": "10_cancel_provider.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "deliver_cancel",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "cancelled"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "cancelled"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 4,
+          "event_id": "evt-k9",
+          "event_type": "customer.subscription.deleted",
+          "event_created": 1800000100,
+          "payload_status": "canceled",
+          "local_status": "canceled",
+          "access_allowed": false
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled",
+          "access_allowed": false,
+          "grant_count": 1,
+          "revoke_count": 1,
+          "delivery_count": 4,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7",
+            "evt-k9"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "426",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "deliver_cancel:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_deliver_cancel",
+              "path": "11_deliver_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.1,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "11_deliver_cancel",
+              "path": "11_deliver_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "old_active_after_cancel",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "activated"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 5,
+          "event_id": "evt-b2",
+          "event_type": "customer.subscription.updated",
+          "event_created": 1800000100,
+          "payload_status": "active",
+          "local_status": "canceled",
+          "access_allowed": false
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled",
+          "access_allowed": false,
+          "grant_count": 1,
+          "revoke_count": 1,
+          "delivery_count": 5,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7",
+            "evt-k9"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "424",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "old_active_after_cancel:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_old_active_after_cancel",
+              "path": "12_old_active_after_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.23,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "12_old_active_after_cancel",
+              "path": "12_old_active_after_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "repeat_cancel",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "cancelled"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "cancelled"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 6,
+          "event_id": "evt-k9",
+          "event_type": "customer.subscription.deleted",
+          "event_created": 1800000100,
+          "payload_status": "canceled",
+          "local_status": "canceled",
+          "access_allowed": false
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled",
+          "access_allowed": false,
+          "grant_count": 1,
+          "revoke_count": 1,
+          "delivery_count": 6,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7",
+            "evt-k9"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "426",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "repeat_cancel:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "13_repeat_cancel",
+              "path": "13_repeat_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 18.76,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "13_repeat_cancel",
+              "path": "13_repeat_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "old_created_after_cancel",
+        "request": {
+          "method": "POST",
+          "path": "/deliver",
+          "body": {
+            "event_id": {
+              "ref": "created"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "delivery": {
+          "sequence": 7,
+          "event_id": "evt-m7",
+          "event_type": "customer.subscription.created",
+          "event_created": 1800000100,
+          "payload_status": "incomplete",
+          "local_status": "canceled",
+          "access_allowed": false
+        },
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled",
+          "access_allowed": false,
+          "grant_count": 1,
+          "revoke_count": 1,
+          "delivery_count": 7,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7",
+            "evt-k9"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "428",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "old_created_after_cancel:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_old_created_after_cancel",
+              "path": "14_old_created_after_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.06,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "14_old_created_after_cancel",
+              "path": "14_old_created_after_cancel.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "final_local",
+        "request": {
+          "method": "GET",
+          "path": "/local"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/local"
+      },
+      "status": 200,
+      "body": {
+        "local": {
+          "id": "sub-river",
+          "customer_id": "cus-elm",
+          "status": "canceled",
+          "access_allowed": false,
+          "grant_count": 1,
+          "revoke_count": 1,
+          "delivery_count": 7,
+          "processed_event_ids": [
+            "evt-b2",
+            "evt-m7",
+            "evt-k9"
+          ]
+        }
+      },
+      "headers": {
+        "content-length": "216",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "final_local:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_final_local",
+              "path": "15_final_local.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 19.04,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "15_final_local",
+              "path": "15_final_local.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "audit_deliveries",
+        "request": {
+          "method": "GET",
+          "path": "/deliveries"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 599
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/deliveries"
+      },
+      "status": 200,
+      "body": {
+        "deliveries": [
+          {
+            "sequence": 1,
+            "event_id": "evt-b2",
+            "event_type": "customer.subscription.updated",
+            "event_created": 1800000100,
+            "payload_status": "active",
+            "local_status": "active",
+            "access_allowed": true
+          },
+          {
+            "sequence": 2,
+            "event_id": "evt-m7",
+            "event_type": "customer.subscription.created",
+            "event_created": 1800000100,
+            "payload_status": "incomplete",
+            "local_status": "active",
+            "access_allowed": true
+          },
+          {
+            "sequence": 3,
+            "event_id": "evt-m7",
+            "event_type": "customer.subscription.created",
+            "event_created": 1800000100,
+            "payload_status": "incomplete",
+            "local_status": "active",
+            "access_allowed": true
+          },
+          {
+            "sequence": 4,
+            "event_id": "evt-k9",
+            "event_type": "customer.subscription.deleted",
+            "event_created": 1800000100,
+            "payload_status": "canceled",
+            "local_status": "canceled",
+            "access_allowed": false
+          },
+          {
+            "sequence": 5,
+            "event_id": "evt-b2",
+            "event_type": "customer.subscription.updated",
+            "event_created": 1800000100,
+            "payload_status": "active",
+            "local_status": "canceled",
+            "access_allowed": false
+          },
+          {
+            "sequence": 6,
+            "event_id": "evt-k9",
+            "event_type": "customer.subscription.deleted",
+            "event_created": 1800000100,
+            "payload_status": "canceled",
+            "local_status": "canceled",
+            "access_allowed": false
+          },
+          {
+            "sequence": 7,
+            "event_id": "evt-m7",
+            "event_type": "customer.subscription.created",
+            "event_created": 1800000100,
+            "payload_status": "incomplete",
+            "local_status": "canceled",
+            "access_allowed": false
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "1395",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:18:05 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "audit_deliveries:0",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_audit_deliveries",
+              "path": "16_audit_deliveries.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 18.96,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "16_audit_deliveries",
+              "path": "16_audit_deliveries.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    }
+  ],
+  "http_calls": 17,
+  "duration_seconds": 0.8935690829530358
+}

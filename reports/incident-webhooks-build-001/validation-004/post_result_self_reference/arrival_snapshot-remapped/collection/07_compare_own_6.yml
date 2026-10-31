@@ -1,0 +1,13 @@
+name: compare_own_6
+method: GET
+url: http://127.0.0.1:56168/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/local";
+    noodle.request.url="http://127.0.0.1:56168"+path;
+tests: |2-
+  test("compare_own_6:0",()=>{const a=noodle.response.json()["local"]["status"]; const e=noodle.run.get("observed_6"); expect(a).toEqual(e);});

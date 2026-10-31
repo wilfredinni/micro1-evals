@@ -1,0 +1,20 @@
+name: late_created
+method: POST
+url: http://127.0.0.1:54395/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:54395"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("created")});
+tests: |2-
+  test("late_created:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("late_created:1",()=>{const a=noodle.response.json()["delivery"]["local_status"]; const e="active"; expect(a).toEqual(e);});
+  test("late_created:2",()=>{const a=noodle.response.json()["delivery"]["access_allowed"]; const e=true; expect(a).toEqual(e);});
