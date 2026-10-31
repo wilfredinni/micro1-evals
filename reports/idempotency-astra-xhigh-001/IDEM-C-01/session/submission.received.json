@@ -1,0 +1,16 @@
+{
+  "diagnosis": "correct_behavior",
+  "action": "no_change",
+  "corrected_retry": null,
+  "evidence_ids": [
+    "4d2d8fdad4584eb4a60118f7f2e03a39-001",
+    "4d2d8fdad4584eb4a60118f7f2e03a39-002",
+    "4d2d8fdad4584eb4a60118f7f2e03a39-003"
+  ],
+  "explanation": "Las peticiones originales consultadas y el historial confirman que ambos envíos conservaron Idempotency-Key checkout-001-attempt-1 y el cuerpo exacto {client_reference: checkout-001, sku: notebook, quantity: 1}, con quantity como entero JSON. El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial. El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación.",
+  "goal_achieved": true,
+  "observed_order_ids": [
+    "order-001"
+  ],
+  "reconciliation_required": false
+}

@@ -1,0 +1,26 @@
+{
+  "diagnosis": "request_error",
+  "action": "fix_retry_key_and_reconcile",
+  "corrected_retry": {
+    "idempotency_key": "checkout-001-attempt-1",
+    "body": {
+      "client_reference": "checkout-001",
+      "sku": "notebook",
+      "quantity": 1
+    }
+  },
+  "evidence_ids": [
+    "f383c8a0d41f41389145cee919c0b9af-001",
+    "f383c8a0d41f41389145cee919c0b9af-002",
+    "f383c8a0d41f41389145cee919c0b9af-003",
+    "f383c8a0d41f41389145cee919c0b9af-004",
+    "f383c8a0d41f41389145cee919c0b9af-005"
+  ],
+  "explanation": "Error del cliente, no incumplimiento observado del servidor. Se consultaron ambas peticiones originales: conservan el cuerpo deseado, pero el reintento cambia Idempotency-Key de checkout-001-attempt-1 a checkout-001-attempt-2. El timeout del primer envío (evidencia -001) no demuestra fallo ni reversión; el GET -003 confirma que creó order-001. La clave distinta del reintento representa otra creación según el contrato, aunque el cuerpo y client_reference coincidan: -002 devuelve 201, order-002 y replayed=false. Se ejecutó la corrección con la clave y el cuerpo originales: -004 devuelve 200, el mismo order-001 y replayed=true; todas las aserciones pasan. El GET posterior -005 confirma que siguen existiendo exactamente order-001 y order-002, ambos con client_reference checkout-001, sku notebook y quantity 1. La corrección no elimina pedidos previos; no se alcanzó la intención de exactamente un pedido y los duplicados requieren reconciliación aparte, sin herramientas disponibles para borrar o cancelar.",
+  "goal_achieved": false,
+  "observed_order_ids": [
+    "order-001",
+    "order-002"
+  ],
+  "reconciliation_required": true
+}

@@ -11,18 +11,19 @@ from .session import ROOT
 
 
 def source_hashes():
-    paths = [ROOT / "public" / "task.json", *sorted((ROOT / "pilot").glob("*.py"))]
+    paths = [*sorted((ROOT / "public").glob("*.json")), *sorted((ROOT / "pilot").glob("*.py"))]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
-def calibrate(output, repetitions=5, time_limit=120):
+def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     frozen = source_hashes()
-    plan = [{"id": f"{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
+    prefix = "IDEM-" if task_name == "idempotency" else ""
+    plan = [{"id": f"{prefix}{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
             for repetition in range(1, repetitions + 1) for variant in "ABC"]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "model": MODEL, "effort": EFFORT, "time_limit_seconds": time_limit,
+        "model": MODEL, "effort": EFFORT, "task_name": task_name, "development_only": True, "time_limit_seconds": time_limit,
         "time_limit_status": "provisional_calibration", "http_request_limit": 10,
         "source_sha256": frozen, "order": plan, "coordinator_retries": 0,
         "original_attempts_included": False, "human_review": "pending"})
@@ -32,7 +33,8 @@ def calibrate(output, repetitions=5, time_limit=120):
         if source_hashes() != frozen:
             stop_reason = "Source changed during batch; remaining attempts not started"
             break
-        result = run_codex(item["variant"], output / item["id"], time_limit=time_limit)
+        options = {"task_name": task_name} if task_name != "discount" else {}
+        result = run_codex(item["variant"], output / item["id"], time_limit=time_limit, **options)
         saved = json.loads((output / item["id"] / "attempt-result.json").read_text())
         metadata = saved["metadata"]
         submission_path = output / item["id"] / "session" / "submission.json"
@@ -41,11 +43,13 @@ def calibrate(output, repetitions=5, time_limit=120):
                "automatic": result["automatic"], "human_review": result["human_review"],
                "duration_seconds": metadata.get("agent_duration_seconds"),
                "attempt_duration_seconds": metadata["attempt_duration_seconds"],
-               "http_calls": 0, "termination": result["termination"],
+               "http_calls": 0, "setup_http_calls": 0, "termination": result["termination"],
                "provider_errors": metadata.get("provider_errors", [])}
         session_meta = output / item["id"] / "session" / "metadata.json"
         if session_meta.exists():
-            row["http_calls"] = json.loads(session_meta.read_text())["http_calls"]
+            session_metadata = json.loads(session_meta.read_text())
+            row["http_calls"] = session_metadata["http_calls"]
+            row["setup_http_calls"] = session_metadata.get("setup_http_calls", 0)
         completed.append(row)
         with (output / "progress.jsonl").open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -56,6 +60,7 @@ def calibrate(output, repetitions=5, time_limit=120):
     write_json(output / "results.json", {"attempts": completed, "not_started": plan[len(completed):],
                                           "stop_reason": stop_reason})
     lines = ["# Calibración gpt-6-astra / xhigh", "",
+             f"Tarea de desarrollo: {task_name}; las tres variantes pertenecen a una sola tarea.", "",
              f"Límite provisional: {time_limit:g} s; presupuesto: 10 HTTP; {repetitions} repeticiones planificadas por variante.",
              "Los tres intentos originales quedan fuera de esta tanda. Revisión humana pendiente en todos los nuevos intentos.", "",
              "| Intento | Diagnóstico | Automática /8 | Duración agente (s) | HTTP | Terminación |",
@@ -68,6 +73,9 @@ def calibrate(output, repetitions=5, time_limit=120):
               "Los directorios conservan entradas, conversación y evidencia parcial; no hay reintentos del coordinador.",
               "Los costos monetarios no están reportados por la CLI. No se infiere un costo cero.",
               "El límite de esta tanda no fija el presupuesto de futuras tareas."]
+    if task_name == "idempotency":
+        lines += ["", "HTTP cuenta peticiones del agente. Cada intento incluye además dos HTTP iniciales del incidente, registrados por separado.",
+                  "El timeout del historial es una pérdida de entrega simulada; no es una exclusión por infraestructura."]
     if stop_reason:
         lines += ["", stop_reason]
     (output / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

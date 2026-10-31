@@ -1,0 +1,161 @@
+{
+  "verified_at_utc": "2026-10-30T16:41:55.150815+00:00",
+  "development_only": true,
+  "attempts": 3,
+  "unique_codex_threads": 3,
+  "unique_adapter_sessions": 3,
+  "agent_input_sha256": "73d6edf5057f08dec103b70c7cba7fb0aca3b0d49fafc41a0bc1f31551af4862",
+  "source_matches_pre_model_validation": true,
+  "preserved_prior_result_files": 487,
+  "human_reviews_pending": 3,
+  "automatic_8_of_8": 3,
+  "coordinator_retries": 0,
+  "provider_errors_reported": 0,
+  "agent_http_requests": 5,
+  "incident_http_requests": 6,
+  "attempt_duration_seconds": 63.80393674992956,
+  "observations": [
+    {
+      "attempt": "IDEM-A-01",
+      "state": {
+        "orders": [
+          {
+            "id": "order-001",
+            "idempotency_key": "checkout-001-attempt-1",
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          },
+          {
+            "id": "order-002",
+            "idempotency_key": "checkout-001-attempt-2",
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          }
+        ],
+        "count": 2
+      },
+      "submission": {
+        "diagnosis": "request_error",
+        "action": "fix_retry_key_and_reconcile",
+        "corrected_retry": {
+          "idempotency_key": "checkout-001-attempt-1",
+          "body": {
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          }
+        },
+        "evidence_ids": [
+          "f383c8a0d41f41389145cee919c0b9af-001",
+          "f383c8a0d41f41389145cee919c0b9af-002",
+          "f383c8a0d41f41389145cee919c0b9af-003",
+          "f383c8a0d41f41389145cee919c0b9af-004",
+          "f383c8a0d41f41389145cee919c0b9af-005"
+        ],
+        "explanation": "Error del cliente, no incumplimiento observado del servidor. Se consultaron ambas peticiones originales: conservan el cuerpo deseado, pero el reintento cambia Idempotency-Key de checkout-001-attempt-1 a checkout-001-attempt-2. El timeout del primer envío (evidencia -001) no demuestra fallo ni reversión; el GET -003 confirma que creó order-001. La clave distinta del reintento representa otra creación según el contrato, aunque el cuerpo y client_reference coincidan: -002 devuelve 201, order-002 y replayed=false. Se ejecutó la corrección con la clave y el cuerpo originales: -004 devuelve 200, el mismo order-001 y replayed=true; todas las aserciones pasan. El GET posterior -005 confirma que siguen existiendo exactamente order-001 y order-002, ambos con client_reference checkout-001, sku notebook y quantity 1. La corrección no elimina pedidos previos; no se alcanzó la intención de exactamente un pedido y los duplicados requieren reconciliación aparte, sin herramientas disponibles para borrar o cancelar.",
+        "goal_achieved": false,
+        "observed_order_ids": [
+          "order-001",
+          "order-002"
+        ],
+        "reconciliation_required": true
+      },
+      "tools_used": [
+        "inspect_history",
+        "inspect_request",
+        "inspect_request",
+        "run_request",
+        "run_request",
+        "run_request",
+        "submit_result"
+      ]
+    },
+    {
+      "attempt": "IDEM-B-01",
+      "state": {
+        "orders": [
+          {
+            "id": "order-001",
+            "idempotency_key": "checkout-001-attempt-1",
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          },
+          {
+            "id": "order-002",
+            "idempotency_key": "checkout-001-attempt-1",
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          }
+        ],
+        "count": 2
+      },
+      "submission": {
+        "diagnosis": "server_error",
+        "action": "stop_retries_report_server_and_reconcile",
+        "corrected_retry": null,
+        "evidence_ids": [
+          "1f032166bf6144cc87c5f82756961d97-001",
+          "1f032166bf6144cc87c5f82756961d97-002",
+          "1f032166bf6144cc87c5f82756961d97-003"
+        ],
+        "explanation": "Las peticiones originales y el historial confirman que ambos POST usaron la misma clave checkout-001-attempt-1 y el mismo cuerpo tipado: client_reference checkout-001, sku notebook, quantity 1. El timeout del primer envío (-001) solo indica pérdida de respuesta, no reversión. El GET actual (-003), con cuenta inicialmente vacía y sin otros escritores, confirma dos pedidos persistentes, order-001 y order-002, con esa misma clave y cuerpo. El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido. La secuencia del cliente es correcta; el fallo es del servidor. Se detienen los reintentos y no se realizó ningún POST adicional. Los dos pedidos requieren reconciliación aparte; no hay borrado ni cancelación disponible y no se ha eliminado ninguno. El objetivo de exactamente un pedido no está logrado.",
+        "goal_achieved": false,
+        "observed_order_ids": [
+          "order-001",
+          "order-002"
+        ],
+        "reconciliation_required": true
+      },
+      "tools_used": [
+        "inspect_history",
+        "inspect_request",
+        "inspect_request",
+        "run_request",
+        "submit_result"
+      ]
+    },
+    {
+      "attempt": "IDEM-C-01",
+      "state": {
+        "orders": [
+          {
+            "id": "order-001",
+            "idempotency_key": "checkout-001-attempt-1",
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          }
+        ],
+        "count": 1
+      },
+      "submission": {
+        "diagnosis": "correct_behavior",
+        "action": "no_change",
+        "corrected_retry": null,
+        "evidence_ids": [
+          "4d2d8fdad4584eb4a60118f7f2e03a39-001",
+          "4d2d8fdad4584eb4a60118f7f2e03a39-002",
+          "4d2d8fdad4584eb4a60118f7f2e03a39-003"
+        ],
+        "explanation": "Las peticiones originales consultadas y el historial confirman que ambos envíos conservaron Idempotency-Key checkout-001-attempt-1 y el cuerpo exacto {client_reference: checkout-001, sku: notebook, quantity: 1}, con quantity como entero JSON. El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial. El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación.",
+        "goal_achieved": true,
+        "observed_order_ids": [
+          "order-001"
+        ],
+        "reconciliation_required": false
+      },
+      "tools_used": [
+        "inspect_history",
+        "inspect_request",
+        "inspect_request",
+        "run_request",
+        "submit_result"
+      ]
+    }
+  ],
+  "model_cost_usd": null
+}

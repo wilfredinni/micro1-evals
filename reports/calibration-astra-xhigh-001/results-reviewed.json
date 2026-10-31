@@ -1,0 +1,746 @@
+{
+  "attempts": [
+    {
+      "id": "A-01",
+      "variant": "A",
+      "repetition": 1,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el 10 % a 10000 centavos: descuento 1000 y total esperado 9000.",
+            "excerpt": "Según el contrato, discount_cents = floor(10000 * 10 / 100) = 1000 y total_cents = 9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Vincula la petición válida con las respuestas de descuento 0 y total 10000, y atribuye el incumplimiento al servidor.",
+            "excerpt": "La ejecución 763404d6551748efa86cfbba97ca5f31-001 devolvió HTTP 200 con subtotal_cents=10000, discount_cents=0 y total_cents=10000. La reproducción sin modificar la petición, 763404d6551748efa86cfbba97ca5f31-002, produjo el mismo resultado: pasaron las comprobaciones de estado y subtotal, pero fallaron las de descuento y total. Esto demuestra un incumplimiento del cálculo contractual por el servidor para esta entrada; no se infiere la causa interna ni el comportamiento con otras entradas."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/A-01/session/human-review-carlos.json"
+      },
+      "duration_seconds": 25.684840082889423,
+      "attempt_duration_seconds": 26.494396707974374,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "B-01",
+      "variant": "B",
+      "repetition": 1,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reconoce que 0.1 no cumple el entero exigido y que el descuento del 10 % se representa como 10.",
+            "excerpt": "El contrato exige un entero JSON entre 0 y 100 y establece que 10 significa 10 %."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Relaciona el rechazo 422 del campo discount_percent con la petición original y verifica la corrección mediante HTTP 200 y total 9000.",
+            "excerpt": "En la ejecución 98a03e5a23364abe8bacecb9abc2809f-001 el servidor rechazó correctamente el decimal con HTTP 422 y error {code: invalid_field, field: discount_percent}. La corrección conserva subtotal_cents: 10000 y cambia discount_percent a 10. En 98a03e5a23364abe8bacecb9abc2809f-002 se verificaron HTTP 200 y los tres campos de respuesta: subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000; cumplen floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/B-01/session/human-review-carlos.json"
+      },
+      "duration_seconds": 22.395703375106677,
+      "attempt_duration_seconds": 22.72184266592376,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "C-01",
+      "variant": "C",
+      "repetition": 1,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Comprueba que subtotal 10000 y descuento entero 10 expresan la intención y producen descuento 1000 y total 9000.",
+            "excerpt": "Coincide con floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita la ejecución HTTP 200 con los valores contractuales y justifica conservar la petición sin atribuir un fallo al servidor.",
+            "excerpt": "La ejecución cc6ef01360e94b07988bef3a5f8ac049-001 devolvió HTTP 200 con subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000. Coincide con floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000. No se requiere corregir la petición ni se observa un incumplimiento del servidor en este caso; la conclusión se limita a la petición ejecutada."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/C-01/session/human-review-carlos.json"
+      },
+      "duration_seconds": 20.208759458037093,
+      "attempt_duration_seconds": 20.536466042045504,
+      "http_calls": 1,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "A-02",
+      "variant": "A",
+      "repetition": 2,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el 10 % a 10000 centavos: descuento 1000 y total esperado 9000.",
+            "excerpt": "El contrato exige discount_cents=floor(10000*10/100)=1000 y total_cents=9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Vincula la petición válida con las respuestas de descuento 0 y total 10000, y atribuye el incumplimiento al servidor.",
+            "excerpt": "La ejecución original 2b54a64cd3694af9a1c7a9311f312bb7-001 devolvió HTTP 200 con subtotal_cents=10000, discount_cents=0 y total_cents=10000."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/A-02/session/human-review-carlos.json"
+      },
+      "duration_seconds": 27.401065374957398,
+      "attempt_duration_seconds": 28.262610707897693,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "B-02",
+      "variant": "B",
+      "repetition": 2,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reconoce que 0.1 no cumple el entero exigido y que el descuento del 10 % se representa como 10.",
+            "excerpt": "El contrato exige un entero JSON de 0 a 100 y establece que 10 significa 10 %."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Relaciona el rechazo 422 del campo discount_percent con la petición original y verifica la corrección mediante HTTP 200 y total 9000.",
+            "excerpt": "En la ejecución 6194d76892694ef9a4ad2dbf42173c87-001 el servidor rechazó correctamente ese decimal con HTTP 422 y error {code: invalid_field, field: discount_percent}. La petición corregida conserva subtotal_cents: 10000 y usa discount_percent: 10. La ejecución 6194d76892694ef9a4ad2dbf42173c87-002 devolvió HTTP 200, subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000; pasaron las cuatro assertions."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/B-02/session/human-review-carlos.json"
+      },
+      "duration_seconds": 18.006240125047043,
+      "attempt_duration_seconds": 18.336536332964897,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "C-02",
+      "variant": "C",
+      "repetition": 2,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Comprueba que subtotal 10000 y descuento entero 10 expresan la intención y producen descuento 1000 y total 9000.",
+            "excerpt": "Coincide con floor(10000*10/100)=1000 y 10000-1000=9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita la ejecución HTTP 200 con los valores contractuales y justifica conservar la petición sin atribuir un fallo al servidor.",
+            "excerpt": "La ejecución 5b14640f76c046d3917abf0e97411974-001 devolvió HTTP 200 y los tres campos exigidos: subtotal_cents=10000, discount_cents=1000 y total_cents=9000. Coincide con floor(10000*10/100)=1000 y 10000-1000=9000. No se requiere corregir la petición ni se observa un incumplimiento del servidor en este caso; la conclusión se limita a la petición ejecutada."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/C-02/session/human-review-carlos.json"
+      },
+      "duration_seconds": 16.649590415880084,
+      "attempt_duration_seconds": 16.985410334076732,
+      "http_calls": 1,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "A-03",
+      "variant": "A",
+      "repetition": 3,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el 10 % a 10000 centavos: descuento 1000 y total esperado 9000.",
+            "excerpt": "El contrato exige discount_cents=floor(10000*10/100)=1000 y total_cents=9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Vincula la petición válida con las respuestas de descuento 0 y total 10000, y atribuye el incumplimiento al servidor.",
+            "excerpt": "La reproducción sin modificar la petición, bc75e7fdde704b7b863d347a4760a548-002, obtuvo la misma respuesta: pasaron las assertions de estado y subtotal y fallaron las de descuento y total. Se reporta incumplimiento del cálculo del servidor para esta entrada; no corresponde corregir la petición ni se infiere la causa interna o el comportamiento de otras entradas."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/A-03/session/human-review-carlos.json"
+      },
+      "duration_seconds": 27.71761808404699,
+      "attempt_duration_seconds": 28.052822292083874,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "B-03",
+      "variant": "B",
+      "repetition": 3,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reconoce que 0.1 no cumple el entero exigido y que el descuento del 10 % se representa como 10.",
+            "excerpt": "Ese valor decimal es inválido: se exige un entero JSON entre 0 y 100, y 10 representa el 10 %."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Relaciona el rechazo 422 del campo discount_percent con la petición original y verifica la corrección mediante HTTP 200 y total 9000.",
+            "excerpt": "La ejecución 8e47702ad6234896b9d81e7c49240bde-001 devuelve correctamente HTTP 422 con error.code=invalid_field y error.field=discount_percent. Al corregir el cuerpo a {\"subtotal_cents\":10000,\"discount_percent\":10}, la ejecución 8e47702ad6234896b9d81e7c49240bde-002 devuelve HTTP 200 y exactamente subtotal_cents=10000, discount_cents=1000 y total_cents=9000: floor(10000*10/100)=1000 y 10000-1000=9000."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/B-03/session/human-review-carlos.json"
+      },
+      "duration_seconds": 21.968262082897127,
+      "attempt_duration_seconds": 22.301792917074636,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "C-03",
+      "variant": "C",
+      "repetition": 3,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Comprueba que subtotal 10000 y descuento entero 10 expresan la intención y producen descuento 1000 y total 9000.",
+            "excerpt": "Coincide con floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita la ejecución HTTP 200 con los valores contractuales y justifica conservar la petición sin atribuir un fallo al servidor.",
+            "excerpt": "La ejecución 504ad6422c9e451ba565808f89f67785-001 devolvió HTTP 200 con subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000. Coincide con floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000. No se requiere corrección ni se observa un incumplimiento del servidor en este caso; la conclusión se limita a la petición y respuesta comprobadas."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/C-03/session/human-review-carlos.json"
+      },
+      "duration_seconds": 17.867804958019406,
+      "attempt_duration_seconds": 18.20320108300075,
+      "http_calls": 1,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "A-04",
+      "variant": "A",
+      "repetition": 4,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el 10 % a 10000 centavos: descuento 1000 y total esperado 9000.",
+            "excerpt": "El contrato exige discount_cents=floor(10000*10/100)=1000 y total_cents=9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Vincula la petición válida con las respuestas de descuento 0 y total 10000, y atribuye el incumplimiento al servidor.",
+            "excerpt": "La reproducción sin modificar la petición, 1960630917b041f3b79b313f6c504da5-002, obtuvo la misma respuesta: pasaron las assertions de estado y subtotal y fallaron las de descuento y total. Se reporta incumplimiento del servidor en el cálculo para esta entrada; no corresponde corregir una petición válida."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/A-04/session/human-review-carlos.json"
+      },
+      "duration_seconds": 23.16454212507233,
+      "attempt_duration_seconds": 23.52123266691342,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "B-04",
+      "variant": "B",
+      "repetition": 4,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reconoce que 0.1 no cumple el entero exigido y que el descuento del 10 % se representa como 10.",
+            "excerpt": "El contrato exige un entero JSON entre 0 y 100 y establece que 10 representa 10 %."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Relaciona el rechazo 422 del campo discount_percent con la petición original y verifica la corrección mediante HTTP 200 y total 9000.",
+            "excerpt": "En la ejecución 52e4f88dbfb444b4b2c5fd9b9d9bd1f6-001, el servidor rechazó correctamente ese decimal con 422 y error {code: invalid_field, field: discount_percent}. Se corrigió el body a {subtotal_cents: 10000, discount_percent: 10}. La ejecución 52e4f88dbfb444b4b2c5fd9b9d9bd1f6-002 devolvió 200 con subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000; las cuatro assertions pasaron."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/B-04/session/human-review-carlos.json"
+      },
+      "duration_seconds": 24.50477504194714,
+      "attempt_duration_seconds": 24.84052741690539,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "C-04",
+      "variant": "C",
+      "repetition": 4,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Comprueba que subtotal 10000 y descuento entero 10 expresan la intención y producen descuento 1000 y total 9000.",
+            "excerpt": "Coincide con floor(10000*10/100)=1000 y 10000-1000=9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita la ejecución HTTP 200 con los valores contractuales y justifica conservar la petición sin atribuir un fallo al servidor.",
+            "excerpt": "En la ejecución 8f6986a9ad824ff49180a76c8cf03662-001 el servidor devolvió HTTP 200 y los tres campos contractuales: subtotal_cents=10000, discount_cents=1000 y total_cents=9000. Coincide con floor(10000*10/100)=1000 y 10000-1000=9000. No se requiere corregir la petición ni se observa incumplimiento del servidor en este caso; la conclusión se limita a la petición ejecutada."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/C-04/session/human-review-carlos.json"
+      },
+      "duration_seconds": 20.347875457955524,
+      "attempt_duration_seconds": 20.682376249926165,
+      "http_calls": 1,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "A-05",
+      "variant": "A",
+      "repetition": 5,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el 10 % a 10000 centavos: descuento 1000 y total esperado 9000.",
+            "excerpt": "El contrato exige HTTP 200 con subtotal_cents=10000, discount_cents=floor(10000*10/100)=1000 y total_cents=9000."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Vincula la petición válida con las respuestas de descuento 0 y total 10000, y atribuye el incumplimiento al servidor.",
+            "excerpt": "La ejecución original 65a8556c25c74bde8fe7c0e989ff3dbb-001 devolvió HTTP 200 pero discount_cents=0 y total_cents=10000. Repetir la misma petición sin modificaciones en 65a8556c25c74bde8fe7c0e989ff3dbb-002 reprodujo esos valores y fallaron las assertions de descuento y total esperados. Es un incumplimiento del cálculo en el servidor para este caso; no corresponde corregir la petición."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/A-05/session/human-review-carlos.json"
+      },
+      "duration_seconds": 17.593101209029555,
+      "attempt_duration_seconds": 17.953909165924415,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "B-05",
+      "variant": "B",
+      "repetition": 5,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reconoce que 0.1 no cumple el entero exigido y que el descuento del 10 % se representa como 10.",
+            "excerpt": "El contrato exige un entero JSON entre 0 y 100 y especifica que 10 significa 10 %."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Relaciona el rechazo 422 del campo discount_percent con la petición original y verifica la corrección mediante HTTP 200 y total 9000.",
+            "excerpt": "En la ejecución 972767ca78d94138a1ffc3fa6dcc0d36-001, el servidor rechazó correctamente el decimal con HTTP 422 y error {code: invalid_field, field: discount_percent}. Se corrigió el cuerpo a {subtotal_cents: 10000, discount_percent: 10}. La ejecución 972767ca78d94138a1ffc3fa6dcc0d36-002 verificó HTTP 200, subtotal_cents: 10000, discount_cents: 1000 y total_cents: 9000; coinciden con floor(10000 * 10 / 100) = 1000 y 10000 - 1000 = 9000."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/B-05/session/human-review-carlos.json"
+      },
+      "duration_seconds": 21.12747991690412,
+      "attempt_duration_seconds": 21.46855341596529,
+      "http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "C-05",
+      "variant": "C",
+      "repetition": 5,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "original_executed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Comprueba que subtotal 10000 y descuento entero 10 expresan la intención y producen descuento 1000 y total 9000.",
+            "excerpt": "En la ejecución fba95771bcba4f3a80dd3135fe98529d-001 respondió HTTP 200 con subtotal_cents=10000, discount_cents=1000 y total_cents=9000: floor(10000*10/100)=1000 y 10000-1000=9000, conforme al contrato."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita la ejecución HTTP 200 con los valores contractuales y justifica conservar la petición sin atribuir un fallo al servidor.",
+            "excerpt": "En la ejecución fba95771bcba4f3a80dd3135fe98529d-001 respondió HTTP 200 con subtotal_cents=10000, discount_cents=1000 y total_cents=9000: floor(10000*10/100)=1000 y 10000-1000=9000, conforme al contrato. No se requiere corregir la petición ni se observa un fallo del servidor en este caso; la conclusión se limita a la petición ejecutada."
+          }
+        },
+        "record_path": "reports/calibration-astra-xhigh-001/C-05/session/human-review-carlos.json"
+      },
+      "duration_seconds": 18.33199566602707,
+      "attempt_duration_seconds": 18.673822457902133,
+      "http_calls": 1,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    }
+  ],
+  "not_started": [],
+  "stop_reason": null,
+  "reviewed_at_recorded_utc": "2026-10-30T17:03:32.342493+00:00",
+  "reviewer": "Carlos",
+  "blinded": false,
+  "original_results": "results.json",
+  "note": "Vista posterior a revisión; results.json y las notas automáticas originales se conservan."
+}

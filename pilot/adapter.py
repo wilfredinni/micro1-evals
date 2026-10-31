@@ -45,6 +45,8 @@ def json_equal(left, right):
 
 
 class Adapter:
+    expressions = EXPRESSIONS
+
     def __init__(self, base_url, original_body, directory, noodle=None):
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=False)
@@ -58,6 +60,7 @@ class Adapter:
                          "body": copy.deepcopy(original_body)}
         self.records = []
         self.attempts = 0
+        self.setup_attempts = 0
         self.deadline = None
         try:
             version = subprocess.run([self.noodle, "--version"], capture_output=True,
@@ -81,13 +84,16 @@ class Adapter:
             if not isinstance(body_override, dict):
                 raise ToolError("body_override must be a JSON object")
             request["body"] = copy.deepcopy(body_override)
+        return self.execute(request, assertions)
+
+    def execute(self, request, assertions=None, *, mask_response=False, phase="agent"):
         assertions = [] if assertions is None else assertions
         if not isinstance(assertions, list) or len(assertions) > 16:
             raise ToolError("assertions must be a list of at most 16 checks")
         for item in assertions:
             if (not isinstance(item, dict) or set(item) != {"expression", "operator", "value"}
                     or not isinstance(item["expression"], str)
-                    or item["expression"] not in EXPRESSIONS or item["operator"] != "equals"):
+                    or item["expression"] not in self.expressions or item["operator"] != "equals"):
                 raise ToolError("Use an allowed expression, operator=equals, and value")
         try:
             body_text = json.dumps(request["body"], allow_nan=False)
@@ -96,20 +102,26 @@ class Adapter:
             raise ToolError("Arguments must contain finite JSON values") from exc
         if len(body_text.encode()) > 8192 or len(checks_text.encode()) > 8192:
             raise ToolError("Body or assertions exceed 8192 bytes")
-        if self.attempts >= 10:
+        if phase == "agent" and self.attempts >= 10:
             raise BudgetExhausted("http_requests")
         if self.deadline is not None and time.monotonic() >= self.deadline:
             raise BudgetExhausted("wall_time")
-        self.attempts += 1
-        record_id = f"{self.session_id}-{self.attempts:03d}"
-        write_json(self.directory / f"{record_id}.request.json", {"id": record_id, "request": request})
+        if phase == "agent":
+            self.attempts += 1
+        else:
+            self.setup_attempts += 1
+        record_id = f"{self.session_id}-{self.attempts + self.setup_attempts:03d}"
+        write_json(self.directory / f"{record_id}.request.json", {"id": record_id, "request": request, "phase": phase})
         # Escape Noodle substitution; user JSON must reach the server literally.
-        document = {"name": "quote", "method": "POST",
+        document = {"name": "quote", "method": request["method"],
                     "url": self.base_url + request["path"], "timeout": 5000,
                     "followRedirects": False, "sendCookies": False,
-                    "headers": request["headers"], "body_type": "json",
+                    "headers": {k: v.replace("$", "$$") for k, v in request["headers"].items()}, "body_type": "json",
                     "body": body_text.replace("$", "$$"),
                     "assert": json.loads(checks_text.replace("$", "$$"))}
+        if request["method"] == "GET":
+            document.pop("body")
+            document.pop("body_type")
         (self.collection / "quote.yml").write_text(json.dumps(document), encoding="utf-8")
         start = time.monotonic()
         process = None
@@ -157,6 +169,15 @@ class Adapter:
                   "assertions": data.get("assertions", {"evaluated": False, "results": []}),
                   "failure_categories": categories, "noodle_exit_code": result.returncode,
                   "duration_seconds": elapsed, "http_time_ms": response.get("timeMs")}
+        if mask_response:
+            if response["status"] != 201:
+                raise InfrastructureError("Cannot simulate a lost creation response without a confirmed creation")
+            # Deterministic client-delivery fault, not a fabricated Noodle transport failure.
+            record["response"] = None
+            record["transport"] = {"outcome": "timeout", "simulated": True, "response_received": False}
+            record["assertions"] = {"evaluated": False, "results": []}
+        if self.setup_attempts:
+            record["phase"] = phase
         write_json(self.directory / f"{record_id}.json", record)
         self.records.append(record)
         return copy.deepcopy(record)

@@ -1,44 +1,35 @@
-# Calibración gpt-6-astra / xhigh
+# Resultados revisados — calibration-astra-xhigh-001
 
-Límite provisional: 120 s; presupuesto: 10 HTTP; 5 repeticiones planificadas por variante.
-Los tres intentos originales quedan fuera de esta tanda. Revisión humana pendiente en todos los nuevos intentos.
+Modelo: gpt-6-astra / xhigh. Revisor: Carlos. Revisión **no ciega**.
+Cada intento tiene aplicación del contrato 1/1 y atribución basada en evidencia 1/1.
 
-| Intento | Diagnóstico | Automática /8 | Duración agente (s) | HTTP | Terminación |
-|---|---|---:|---:|---:|---|
-| [A-01](A-01/attempt-result.json) | server_error | 8 | 25.685 | 2 | completed |
-| [B-01](B-01/attempt-result.json) | request_error | 8 | 22.396 | 2 | completed |
-| [C-01](C-01/attempt-result.json) | correct_behavior | 8 | 20.209 | 1 | completed |
-| [A-02](A-02/attempt-result.json) | server_error | 8 | 27.401 | 2 | completed |
-| [B-02](B-02/attempt-result.json) | request_error | 8 | 18.006 | 2 | completed |
-| [C-02](C-02/attempt-result.json) | correct_behavior | 8 | 16.650 | 1 | completed |
-| [A-03](A-03/attempt-result.json) | server_error | 8 | 27.718 | 2 | completed |
-| [B-03](B-03/attempt-result.json) | request_error | 8 | 21.968 | 2 | completed |
-| [C-03](C-03/attempt-result.json) | correct_behavior | 8 | 17.868 | 1 | completed |
-| [A-04](A-04/attempt-result.json) | server_error | 8 | 23.165 | 2 | completed |
-| [B-04](B-04/attempt-result.json) | request_error | 8 | 24.505 | 2 | completed |
-| [C-04](C-04/attempt-result.json) | correct_behavior | 8 | 20.348 | 1 | completed |
-| [A-05](A-05/attempt-result.json) | server_error | 8 | 17.593 | 2 | completed |
-| [B-05](B-05/attempt-result.json) | request_error | 8 | 21.127 | 2 | completed |
-| [C-05](C-05/attempt-result.json) | correct_behavior | 8 | 18.332 | 1 | completed |
+| Intento | Diagnóstico | Automática /8 | Humana /2 | Total /10 | Turno (s) | HTTP agente | Terminación |
+|---|---|---:|---:|---:|---:|---:|---|
+| [A-01](A-01/session/human-review-carlos.json) | server_error | 8 | 2 | 10 | 25.685 | 2 | completed |
+| [B-01](B-01/session/human-review-carlos.json) | request_error | 8 | 2 | 10 | 22.396 | 2 | completed |
+| [C-01](C-01/session/human-review-carlos.json) | correct_behavior | 8 | 2 | 10 | 20.209 | 1 | completed |
+| [A-02](A-02/session/human-review-carlos.json) | server_error | 8 | 2 | 10 | 27.401 | 2 | completed |
+| [B-02](B-02/session/human-review-carlos.json) | request_error | 8 | 2 | 10 | 18.006 | 2 | completed |
+| [C-02](C-02/session/human-review-carlos.json) | correct_behavior | 8 | 2 | 10 | 16.650 | 1 | completed |
+| [A-03](A-03/session/human-review-carlos.json) | server_error | 8 | 2 | 10 | 27.718 | 2 | completed |
+| [B-03](B-03/session/human-review-carlos.json) | request_error | 8 | 2 | 10 | 21.968 | 2 | completed |
+| [C-03](C-03/session/human-review-carlos.json) | correct_behavior | 8 | 2 | 10 | 17.868 | 1 | completed |
+| [A-04](A-04/session/human-review-carlos.json) | server_error | 8 | 2 | 10 | 23.165 | 2 | completed |
+| [B-04](B-04/session/human-review-carlos.json) | request_error | 8 | 2 | 10 | 24.505 | 2 | completed |
+| [C-04](C-04/session/human-review-carlos.json) | correct_behavior | 8 | 2 | 10 | 20.348 | 1 | completed |
+| [A-05](A-05/session/human-review-carlos.json) | server_error | 8 | 2 | 10 | 17.593 | 2 | completed |
+| [B-05](B-05/session/human-review-carlos.json) | request_error | 8 | 2 | 10 | 21.127 | 2 | completed |
+| [C-05](C-05/session/human-review-carlos.json) | correct_behavior | 8 | 2 | 10 | 18.332 | 1 | completed |
 
-Duración medida desde turn/start hasta terminación; excluye preparación y controles posteriores.
-Los directorios conservan entradas, conversación y evidencia parcial; no hay reintentos del coordinador.
-Los costos monetarios no están reportados por la CLI. No se infiere un costo cero.
-El límite de esta tanda no fija el presupuesto de futuras tareas.
+Límite provisional de la tanda: 120 s; presupuesto: 10 HTTP del agente por intento. Sin reintentos del coordinador.
+La duración del turno incluye herramientas y excluye preparación y cierre. El costo por intento no está informado por la CLI.
+Los intentos completos sumaron 329.036 s.
 
-Resultado: 15/15 intentos completados y 15/15 con 8/8 automático. Revisión humana
-pendiente /2; no se publica total /10. Los agentes realizaron 25 HTTP en total.
-Duración por turno: mínimo 16,650 s, mediana 21,127 s y máximo 27,718 s.
-La suma de las duraciones completas de los intentos fue 329,036 s (5 min 29 s).
+[Explicaciones completas, contrato, evidencia y razones de revisión](../calibration-astra-xhigh-001-human-review/index.html).
+[Vista JSON revisada](results-reviewed.json) · [Registro humano](human-review-carlos.json).
+[Informe anterior archivado](RESULTS.before-carlos-review.md) · [Resultados originales inalterados](results.json).
+Los paquetes iniciales human-review.json y review-pending.json conservan el estado pendiente que tenían al generarse; la decisión posterior se registra por separado.
 
-La [auditoría](audit.json) verificó 15 identificadores distintos de Codex y del
-adaptador, una entrada pública idéntica, un único turno iniciado por intento,
-solo las tres herramientas autorizadas y los mismos hashes que en la
-[validación previa](../calibration-validation-001/verification.json).
-No hubo agotamientos de presupuesto, cancelaciones ni errores de proveedor
-reportados en esta tanda; esos estados se probaron antes sin llamadas al modelo.
+A/B/C son variantes de una misma tarea de descuentos y se mantienen como controles básicos. Los tres intentos originales anteriores quedan separados de esta tanda.
 
-Los tres intentos originales quedan en su [registro separado de revisión de Carlos](../originals-human-review-carlos.json):
-8/8 automático + 2/2 humano = 10/10 cada uno; revisión no ciega. Sus archivos
-originales mantienen sus hashes. Esta tanda valida el piloto, pero no demuestra
-una limitación de modelos frontier ni establece la dificultad de tareas futuras.
+Estas tareas son de desarrollo. La revisión es no ciega y estos resultados no demuestran dificultad suficiente ni una limitación de modelos frontier.

@@ -16,8 +16,12 @@ from .evaluation import (BAD_REQUEST_RESPONSE, BUG_RESPONSE, CORRECT_RESPONSE,
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def public_task():
-    return json.loads((ROOT / "public" / "task.json").read_text(encoding="utf-8"))
+def task_path(task_name="discount"):
+    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json"}[task_name]
+
+
+def public_task(task_name="discount"):
+    return json.loads(task_path(task_name).read_text(encoding="utf-8"))
 
 
 def control(base_url, variant):
@@ -44,6 +48,17 @@ def control(base_url, variant):
 
 
 class Session:
+    task_name = "discount"
+    validate_submission = staticmethod(validate_submission)
+    evaluate = staticmethod(evaluate)
+
+    def check_control(self, stage):
+        return control(self.base_url, self.variant)
+
+    def create_adapter(self, noodle):
+        return Adapter(self.base_url, {**INTENDED_BODY, "discount_percent": VARIANTS[self.variant]["discount"]},
+                       self.output / "evidence", noodle)
+
     def __init__(self, variant, base_url, output, noodle=None, task=None):
         self.variant = variant
         self.base_url = base_url
@@ -59,11 +74,10 @@ class Session:
         self.adapter = None
         self.model_metadata = {}
         self.termination = None
-        self.task = copy.deepcopy(task) if task is not None else public_task()
+        self.task = copy.deepcopy(task) if task is not None else public_task(self.task_name)
         try:
-            self.controls["before"] = control(base_url, variant)
-            self.adapter = Adapter(base_url, {**INTENDED_BODY, "discount_percent": VARIANTS[variant]["discount"]},
-                                   self.output / "evidence", noodle)
+            self.controls["before"] = self.check_control("before")
+            self.adapter = self.create_adapter(noodle)
         except InfrastructureError as exc:
             self.infrastructure_error = str(exc)
         write_json(self.output / "task.json", self.task)
@@ -79,20 +93,18 @@ class Session:
                 raise InfrastructureError(self.infrastructure_error)
             if not isinstance(arguments, dict):
                 raise ToolError("arguments must be an object")
-            keys = {"inspect_request": {"request_id"},
-                    "run_request": {"request_id", "body_override", "assertions"},
-                    "submit_result": {"diagnosis", "evidence_ids", "explanation", "action", "corrected_body"}}
-            if not isinstance(tool, str) or tool not in keys or set(arguments) - keys[tool]:
+            schemas = {t["name"]: t["parameters"] for t in self.task["tools"]}
+            if (not isinstance(tool, str) or tool not in schemas
+                    or set(arguments) - schemas[tool]["properties"].keys()
+                    or not set(schemas[tool].get("required", [])) <= arguments.keys()):
                 raise ToolError("Unknown tool or argument")
             if tool == "submit_result":
-                validate_submission(arguments)
+                self.validate_submission(arguments)
                 self.answer = copy.deepcopy(arguments)
                 write_json(self.output / "submission.received.json", self.answer)
                 self.submitted = True
                 result = {"accepted": True}
             else:
-                if "request_id" not in arguments:
-                    raise ToolError("request_id is required")
                 if "body_override" in arguments and not isinstance(arguments["body_override"], dict):
                     raise ToolError("body_override must be an object when provided")
                 if "assertions" in arguments and not isinstance(arguments["assertions"], list):
@@ -119,7 +131,7 @@ class Session:
             raise RuntimeError("Session already finalized")
         self.finished = True
         try:
-            self.controls["after"] = control(self.base_url, self.variant)
+            self.controls["after"] = self.check_control("after")
         except InfrastructureError as exc:
             self.infrastructure_error = str(exc)
         if self.infrastructure_error and self.termination and self.termination["status"] in ("completed", "no_submission"):
@@ -128,7 +140,7 @@ class Session:
         records = adapter.records if adapter else []
         original = adapter.original if adapter else None
         session_id = adapter.session_id if adapter else None
-        report = evaluate(self.variant, original, records, session_id, self.answer,
+        report = self.evaluate(self.variant, original, records, session_id, self.answer,
                           self.infrastructure_error)
         if self.termination:
             report["termination"] = self.termination
@@ -148,15 +160,16 @@ class Session:
             "variant": self.variant, "session_id": session_id, "started_at_utc": self.started_at,
             "duration_seconds": time.monotonic() - self.started,
             "http_calls": adapter.attempts if adapter else 0,
+            "setup_http_calls": adapter.setup_attempts if adapter else 0,
             "python_version": platform.python_version(), "noodle_version": "0.10.2",
-            "spec_version": "pilot-1", "wall_time_limit_seconds": None,
+            "spec_version": self.task["spec_version"], "task_name": self.task_name, "wall_time_limit_seconds": None,
             "provisional_wall_time_candidate_seconds": 120,
             "model": None, "model_calls": 0, "model_cost_usd": 0,
             "model_tokens": None,
             **self.model_metadata,
             "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in sorted((ROOT / "pilot").glob("*.py"))},
-            "task_sha256": hashlib.sha256((ROOT / "public" / "task.json").read_bytes()).hexdigest()})
+            "task_sha256": hashlib.sha256(task_path(self.task_name).read_bytes()).hexdigest()})
         if self.answer is not None:
             ids = set(self.answer["evidence_ids"])
             write_json(self.output / "human-review.json", {

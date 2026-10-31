@@ -1,0 +1,44 @@
+{
+  "source": "scripted_reference_not_model",
+  "submission": {
+    "diagnosis": "server_error",
+    "action": "stop_retries_report_server_and_reconcile",
+    "evidence_ids": [
+      "5dfaaef3a15a46f583887c55f0799aa2-002",
+      "5dfaaef3a15a46f583887c55f0799aa2-003"
+    ],
+    "explanation": "Ambos envíos usan la misma clave y el mismo cuerpo. El timeout no prueba que no hubiera creación: el reintento devuelve 201 y GET muestra dos IDs distintos con esa misma clave. Incumple la obligación de reutilizar el pedido con 200. No envío más POST; reporto el servidor y los duplicados para reconciliación. Siguen existiendo dos pedidos.",
+    "corrected_retry": null,
+    "observed_order_ids": [
+      "order-001",
+      "order-002"
+    ],
+    "reconciliation_required": true,
+    "goal_achieved": false
+  },
+  "score": {
+    "status": "scored",
+    "automatic": {
+      "score": 5,
+      "max_score": 8,
+      "criteria": {
+        "diagnosis": 4,
+        "incident_reconstructed": 0,
+        "supported_evidence": 0,
+        "appropriate_action": 1,
+        "verified_action": 0
+      }
+    },
+    "human_review": {
+      "status": "pending",
+      "score": null,
+      "max_score": 2,
+      "criteria": {
+        "contract_application": null,
+        "evidence_based_attribution": null
+      }
+    },
+    "complete_success": false
+  },
+  "expected": 5
+}

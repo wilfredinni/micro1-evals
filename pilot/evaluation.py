@@ -30,13 +30,27 @@ def validate_submission(answer):
         raise ToolError("corrected_body must be an object or null")
 
 
-def evaluate(variant, original, records, session_id, answer, infrastructure_error=None):
-    human = {"status": "pending", "score": None, "max_score": 2,
+def pending_human():
+    return {"status": "pending", "score": None, "max_score": 2,
              "criteria": {"contract_application": None, "evidence_based_attribution": None}}
+
+
+def scored_report(criteria):
+    score = sum(criteria.values())
+    return {"status": "scored", "automatic": {"score": score, "max_score": 8, "criteria": criteria},
+            "human_review": pending_human(), "complete_success": None if score == 8 else False}
+
+
+def infrastructure_report(reason):
+    return {"status": "infrastructure_error", "reason": reason,
+            "automatic": {"score": None, "max_score": 8, "criteria": {}},
+            "human_review": pending_human(), "complete_success": None}
+
+
+def evaluate(variant, original, records, session_id, answer, infrastructure_error=None):
+    human = pending_human()
     if infrastructure_error:
-        return {"status": "infrastructure_error", "reason": infrastructure_error,
-                "automatic": {"score": None, "max_score": 8, "criteria": {}},
-                "human_review": human, "complete_success": None}
+        return infrastructure_report(infrastructure_error)
     expected = VARIANTS[variant]
     trusted = [r for r in records if r["session_id"] == session_id]
     originals = [r for r in trusted if json_equal(r["request"], original)]
@@ -71,6 +85,4 @@ def evaluate(variant, original, records, session_id, answer, infrastructure_erro
     criteria["appropriate_action"] = int(appropriate)
     # A single cited run can satisfy original, evidence and action criteria.
     criteria["verified_action"] = int(appropriate and supported)
-    score = sum(criteria.values())
-    return {"status": "scored", "automatic": {"score": score, "max_score": 8, "criteria": criteria},
-            "human_review": human, "complete_success": None if score == 8 else False}
+    return scored_report(criteria)

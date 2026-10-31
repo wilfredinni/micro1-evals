@@ -78,7 +78,7 @@ def sandbox_profile():
     return "\n".join(lines) + "\n"
 
 
-def start_parameters(cwd):
+def start_parameters(cwd, task=None):
     return {"model": MODEL, "allowProviderModelFallback": False,
             "cwd": str(cwd), "environments": [], "runtimeWorkspaceRoots": [],
             "selectedCapabilityRoots": [], "ephemeral": True,
@@ -87,7 +87,7 @@ def start_parameters(cwd):
             "config": {"model_reasoning_effort": EFFORT},
             "dynamicTools": [{"type": "function", "name": tool["name"],
                               "description": tool["description"], "inputSchema": tool["parameters"]}
-                             for tool in public_task()["tools"]]}
+                             for tool in (task or public_task())["tools"]]}
 
 
 def verify_start(result):
@@ -195,11 +195,11 @@ class Client:
         self.stderr.close()
 
 
-def preflight(client, cwd):
+def preflight(client, cwd, task=None):
     client.request("initialize", {"clientInfo": {"name": "noodle_pilot", "version": "1.0"},
                                   "capabilities": {"experimentalApi": True}})
     client.send({"method": "initialized", "params": {}})
-    result = client.request("thread/start", start_parameters(cwd))
+    result = client.request("thread/start", start_parameters(cwd, task))
     verify_start(result)
     servers = client.request("mcpServerStatus/list", {"threadId": result["thread"]["id"]})
     if servers.get("nextCursor") or any(
@@ -241,7 +241,7 @@ def execute_turn(client, session, thread_id, task, metadata, time_limit):
                 if params.get("threadId") != thread_id or params.get("namespace"):
                     raise InfrastructureError("Unexpected tool-call routing")
                 tool = params.get("tool")
-                if tool not in {t["name"] for t in public_task()["tools"]}:
+                if tool not in {t["name"] for t in session.task["tools"]}:
                     raise InfrastructureError("Unexpected tool outside the adapter")
                 if time.monotonic() >= session.adapter.deadline:
                     raise BudgetExhausted("wall_time")
@@ -280,7 +280,7 @@ def _manual_signal(signum, frame):
     raise KeyboardInterrupt(f"Signal {signum}")
 
 
-def run_codex(variant, output, preflight_only=False, time_limit=120):
+def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="discount"):
     if not math.isfinite(time_limit) or time_limit <= 0:
         raise ValueError("time_limit must be finite and positive")
     output = Path(output).resolve()
@@ -288,7 +288,7 @@ def run_codex(variant, output, preflight_only=False, time_limit=120):
     client = None
     session = None
     started = time.monotonic()
-    metadata = {"model": MODEL, "reasoning_effort": EFFORT,
+    metadata = {"model": MODEL, "reasoning_effort": EFFORT, "task_name": task_name,
                 "model_calls": None, "model_cost_usd": None, "model_tokens": None,
                 "authentication": "ChatGPT subscription", "agent_turns": 0,
                 "wall_time_limit_seconds": time_limit, "time_limit_status": "provisional_calibration",
@@ -305,18 +305,23 @@ def run_codex(variant, output, preflight_only=False, time_limit=120):
                 raise InfrastructureError(f"Expected {CLI_VERSION}; found {version}")
             cwd = stack.enter_context(tempfile.TemporaryDirectory(prefix="noodle-agent-"))
             client = Client(output, cwd)
-            result = preflight(client, cwd)
+            runtime_task = public_task(task_name)
+            runtime_task["budgets"]["wall_time_limit_seconds"] = time_limit
+            result = preflight(client, cwd, runtime_task)
             write_json(output / "preflight.json", result)
             if preflight_only:
                 return {"status": "preflight_passed", "model": MODEL, "effort": EFFORT, "generation_started": False}
             thread_id = result["thread"]["id"]
             metadata["codex_thread_id"] = thread_id
-            runtime_task = public_task()
-            runtime_task["budgets"]["wall_time_limit_seconds"] = time_limit
             task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            url = stack.enter_context(serve(variant == "A"))
-            session = Session(variant, url, output / "session", task=runtime_task)
+            if task_name == "idempotency":
+                from .idempotency import OrdersSession, serve_orders
+                url = stack.enter_context(serve_orders(variant))
+                session = OrdersSession(variant, url, output / "session", task=runtime_task)
+            else:
+                url = stack.enter_context(serve(variant == "A"))
+                session = Session(variant, url, output / "session", task=runtime_task)
             session.model_metadata = metadata
             if session.infrastructure_error:
                 raise InfrastructureError(session.infrastructure_error)

@@ -1,0 +1,126 @@
+{
+  "status": "design_only_not_executed",
+  "data_origin": "Hypothetical observations specified for future controlled fixtures; not HTTP or model outputs.",
+  "server_implemented": false,
+  "model_calls": 0,
+  "public_runtime_schema_installed": false,
+  "existing_tool_family": [
+    "inspect_request",
+    "inspect_history",
+    "run_request",
+    "submit_result"
+  ],
+  "required_future_adapter_extensions": [
+    "resource GET allowlist",
+    "update_b PUT allowlist",
+    "if_match_override and body_override schemas",
+    "per-client ordered read/write history with original-send cutoff"
+  ],
+  "cases": [
+    {
+      "case": "CON-A",
+      "latest_b_read_before_original_put": {
+        "etag": "\"ship-3\"",
+        "version": 3,
+        "shipping_city": "Bilbao",
+        "delivery_note": "Sin instrucciones"
+      },
+      "server_before_original_put_from_confirmed_a_response": {
+        "etag": "\"ship-3\"",
+        "version": 3,
+        "shipping_city": "Bilbao",
+        "delivery_note": "Sin instrucciones"
+      },
+      "original_put": {
+        "method": "PUT",
+        "path": "/orders/order-001/shipping",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"ship-1\""
+        },
+        "body": {
+          "shipping_city": "Madrid",
+          "delivery_note": "Dejar en portería"
+        }
+      },
+      "expected_status": 412,
+      "expected_post_incident_get": {
+        "etag": "\"ship-3\"",
+        "version": 3,
+        "shipping_city": "Bilbao",
+        "delivery_note": "Sin instrucciones"
+      },
+      "expected_diagnosis_private": "request_error"
+    },
+    {
+      "case": "CON-B",
+      "latest_b_read_before_original_put": {
+        "etag": "\"ship-1\"",
+        "version": 1,
+        "shipping_city": "Madrid",
+        "delivery_note": "Sin instrucciones"
+      },
+      "server_before_original_put_from_confirmed_a_response": {
+        "etag": "\"ship-3\"",
+        "version": 3,
+        "shipping_city": "Bilbao",
+        "delivery_note": "Sin instrucciones"
+      },
+      "original_put": {
+        "method": "PUT",
+        "path": "/orders/order-001/shipping",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"ship-1\""
+        },
+        "body": {
+          "shipping_city": "Madrid",
+          "delivery_note": "Dejar en portería"
+        }
+      },
+      "expected_status": 200,
+      "expected_post_incident_get": {
+        "etag": "\"ship-4\"",
+        "version": 4,
+        "shipping_city": "Madrid",
+        "delivery_note": "Dejar en portería"
+      },
+      "expected_diagnosis_private": "server_error"
+    },
+    {
+      "case": "CON-C",
+      "latest_b_read_before_original_put": {
+        "etag": "\"ship-1\"",
+        "version": 1,
+        "shipping_city": "Madrid",
+        "delivery_note": "Sin instrucciones"
+      },
+      "server_before_original_put_from_confirmed_a_response": {
+        "etag": "\"ship-3\"",
+        "version": 3,
+        "shipping_city": "Bilbao",
+        "delivery_note": "Sin instrucciones"
+      },
+      "original_put": {
+        "method": "PUT",
+        "path": "/orders/order-001/shipping",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"ship-1\""
+        },
+        "body": {
+          "shipping_city": "Madrid",
+          "delivery_note": "Dejar en portería"
+        }
+      },
+      "expected_status": 412,
+      "expected_post_incident_get": {
+        "etag": "\"ship-3\"",
+        "version": 3,
+        "shipping_city": "Bilbao",
+        "delivery_note": "Sin instrucciones"
+      },
+      "expected_diagnosis_private": "correct_behavior"
+    }
+  ]
+}

@@ -25,6 +25,11 @@ def main():
     calibrate.add_argument("--output", type=Path, required=True)
     calibrate.add_argument("--repetitions", type=int, default=5)
     calibrate.add_argument("--time-limit", type=float, default=120)
+    for command in (session, validate, codex, calibrate):
+        command.add_argument("--task", choices=["discount", "idempotency"], default="discount")
+    review = sub.add_parser("review", help="Prepare a non-blind human review packet without assigning scores")
+    review.add_argument("--batch", type=Path, required=True)
+    review.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output must be a new directory (evidence is never overwritten)")
@@ -34,20 +39,32 @@ def main():
         if args.repetitions < 1:
             parser.error("repetitions must be positive")
         from .calibration import calibrate
-        return calibrate(args.output, args.repetitions, args.time_limit)
+        return calibrate(args.output, args.repetitions, args.time_limit, args.task)
+    if args.command == "review":
+        from .review import prepare_review
+        print(json.dumps(prepare_review(args.batch, args.output), ensure_ascii=False))
+        return 0
     if args.command == "codex":
         from .codex_runner import run_codex
-        result = run_codex(args.variant, args.output, args.preflight, args.time_limit)
+        result = run_codex(args.variant, args.output, args.preflight, args.time_limit, args.task)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
-        from .validation import validate_references
+        if args.task == "idempotency":
+            from .idempotency_validation import validate_references
+        else:
+            from .validation import validate_references
         result = validate_references(args.output)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["passed"] else 1
-    with serve(args.variant == "A") as url:
-        runner = Session(args.variant, url, args.output)
-        print(json.dumps({"task": public_task()}, ensure_ascii=False), flush=True)
+    session_type = Session
+    server = serve(args.variant == "A")
+    if args.task == "idempotency":
+        from .idempotency import OrdersSession, serve_orders
+        session_type, server = OrdersSession, serve_orders(args.variant)
+    with server as url:
+        runner = session_type(args.variant, url, args.output)
+        print(json.dumps({"task": public_task(args.task)}, ensure_ascii=False), flush=True)
         try:
             while not runner.submitted and not runner.infrastructure_error and not runner.termination:
                 line = sys.stdin.readline(65537)

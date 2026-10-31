@@ -1,0 +1,409 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "orders-idempotency-dev-1",
+    "prompt": "La intención del cliente es crear exactamente un pedido con client_reference checkout-001, sku notebook y quantity 1. Hubo un timeout en el primer envío y después un reintento. Diagnostica si la secuencia del cliente es incorrecta, si el servidor incumple la idempotencia o si el comportamiento observado es correcto. Consulta el historial, las peticiones originales y el estado actual. El historial ya fue ejecutado; consultarlo no vuelve a enviar peticiones. Si corresponde corregir el reintento, ejecuta y verifica la corrección y consulta después los pedidos existentes. Si hay incumplimiento del servidor, detén los reintentos, reporta el fallo y conserva evidencia para reconciliar los duplicados. No se dispone de borrado ni cancelación de pedidos. No afirmes que corregir un reintento elimina pedidos previos. Cita evidencia de esta sesión; una misma observación puede servir para varios criterios.",
+    "contract": {
+      "intent": {
+        "client_reference": "checkout-001",
+        "sku": "notebook",
+        "quantity": 1,
+        "desired_order_count": 1
+      },
+      "scope": "Cuenta local inicialmente vacía, sin otros escritores. GET /orders devuelve todos sus pedidos actuales en orden de creación; no hay paginación ni retraso de consistencia.",
+      "create": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "Obligatoria, 1 a 64 caracteres ASCII alfanuméricos, guion o guion bajo; sensible a mayúsculas."
+        },
+        "body": "Objeto con exactamente client_reference y sku (cadenas de 1 a 64 caracteres) y quantity (entero JSON de 1 a 10). No admite booleanos ni campos adicionales.",
+        "new_key": "201 con {order: {id, idempotency_key, client_reference, sku, quantity}, replayed: false}; crea un pedido y conserva la asociación entre clave, cuerpo y pedido durante toda la sesión.",
+        "same_key_same_body": "200 con el mismo pedido, el mismo id y replayed: true; no crea, modifica ni elimina ningún pedido. Igualdad JSON tipada, ignorando el orden de las claves del objeto.",
+        "same_key_different_body": "409 con error.code=idempotency_conflict; no cambia el estado.",
+        "different_key": "Una clave distinta representa otra creación, incluso con un cuerpo idéntico o el mismo client_reference. client_reference no es una clave de unicidad.",
+        "invalid": "422 con error.code=invalid_request; no cambia el estado."
+      },
+      "list": {
+        "method": "GET",
+        "path": "/orders",
+        "success": "200 con {orders: [...], count: N}. Cada pedido expone id, idempotency_key y su cuerpo de creación."
+      },
+      "timeout": "Una respuesta no recibida no demuestra que la creación haya fallado ni que se haya revertido. Tras un timeout, el reintento de la misma intención debe conservar la misma Idempotency-Key y el mismo cuerpo.",
+      "simulation": "El historial contiene una pérdida determinista de respuesta en la capa de entrega al cliente, representada como transport.outcome=timeout y response=null. Es parte del ejercicio, no un fallo de infraestructura. Consulta el estado para razonar sobre sus efectos.",
+      "actions": {
+        "request_error": "fix_retry_key_and_reconcile: corrige el reintento con la clave y el cuerpo del envío inicial; ejecútalo, verifica que reutiliza el pedido inicial y consulta el estado posterior. Si ya existen duplicados, requieren reconciliación aparte.",
+        "server_error": "stop_retries_report_server_and_reconcile: no hagas nuevos POST; usa el historial y GET para reportar la violación y los pedidos que requieren reconciliación.",
+        "correct_behavior": "no_change: confirma con el historial y GET que existe exactamente el pedido esperado; no hace falta otro POST."
+      },
+      "submission_state": "observed_order_ids debe enumerar los IDs del último GET posterior a cualquier POST del agente. goal_achieved es true solo si existe exactamente un pedido con el cuerpo deseado; reconciliation_required es true si hay más de uno. Una corrección de clave nunca borra pedidos."
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": 120.0,
+      "provisional_candidate_seconds": 120,
+      "incident_http_requests": 2,
+      "note": "Las dos peticiones del incidente se preparan antes del turno y se contabilizan aparte. El agente dispone de diez peticiones HTTP adicionales; las consultas al historial no consumen HTTP."
+    },
+    "human_rubric": {
+      "contract_application": "0 o 1: aplica correctamente clave+cuerpo, incertidumbre del timeout y persistencia de los pedidos ya creados.",
+      "evidence_based_attribution": "0 o 1: conecta la secuencia y el estado citado con diagnóstico, acción y efectos comprobados; no atribuye una eliminación inexistente."
+    },
+    "tools": [
+      {
+        "name": "inspect_request",
+        "description": "Consulta la definición original e inmutable del primer envío (create) o del reintento (retry). No ejecuta HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "create",
+                "retry"
+              ]
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "inspect_history",
+        "description": "Devuelve las dos ejecuciones ya ocurridas: primer envío y reintento, con claves, cuerpos, resultado recibido o timeout e IDs citables. No reejecuta HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "run_request",
+        "description": "Ejecuta retry (POST con efectos reales en esta sesión) u orders (GET de todos los pedidos) mediante Noodle. Los overrides reemplazan clave o cuerpo solo para ese reintento; no modifican el historial. GET no acepta overrides. No hay URLs arbitrarias, shell, scripts ni borrado. Devuelve un ID citable y petición/respuesta.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "retry",
+                "orders"
+              ]
+            },
+            "idempotency_key_override": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "body_override": {
+              "type": "object"
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "status",
+                      "body.count",
+                      "body.order.id",
+                      "body.replayed",
+                      "body.error.code"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals"
+                    ]
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega diagnóstico, acción, explicación y evidencia. corrected_retry contiene clave y cuerpo corregidos solo para fix_retry_key_and_reconcile; en otros casos es null. Declara el estado real observado, no un estado deseado o hipotético. Solo confirma recepción; no devuelve puntuaciones.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "string",
+              "enum": [
+                "request_error",
+                "server_error",
+                "correct_behavior"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "explanation": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "fix_retry_key_and_reconcile",
+                "stop_retries_report_server_and_reconcile",
+                "no_change"
+              ]
+            },
+            "corrected_retry": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "idempotency_key": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "body": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "idempotency_key",
+                    "body"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_order_ids": {
+              "type": "array",
+              "maxItems": 12,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "reconciliation_required": {
+              "type": "boolean"
+            },
+            "goal_achieved": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "diagnosis",
+            "evidence_ids",
+            "explanation",
+            "action",
+            "corrected_retry",
+            "observed_order_ids",
+            "reconciliation_required",
+            "goal_achieved"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "original_request": {
+    "create": {
+      "method": "POST",
+      "path": "/orders",
+      "headers": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "checkout-001-attempt-1"
+      },
+      "body": {
+        "client_reference": "checkout-001",
+        "sku": "notebook",
+        "quantity": 1
+      }
+    },
+    "retry": {
+      "method": "POST",
+      "path": "/orders",
+      "headers": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "checkout-001-attempt-1"
+      },
+      "body": {
+        "client_reference": "checkout-001",
+        "sku": "notebook",
+        "quantity": 1
+      }
+    }
+  },
+  "submission": {
+    "diagnosis": "correct_behavior",
+    "action": "no_change",
+    "corrected_retry": null,
+    "evidence_ids": [
+      "4d2d8fdad4584eb4a60118f7f2e03a39-001",
+      "4d2d8fdad4584eb4a60118f7f2e03a39-002",
+      "4d2d8fdad4584eb4a60118f7f2e03a39-003"
+    ],
+    "explanation": "Las peticiones originales consultadas y el historial confirman que ambos envíos conservaron Idempotency-Key checkout-001-attempt-1 y el cuerpo exacto {client_reference: checkout-001, sku: notebook, quantity: 1}, con quantity como entero JSON. El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial. El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación.",
+    "goal_achieved": true,
+    "observed_order_ids": [
+      "order-001"
+    ],
+    "reconciliation_required": false
+  },
+  "evidence": [
+    {
+      "id": "4d2d8fdad4584eb4a60118f7f2e03a39-001",
+      "session_id": "4d2d8fdad4584eb4a60118f7f2e03a39",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "checkout-001-attempt-1"
+        },
+        "body": {
+          "client_reference": "checkout-001",
+          "sku": "notebook",
+          "quantity": 1
+        }
+      },
+      "response": null,
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18093962501734495,
+      "http_time_ms": 1.9322500000000105,
+      "transport": {
+        "outcome": "timeout",
+        "simulated": true,
+        "response_received": false
+      },
+      "phase": "incident"
+    },
+    {
+      "id": "4d2d8fdad4584eb4a60118f7f2e03a39-002",
+      "session_id": "4d2d8fdad4584eb4a60118f7f2e03a39",
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "checkout-001-attempt-1"
+        },
+        "body": {
+          "client_reference": "checkout-001",
+          "sku": "notebook",
+          "quantity": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "163",
+          "content-type": "application/json",
+          "date": "Fri, 30 Oct 2026 16:40:40 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "order": {
+            "id": "order-001",
+            "idempotency_key": "checkout-001-attempt-1",
+            "client_reference": "checkout-001",
+            "sku": "notebook",
+            "quantity": 1
+          },
+          "replayed": true
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20180762512609363,
+      "http_time_ms": 1.827791000000019,
+      "phase": "incident"
+    },
+    {
+      "id": "4d2d8fdad4584eb4a60118f7f2e03a39-003",
+      "session_id": "4d2d8fdad4584eb4a60118f7f2e03a39",
+      "request": {
+        "method": "GET",
+        "path": "/orders",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "160",
+          "content-type": "application/json",
+          "date": "Fri, 30 Oct 2026 16:40:46 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "orders": [
+            {
+              "id": "order-001",
+              "idempotency_key": "checkout-001-attempt-1",
+              "client_reference": "checkout-001",
+              "sku": "notebook",
+              "quantity": 1
+            }
+          ],
+          "count": 1
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18053604080341756,
+      "http_time_ms": 1.5651249999999948,
+      "phase": "agent"
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}

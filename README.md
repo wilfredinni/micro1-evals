@@ -1,11 +1,12 @@
 # Noodle API Diagnosis — piloto micro1
 
-Piloto local de una tarea de diagnóstico con tres variantes. Mide si un agente
+Proyecto local con dos tareas de diagnóstico implementadas y una tercera
+especificada, todavía sin implementar. Mide si un agente
 contrasta petición, contrato y respuesta para atribuir el problema al cliente,
 al servidor o confirmar el comportamiento observado. **No constituye todavía
 un benchmark final ni evidencia de limitaciones de modelos frontier.**
 
-El enunciado pide explícitamente subtotal de **10000 centavos y descuento del
+El control básico de descuentos pide subtotal de **10000 centavos y descuento del
 10 %**. `POST /orders/quote` es una operación sin efectos persistentes. Cada
 sesión inicia una API nueva en loopback y una colección Noodle independiente.
 
@@ -16,8 +17,25 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 - [Resultados de referencias](reports/validation/RESULTS.md) y
   [detalle JSON](reports/validation/validation.json): respuestas programadas
   correctas e incorrectas, con HTTP real mediante Noodle.
-- Puntuación **automática /8** y **revisión humana pendiente /2**, por separado.
+- Puntuación **automática /8** y **revisión humana /2**, por separado.
   No se publica un total /10 mientras falte la revisión.
+- Los descuentos A/B/C son **controles básicos de una misma tarea**.
+  Existe una segunda [tarea de desarrollo de idempotencia](IDEMPOTENCY.md), con
+  historial de timeout/reintento y estado observable de los pedidos. Sus tres
+  variantes tampoco constituyen tres tareas independientes ni un conjunto final.
+- Carlos revisó y aprobó los 18 intentos que estaban pendientes: aplicación del
+  contrato **1/1**, atribución basada en evidencia **1/1**, humano **2/2** y total
+  **10/10** en cada intento. La revisión es **no ciega**. El
+  [registro de revisión](reports/human-review-carlos-18.json) incluye razones y
+  fragmentos literales por criterio. Las respuestas, evidencia y notas originales
+  se conservan; los cuatro informes derivados anteriores están archivados.
+- El [informe revisado de los 15 intentos de descuentos](reports/calibration-astra-xhigh-001-human-review/index.html)
+  contiene las explicaciones completas, reglas, evidencia citada y decisiones de Carlos.
+- La [primera tanda de idempotencia](reports/idempotency-astra-xhigh-001/RESULTS.md)
+  ejecutó una sesión nueva por variante con `gpt-6-astra/xhigh`: **8/8 automático
+  en las tres**, más **2/2 humano = 10/10** cada una. Se validó primero con 32 tests
+  y 35 referencias sin modelo. Los casos de duplicación conservan dos pedidos;
+  puntuar el diagnóstico no significa haber eliminado el duplicado.
 - Los tres intentos originales A, B y C de **gpt-6-astra/xhigh** obtuvieron
   **8/8 automático + 2/2 humano = 10/10** cada uno. Carlos confirmó su revisión
   **no ciega**: conocía el modelo. Las razones y hashes de los archivos originales
@@ -27,7 +45,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   Opus 5.5 todavía no se ha ejecutado.
 - La [primera tanda de calibración](reports/calibration-astra-xhigh-001/RESULTS.md)
   completó 15 sesiones nuevas (3 variantes × 5): todas obtuvieron **8/8 automático**,
-  con revisión humana **pendiente /2**. Se conservan 25 HTTP del agente, sin errores
+  más **2/2 humano = 10/10**. Se conservan 25 HTTP del agente, sin errores
   del proveedor reportados ni reintentos del coordinador. La duración por turno
   fue de 16,650–27,718 s; los intentos completos sumaron 329,036 s.
   La [auditoría](reports/calibration-astra-xhigh-001/audit.json) confirma 15 sesiones
@@ -35,7 +53,14 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   pasaron [26 pruebas sin llamadas al modelo](reports/calibration-validation-001/verification.json).
 - El runner de calibración aplica **120 segundos provisionales**, configurables
   con `--time-limit`. No fijan el presupuesto de las futuras tareas.
-- Hay una tarea con tres variantes de desarrollo; no seis tareas finales.
+- El [resumen revisado](reports/RESULTS-SUMMARY.md) mantiene separados los tres
+  originales, los 15 de calibración y los tres de idempotencia: 21 intentos
+  revisados de dos tareas, sin revisiones humanas pendientes de esos modelos.
+- La [especificación de concurrencia y actualizaciones perdidas](CONCURRENCY-SPEC.md)
+  define la siguiente tarea de desarrollo. Solo se comprobó estáticamente que
+  sus casos son distinguibles; no se implementó ni se ejecutaron modelos.
+- Hay dos tareas de desarrollo implementadas y una propuesta especificada;
+  no seis tareas finales.
 
 ## Dependencias y ejecución
 
@@ -221,7 +246,7 @@ incluyendo IDs que no pudieron resolverse. No incluye modelo, variante privada,
 configuración de generación ni puntuación automática.
 
 Los paquetes permiten una revisión ciega si el revisor no conoce su procedencia.
-La revisión original de Carlos fue **no ciega** y así queda registrada. Cada
+Las revisiones de Carlos fueron **no ciegas** y así quedan registradas. Cada
 nueva entrega empieza pendiente; toda revisión debe declarar revisor y si conocía
 el modelo. Cada criterio vale 0 o 1:
 
