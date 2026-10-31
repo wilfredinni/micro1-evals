@@ -20,7 +20,7 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     frozen = source_hashes()
-    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-"}[task_name]
+    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-", "authorization": "AUTH-", "async_jobs": "ASYNC-", "cache_freshness": "CACHE-"}[task_name]
     plan = [{"id": f"{prefix}{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
             for repetition in range(1, repetitions + 1) for variant in "ABC"]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),

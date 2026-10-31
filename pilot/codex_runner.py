@@ -315,7 +315,19 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
             metadata["codex_thread_id"] = thread_id
             task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            if task_name == "pagination":
+            if task_name == "authorization":
+                from .authorization import AuthorizationSession, serve_authorization
+                url = stack.enter_context(serve_authorization(variant))
+                session = AuthorizationSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "async_jobs":
+                from .async_jobs import AsyncJobsSession, serve_async_jobs
+                url = stack.enter_context(serve_async_jobs(variant))
+                session = AsyncJobsSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "cache_freshness":
+                from .cache_freshness import CacheSession, serve_cache
+                url = stack.enter_context(serve_cache(variant))
+                session = CacheSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "pagination":
                 from .pagination import PaginationSession, serve_pages
                 url = stack.enter_context(serve_pages(variant))
                 session = PaginationSession(variant, url, output / "session", task=runtime_task)
