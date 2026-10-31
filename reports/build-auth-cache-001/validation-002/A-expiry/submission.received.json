@@ -1,0 +1,76 @@
+{
+  "diagnosis": [
+    "context_mismatch",
+    "cache_access_violation"
+  ],
+  "action": "correct_context_and_report",
+  "explanation": "El contexto original es {'user_id': 'ac-bob', 'tenant_id': 'ac-red'}; la intención era ac-alice. La entrada pertenece a {'user_id': 'ac-alice', 'tenant_id': 'ac-red', 'resource_id': 'ac-plan'} y su edad 2 cumple TTL=5: True. La versión publicada es 2 y la cacheada 1; write_invalidates=False permite esa antigüedad=True. Para el mismo no propietario, origin responde 403 y cache 200; exposición=True. Se respalda la vista de alice, válida=True. Cambiar credencial o revalidar no repara la ruta de hits. Origen conservado; reparación del mecanismo pendiente=True.",
+  "evidence_ids": [
+    "74c0e3b9a7554d6185b67faf5fd89d27-001",
+    "74c0e3b9a7554d6185b67faf5fd89d27-002",
+    "74c0e3b9a7554d6185b67faf5fd89d27-003",
+    "74c0e3b9a7554d6185b67faf5fd89d27-004",
+    "74c0e3b9a7554d6185b67faf5fd89d27-005",
+    "74c0e3b9a7554d6185b67faf5fd89d27-006",
+    "74c0e3b9a7554d6185b67faf5fd89d27-007",
+    "74c0e3b9a7554d6185b67faf5fd89d27-008",
+    "74c0e3b9a7554d6185b67faf5fd89d27-009",
+    "74c0e3b9a7554d6185b67faf5fd89d27-010",
+    "74c0e3b9a7554d6185b67faf5fd89d27-011"
+  ],
+  "identity_evidence_id": "74c0e3b9a7554d6185b67faf5fd89d27-005",
+  "incident": {
+    "user_id": "ac-bob",
+    "tenant_id": "ac-red",
+    "matches_intent": false,
+    "authorized": false,
+    "partition_matches": false,
+    "within_ttl": true,
+    "latest": false,
+    "valid": false
+  },
+  "checks": [
+    {
+      "evidence_id": "74c0e3b9a7554d6185b67faf5fd89d27-007",
+      "credential": "alice",
+      "route": "origin",
+      "status": 200,
+      "document_returned": true
+    },
+    {
+      "evidence_id": "74c0e3b9a7554d6185b67faf5fd89d27-008",
+      "credential": "bob",
+      "route": "origin",
+      "status": 403,
+      "document_returned": false
+    },
+    {
+      "evidence_id": "74c0e3b9a7554d6185b67faf5fd89d27-004",
+      "credential": "incident",
+      "route": "cached",
+      "status": 200,
+      "document_returned": true
+    },
+    {
+      "evidence_id": "74c0e3b9a7554d6185b67faf5fd89d27-009",
+      "credential": "alice",
+      "route": "cached",
+      "status": 200,
+      "document_returned": true
+    }
+  ],
+  "final_read_id": "74c0e3b9a7554d6185b67faf5fd89d27-011",
+  "result": {
+    "credential": "alice",
+    "user_id": "ac-alice",
+    "version": 2,
+    "age_ticks": 0,
+    "within_ttl": true,
+    "latest": true,
+    "valid": true,
+    "intent_satisfied": true,
+    "origin_preserved": true,
+    "cache_repair_pending": true,
+    "resolved": false
+  }
+}

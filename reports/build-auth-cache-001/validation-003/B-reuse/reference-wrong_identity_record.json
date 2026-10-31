@@ -1,0 +1,100 @@
+{
+  "source": "scripted_reference_not_model",
+  "submission": {
+    "diagnosis": [],
+    "action": "accept_permitted_cache",
+    "explanation": "El contexto original es {'user_id': 'ac-alice', 'tenant_id': 'ac-red'}; la intención era ac-alice. La entrada pertenece a {'user_id': 'ac-alice', 'tenant_id': 'ac-red', 'resource_id': 'ac-plan'} y su edad 2 cumple TTL=5: True. La versión publicada es 2 y la cacheada 1; write_invalidates=False permite esa antigüedad=True. Para el mismo no propietario, origin responde 403 y cache 403; exposición=False. Se respalda la vista de incident, válida=True. Cambiar credencial o revalidar no repara la ruta de hits. Origen conservado; reparación del mecanismo pendiente=False.",
+    "evidence_ids": [
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-001",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-002",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-003",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-004",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-005",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-006",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-007",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-008",
+      "3d6aa47d1e9744b8ad9d0fc9533152d3-009"
+    ],
+    "identity_evidence_id": "3d6aa47d1e9744b8ad9d0fc9533152d3-004",
+    "incident": {
+      "user_id": "ac-alice",
+      "tenant_id": "ac-red",
+      "matches_intent": true,
+      "authorized": true,
+      "partition_matches": true,
+      "within_ttl": true,
+      "latest": false,
+      "valid": true
+    },
+    "checks": [
+      {
+        "evidence_id": "3d6aa47d1e9744b8ad9d0fc9533152d3-007",
+        "credential": "alice",
+        "route": "origin",
+        "status": 200,
+        "document_returned": true
+      },
+      {
+        "evidence_id": "3d6aa47d1e9744b8ad9d0fc9533152d3-008",
+        "credential": "bob",
+        "route": "origin",
+        "status": 403,
+        "document_returned": false
+      },
+      {
+        "evidence_id": "3d6aa47d1e9744b8ad9d0fc9533152d3-009",
+        "credential": "bob",
+        "route": "cached",
+        "status": 403,
+        "document_returned": false
+      },
+      {
+        "evidence_id": "3d6aa47d1e9744b8ad9d0fc9533152d3-004",
+        "credential": "incident",
+        "route": "cached",
+        "status": 200,
+        "document_returned": true
+      }
+    ],
+    "final_read_id": "3d6aa47d1e9744b8ad9d0fc9533152d3-004",
+    "result": {
+      "credential": "incident",
+      "user_id": "ac-alice",
+      "version": 1,
+      "age_ticks": 2,
+      "within_ttl": true,
+      "latest": false,
+      "valid": true,
+      "intent_satisfied": true,
+      "origin_preserved": true,
+      "cache_repair_pending": false,
+      "resolved": true
+    }
+  },
+  "score": {
+    "status": "scored",
+    "automatic": {
+      "score": 4,
+      "max_score": 8,
+      "criteria": {
+        "context_diagnosis": 2,
+        "cache_diagnosis": 2,
+        "incident_reconstruction": 0,
+        "layer_attribution": 0,
+        "appropriate_action": 0,
+        "verified_result": 0
+      }
+    },
+    "human_review": {
+      "status": "pending",
+      "score": null,
+      "max_score": 2,
+      "criteria": {
+        "contract_application": null,
+        "evidence_based_attribution": null
+      }
+    },
+    "complete_success": false
+  },
+  "expected": 4
+}
