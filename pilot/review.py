@@ -19,8 +19,33 @@ def prepare_review(batch, output):
 
     for attempt in attempts:
         directory = batch / attempt["id"] / "session"
-        packet = json.loads((directory / "human-review.json").read_text())
-        metadata = json.loads((directory / "metadata.json").read_text())
+        packet_path = directory / "human-review.json"
+        metadata_path = directory / "metadata.json"
+        if packet_path.exists():
+            packet = json.loads(packet_path.read_text())
+        else:
+            # Interrupted attempts may have evidence but no accepted submission.
+            task_path = directory / "task.json"
+            input_path = batch / attempt["id"] / "agent-input.json"
+            task = (json.loads(task_path.read_text()) if task_path.exists() else
+                    json.loads(input_path.read_text()) if input_path.exists() else {})
+            records = []
+            for path in sorted((directory / "evidence").glob("*.json")):
+                if any(part in path.name for part in (".raw.", ".request.", ".partial.")):
+                    continue
+                record = json.loads(path.read_text())
+                if "id" in record and "response" in record:
+                    records.append(record)
+            packet = {"task": task, "original_request": None, "submission": None,
+                      "evidence": records, "missing_evidence_ids": [],
+                      "submission_status": "not_received", "termination": attempt.get("termination")}
+        if metadata_path.exists():
+            metadata = json.loads(metadata_path.read_text())
+        else:
+            result_path = batch / attempt["id"] / "attempt-result.json"
+            metadata = json.loads(result_path.read_text()).get("metadata", {}) if result_path.exists() else {}
+        explanation = (packet["submission"]["explanation"] if packet["submission"] is not None
+                       else "No se recibió una entrega aceptada. Se conserva la evidencia parcial disponible.")
         review = {"attempt": attempt["id"], "status": "pending", "intended_reviewer": "Carlos",
                   "reviewer": None, "blinded": False,
                   "blinding_note": "Revisión no ciega: Carlos conoce el modelo gpt-6-astra/xhigh.",
@@ -30,12 +55,13 @@ def prepare_review(batch, output):
             "evidence_based_attribution": {"score": None, "max_score": 1, "reason": None, "excerpt": None}}
         reviews.append(review)
         sections += [f'<section id="{html.escape(attempt["id"])}"><h2>{html.escape(attempt["id"])}</h2>',
-                     f'<p>Modelo: {html.escape(metadata["model"])} / {html.escape(metadata["reasoning_effort"])}. Revisión no ciega. Estado: pendiente.</p>',
+                     f'<p>Modelo: {html.escape(metadata.get("model") or "no registrado")} / {html.escape(metadata.get("reasoning_effort") or "no registrado")}. Revisión no ciega. Estado: pendiente.</p>',
                      '<h3>Explicación completa del agente</h3>',
-                     '<p class="explanation">' + html.escape(packet["submission"]["explanation"]) + '</p>',
-                     '<h3>Contrato aplicable</h3>', code(packet["task"]["contract"]),
+                     '<p class="explanation">' + html.escape(explanation) + '</p>',
+                     '<h3>Contrato aplicable</h3>', code(packet["task"].get("contract", {"availability": "No se guardó contrato público antes de la interrupción."})),
                      '<h3>Entrega original completa</h3>', code(packet["submission"]),
-                     '<h3>Peticiones y respuestas citadas</h3>']
+                     '<h3>Peticiones y respuestas disponibles</h3>',
+                     '<p>Terminación: ' + html.escape(attempt.get("termination", {}).get("status", "no registrada")) + '</p>']
         for record in packet["evidence"]:
             sections += ['<h4>' + html.escape(record["id"]) + '</h4>', code(record)]
         if packet["missing_evidence_ids"]:
