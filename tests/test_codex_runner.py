@@ -1,8 +1,12 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from pilot.adapter import InfrastructureError
-from pilot.codex_runner import CONFIG, EFFORT, MODEL, sandbox_profile, start_parameters, verify_start
+from pilot.codex_runner import (CONFIG, EFFORT, MODEL, isolation_paths, sandbox_profile,
+                                start_parameters, verify_filesystem_isolation, verify_start)
 from pilot.session import ROOT
 
 
@@ -44,6 +48,22 @@ class IsolationTests(unittest.TestCase):
         for item in ("sessions", "archived_sessions", "memories", "AGENTS.md", "AGENTS.override.md"):
             self.assertIn(item, profile)
         self.assertNotIn("auth.json", profile)
+
+    def test_all_linked_worktrees_and_shared_git_have_real_denial(self):
+        paths = isolation_paths()
+        with tempfile.TemporaryDirectory() as directory:
+            profile = Path(directory) / "isolation.sb"
+            profile.write_text(sandbox_profile(paths))
+            denied = verify_filesystem_isolation(profile, paths)
+        for worktree in paths["worktrees"]:
+            self.assertIn(str(Path(worktree) / "pilot/evaluation.py"), denied)
+            self.assertIn(worktree, sandbox_profile(paths))
+        self.assertIn(str(Path(paths["git_common_dir"]) / "HEAD"), denied)
+
+    def test_git_inventory_failure_is_not_silent_fallback(self):
+        with patch("pilot.codex_runner.subprocess.run", side_effect=OSError("git unavailable")):
+            with self.assertRaises(InfrastructureError):
+                isolation_paths()
 
 
 if __name__ == "__main__":

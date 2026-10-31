@@ -66,16 +66,58 @@ def command():
     return result
 
 
-def sandbox_profile():
+def isolation_paths():
+    """Resolve linked checkouts and shared Git data on the trusted host, fail closed."""
     codex_directory = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).resolve()
-    blocked = [ROOT.resolve(), codex_directory / "sessions", codex_directory / "archived_sessions",
-               codex_directory / "memories", codex_directory / "skills", codex_directory / "plugins"]
+    try:
+        inventory = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain", "-z"],
+                                   capture_output=True, text=True, check=True, timeout=10).stdout
+        common = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, check=True, timeout=10).stdout.strip()
+        worktrees = sorted({str(Path(value[len("worktree "):]).resolve()) for value in inventory.split("\0")
+                            if value.startswith("worktree ")})
+        if not worktrees or not Path(common).is_absolute() or str(ROOT.resolve()) not in worktrees:
+            raise ValueError("Missing checkout or shared Git storage")
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise InfrastructureError("Cannot establish all private worktree/Git paths") from exc
+    blocked = sorted({*worktrees, str(Path(common).resolve()), *(str(codex_directory / name) for name in
+        ("sessions", "archived_sessions", "memories", "skills", "plugins", "worktrees"))})
+    return {"worktrees": worktrees, "git_common_dir": str(Path(common).resolve()), "blocked_roots": blocked,
+            "blocked_files": [str(codex_directory / name) for name in ("AGENTS.md", "AGENTS.override.md")]}
+
+
+def sandbox_profile(paths=None):
+    paths = isolation_paths() if paths is None else paths
     lines = ["(version 1)", "(allow default)"]
-    for path in blocked:
+    for path in paths["blocked_roots"]:
         lines.append(f"(deny file-read* (subpath {json.dumps(str(path))}))")
-    for name in ("AGENTS.md", "AGENTS.override.md"):
-        lines.append(f"(deny file-read* (literal {json.dumps(str(codex_directory / name))}))")
+    for path in paths["blocked_files"]:
+        lines.append(f"(deny file-read* (literal {json.dumps(path)}))")
     return "\n".join(lines) + "\n"
+
+
+def verify_filesystem_isolation(profile, paths):
+    candidates = []
+    for name in paths["worktrees"]:
+        root = Path(name)
+        candidates += [root / "pilot" / "evaluation.py", root / "CONCURRENT-DEVELOPMENT.md", root / ".git"]
+        candidates += list((root / "pilot").glob("*_validation.py"))
+        candidates += list((root / "reports").glob("build-*/BUILD-SUMMARY.md"))
+    common = Path(paths["git_common_dir"])
+    candidates += [common / "HEAD", common / "logs" / "HEAD"]
+    checked = []
+    for target in candidates:
+        if not target.is_file():
+            continue
+        probe = subprocess.run(["sandbox-exec", "-f", str(profile), "/bin/cat", str(target)],
+                               capture_output=True, timeout=10)
+        if probe.returncode == 0 or probe.stdout or b"Operation not permitted" not in probe.stderr:
+            raise InfrastructureError("Filesystem isolation probe did not demonstrate access denial")
+        checked.append(str(target))
+    required = [str(Path(w) / "pilot" / "evaluation.py") for w in paths["worktrees"]] + [str(common / "HEAD")]
+    if not set(required) <= set(checked):
+        raise InfrastructureError("Required private isolation probe file is missing")
+    return checked
 
 
 def start_parameters(cwd, task=None):
@@ -109,13 +151,13 @@ class Client:
         if not shutil.which("sandbox-exec"):
             raise InfrastructureError("This runner requires macOS sandbox-exec for filesystem isolation")
         profile = Path(cwd) / "isolation.sb"
-        profile.write_text(sandbox_profile(), encoding="utf-8")
-        probe = subprocess.run(["sandbox-exec", "-f", str(profile), "/bin/cat", str(ROOT / "pilot" / "evaluation.py")],
-                               capture_output=True, timeout=10)
-        if probe.returncode == 0 or probe.stdout:
-            raise InfrastructureError("Filesystem isolation probe failed")
-        write_json(self.directory / "isolation.json", {"profile": sandbox_profile(), "config": CONFIG,
+        paths = isolation_paths()
+        policy = sandbox_profile(paths)
+        profile.write_text(policy, encoding="utf-8")
+        probes = verify_filesystem_isolation(profile, paths)
+        write_json(self.directory / "isolation.json", {"profile": policy, "config": CONFIG,
                                                        "base_instructions": INSTRUCTIONS,
+                                                       "private_paths": paths, "denied_read_probes": probes,
                                                        "private_file_read_blocked": True})
         # Keep existing auth location, but omit parent chat IDs and arbitrary env context.
         env = {k: v for k, v in os.environ.items() if k in {

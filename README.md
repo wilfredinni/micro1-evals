@@ -81,12 +81,13 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   de ejecutar los modelos.
 - La [primera tanda de paginación](reports/pagination-astra-xhigh-001/RESULTS.md)
   completó tres sesiones independientes con `gpt-6-astra/xhigh`: **8/8 automático
-  en cada intento**, con 2/1/1 HTTP del agente. Las tres [revisiones humanas](reports/pagination-astra-xhigh-001-human-review/index.html)
-  están pendientes /2 y son no ciegas; no se publican totales /10. En B sigue
+  en cada intento**, con 2/1/1 HTTP del agente. Carlos aprobó las tres [revisiones humanas no ciegas](reports/pagination-astra-xhigh-001-human-review/index-reviewed.html):
+  **1/1 contrato + 1/1 atribución = 2/2 humano y 10/10 total** por intento.
+  Las decisiones se añaden con razones y fragmentos verificados; los registros originales se conservan. En B sigue
   faltando un evento y repitiéndose otro: el 8/8 corresponde al diagnóstico y
   la documentación del defecto, sin afirmar una reparación.
 - El [resumen actual](reports/RESULTS-SUMMARY-current.md) mantiene las cohortes
-  separadas. Los 24 intentos anteriores tienen revisión no ciega de Carlos.
+  separadas. Los 27 intentos anteriores tienen revisión no ciega de Carlos. Las nuevas tareas no heredan estas aprobaciones.
 - Hay cuatro tareas de desarrollo, cada una con variantes; no seis tareas finales.
 
 ## Dependencias y ejecución

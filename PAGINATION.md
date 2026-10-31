@@ -128,5 +128,9 @@ No hubo reintentos del coordinador ni errores del proveedor reportados.
 Los [resultados y entregas](reports/pagination-astra-xhigh-001/RESULTS.md),
 la [auditoría de aislamiento y conservación](reports/pagination-astra-xhigh-001/audit.json)
 y el [informe de revisión humana](reports/pagination-astra-xhigh-001-human-review/index.html)
-están disponibles. Las tres revisiones son no ciegas y permanecen pendientes /2;
-la aprobación anterior de Carlos corresponde exclusivamente a concurrencia.
+están disponibles. El paquete inicial pendiente se conserva. Carlos aprobó después los tres intentos,
+con revisión no ciega: **1/1 contrato + 1/1 atribución = 2/2 humano y 10/10 total**
+por intento. Las [decisiones registradas](reports/pagination-human-review-carlos.json)
+y el [informe revisado](reports/pagination-astra-xhigh-001-human-review/index-reviewed.html)
+contienen razones y fragmentos literales verificados. Las próximas ejecuciones
+empiezan pendientes y no heredan esta aprobación.
