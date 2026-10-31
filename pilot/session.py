@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def task_path(task_name="discount"):
-    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json"}[task_name]
+    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json"}[task_name]
 
 
 def public_task(task_name="discount"):
@@ -109,6 +109,8 @@ class Session:
                     raise ToolError("body_override must be an object when provided")
                 if "assertions" in arguments and not isinstance(arguments["assertions"], list):
                     raise ToolError("assertions must be an array when provided")
+                if "if_match_override" in arguments and not isinstance(arguments["if_match_override"], str):
+                    raise ToolError("if_match_override must be a string when provided")
                 result = getattr(self.adapter, tool)(**arguments)
         except BudgetExhausted as exc:
             self.termination = {"status": "budget_exhausted", "resource": exc.resource, "reason": str(exc)}

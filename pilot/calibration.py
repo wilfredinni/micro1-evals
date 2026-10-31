@@ -11,7 +11,8 @@ from .session import ROOT
 
 
 def source_hashes():
-    paths = [*sorted((ROOT / "public").glob("*.json")), *sorted((ROOT / "pilot").glob("*.py"))]
+    paths = [*sorted((ROOT / "public").glob("*.json")), *sorted((ROOT / "pilot").glob("*.py")),
+             *sorted((ROOT / "rubrics").glob("*.json"))]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
@@ -19,7 +20,7 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     frozen = source_hashes()
-    prefix = "IDEM-" if task_name == "idempotency" else ""
+    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-"}[task_name]
     plan = [{"id": f"{prefix}{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
             for repetition in range(1, repetitions + 1) for variant in "ABC"]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -76,6 +77,9 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     if task_name == "idempotency":
         lines += ["", "HTTP cuenta peticiones del agente. Cada intento incluye además dos HTTP iniciales del incidente, registrados por separado.",
                   "El timeout del historial es una pérdida de entrega simulada; no es una exclusión por infraestructura."]
+    if task_name == "concurrency":
+        lines += ["", "HTTP cuenta las peticiones del agente. El historial inicial usa 7 HTTP en A y 6 en B/C, contabilizados aparte.",
+                  "Los 412 son resultados puntuables del ejercicio, no exclusiones por infraestructura."]
     if stop_reason:
         lines += ["", stop_reason]
     (output / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

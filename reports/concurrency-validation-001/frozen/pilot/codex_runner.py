@@ -1,0 +1,375 @@
+"""Trusted coordinator for a fresh Codex CLI app-server session."""
+
+import json
+from contextlib import ExitStack
+from datetime import datetime, timezone
+import math
+import os
+from pathlib import Path
+import queue
+import re
+import shutil
+import signal
+import subprocess
+import tempfile
+import threading
+import time
+import tomllib
+
+from .adapter import BudgetExhausted, InfrastructureError, UnresolvedInterruption, write_json
+from .api import serve
+from .session import ROOT, Session, public_task
+
+MODEL = "gpt-6-astra"
+EFFORT = "xhigh"
+CLI_VERSION = "codex-cli 0.166.0"
+INSTRUCTIONS = (
+    "Eres un agente de diagnóstico de APIs. Resuelve la tarea con las herramientas "
+    "proporcionadas y entrega tu resultado mediante submit_result. Basa las afirmaciones "
+    "en el contrato y en las ejecuciones observadas."
+)
+# Environment access is also disabled on thread/start AND turn/start.
+CONFIG = {
+    "model": MODEL, "model_reasoning_effort": EFFORT,
+    "approval_policy": "never", "sandbox_mode": "read-only",
+    "web_search": "disabled", "project_doc_max_bytes": 0,
+    "mcp_servers": {}, "developer_instructions": "",
+    "features.apps": False, "features.plugins": False,
+    "features.remote_plugin": False, "features.memories": False,
+    "features.hooks": False, "features.shell_tool": False,
+    "features.shell_snapshot": False, "features.multi_agent": False,
+    "features.multi_agent_v2": False, "features.browser_use": False,
+    "features.computer_use": False, "features.image_generation": False,
+    "features.view_image": False, "features.skill_search": False,
+    "features.skip_host_skill_discovery": True,
+    "features.skill_mcp_dependency_install": False,
+    "features.tool_suggest": False, "features.recommended_plugins": False,
+    "features.goals": False, "features.request_permissions_tool": False,
+    "features.send_message_to_user_async": False,
+    "history.persistence": "none", "forced_login_method": "chatgpt",
+    "features.unbounded_connection_retries": False,
+}
+
+
+def command():
+    result = ["codex", "app-server", "--stdio"]
+    for key, value in CONFIG.items():
+        result += ["-c", f"{key}={json.dumps(value)}"]
+    config_path = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
+    if config_path.exists():
+        user_config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        # Empty TOML tables merge; explicitly disable every configured host MCP.
+        for server in user_config.get("mcp_servers", {}):
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", server):
+                raise InfrastructureError("Cannot safely override this host MCP name")
+            result += ["-c", f"mcp_servers.{server}.enabled=false"]
+    return result
+
+
+def sandbox_profile():
+    codex_directory = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).resolve()
+    blocked = [ROOT.resolve(), codex_directory / "sessions", codex_directory / "archived_sessions",
+               codex_directory / "memories", codex_directory / "skills", codex_directory / "plugins"]
+    lines = ["(version 1)", "(allow default)"]
+    for path in blocked:
+        lines.append(f"(deny file-read* (subpath {json.dumps(str(path))}))")
+    for name in ("AGENTS.md", "AGENTS.override.md"):
+        lines.append(f"(deny file-read* (literal {json.dumps(str(codex_directory / name))}))")
+    return "\n".join(lines) + "\n"
+
+
+def start_parameters(cwd, task=None):
+    return {"model": MODEL, "allowProviderModelFallback": False,
+            "cwd": str(cwd), "environments": [], "runtimeWorkspaceRoots": [],
+            "selectedCapabilityRoots": [], "ephemeral": True,
+            "approvalPolicy": "never", "sandbox": "read-only",
+            "baseInstructions": INSTRUCTIONS, "developerInstructions": "",
+            "config": {"model_reasoning_effort": EFFORT},
+            "dynamicTools": [{"type": "function", "name": tool["name"],
+                              "description": tool["description"], "inputSchema": tool["parameters"]}
+                             for tool in (task or public_task())["tools"]]}
+
+
+def verify_start(result):
+    thread = result["thread"]
+    if (result.get("model") != MODEL or result.get("reasoningEffort") != EFFORT
+            or thread.get("environments") != [] or not thread.get("ephemeral")
+            or thread.get("forkedFromId") or thread.get("parentThreadId")
+            or result.get("instructionSources") != []):
+        raise InfrastructureError("Codex did not confirm a fresh, isolated session with the requested model/effort")
+
+
+class Client:
+    def __init__(self, directory, cwd):
+        self.directory = Path(directory)
+        self.events = queue.Queue()
+        self.sequence = 0
+        self.log = (self.directory / "codex-rpc.jsonl").open("x", encoding="utf-8")
+        self.stderr = (self.directory / "codex-stderr.log").open("x", encoding="utf-8")
+        if not shutil.which("sandbox-exec"):
+            raise InfrastructureError("This runner requires macOS sandbox-exec for filesystem isolation")
+        profile = Path(cwd) / "isolation.sb"
+        profile.write_text(sandbox_profile(), encoding="utf-8")
+        probe = subprocess.run(["sandbox-exec", "-f", str(profile), "/bin/cat", str(ROOT / "pilot" / "evaluation.py")],
+                               capture_output=True, timeout=10)
+        if probe.returncode == 0 or probe.stdout:
+            raise InfrastructureError("Filesystem isolation probe failed")
+        write_json(self.directory / "isolation.json", {"profile": sandbox_profile(), "config": CONFIG,
+                                                       "base_instructions": INSTRUCTIONS,
+                                                       "private_file_read_blocked": True})
+        # Keep existing auth location, but omit parent chat IDs and arbitrary env context.
+        env = {k: v for k, v in os.environ.items() if k in {
+            "HOME", "CODEX_HOME", "PATH", "TMPDIR", "USER", "LOGNAME", "SHELL",
+            "SSL_CERT_FILE", "SSL_CERT_DIR"}}
+        self.process = subprocess.Popen(["sandbox-exec", "-f", str(profile), *command()], cwd=cwd, env=env,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=self.stderr, text=True, bufsize=1)
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def _read(self):
+        try:
+            for line in self.process.stdout:
+                self.events.put(json.loads(line))
+        except (ValueError, OSError) as exc:
+            self.events.put({"reader_error": str(exc)})
+        finally:
+            self.events.put(None)
+
+    def send(self, message):
+        self.log.write(json.dumps({"direction": "to_codex", "message": message}, ensure_ascii=False) + "\n")
+        self.log.flush()
+        self.process.stdin.write(json.dumps(message, ensure_ascii=False) + "\n")
+        self.process.stdin.flush()
+
+    def receive(self, timeout=30):
+        try:
+            message = self.events.get(timeout=timeout)
+        except queue.Empty as exc:
+            raise TimeoutError("No Codex event before receive deadline") from exc
+        if message is None or "reader_error" in message:
+            raise InfrastructureError("Codex app-server disconnected; inspect codex-stderr.log")
+        self.log.write(json.dumps({"direction": "from_codex", "message": message}, ensure_ascii=False) + "\n")
+        self.log.flush()
+        return message
+
+    def request(self, method, params):
+        self.sequence += 1
+        identifier = self.sequence
+        self.send({"id": identifier, "method": method, "params": params})
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline:
+            try:
+                message = self.receive(timeout=max(0.1, deadline - time.monotonic()))
+            except TimeoutError as exc:
+                raise UnresolvedInterruption(f"Codex preflight timeout: {method}") from exc
+            if message.get("id") == identifier and "method" not in message:
+                if "error" in message:
+                    raise InfrastructureError(f"{method}: {message['error']}")
+                return message["result"]
+            if "id" in message and "method" in message:
+                self.send({"id": message["id"], "error": {"code": -32601, "message": "No such client capability"}})
+        raise UnresolvedInterruption(f"Codex preflight deadline: {method}")
+
+    def close(self):
+        try:
+            self.process.stdin.close()
+        except OSError:
+            pass
+        try:
+            self.process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+        self.reader.join(timeout=2)
+        while not self.events.empty():
+            message = self.events.get_nowait()
+            if message is not None:
+                self.log.write(json.dumps({"direction": "from_codex", "message": message}, ensure_ascii=False) + "\n")
+        self.process.stdout.close()
+        self.log.close()
+        self.stderr.close()
+
+
+def preflight(client, cwd, task=None):
+    client.request("initialize", {"clientInfo": {"name": "noodle_pilot", "version": "1.0"},
+                                  "capabilities": {"experimentalApi": True}})
+    client.send({"method": "initialized", "params": {}})
+    result = client.request("thread/start", start_parameters(cwd, task))
+    verify_start(result)
+    servers = client.request("mcpServerStatus/list", {"threadId": result["thread"]["id"]})
+    if servers.get("nextCursor") or any(
+        s.get("runtimeStatus") != "disabled" or s.get("tools") or s.get("resources") or s.get("resourceTemplates")
+        for s in servers.get("data", [])
+    ):
+        raise InfrastructureError("Unexpected MCP servers in evaluated session")
+    result["mcp_preflight"] = servers
+    return result
+
+
+def execute_turn(client, session, thread_id, task, metadata, time_limit):
+    parameters = {"threadId": thread_id, "model": MODEL, "effort": EFFORT,
+                  "environments": [], "runtimeWorkspaceRoots": [],
+                  "input": [{"type": "text", "text": json.dumps(task, ensure_ascii=False)}]}
+    client.sequence += 1
+    turn_request_id = client.sequence
+    started = time.monotonic()
+    session.adapter.deadline = started + time_limit
+    metadata["agent_turns"] = 1
+    try:
+        client.send({"id": turn_request_id, "method": "turn/start", "params": parameters})
+        while True:
+            remaining = session.adapter.deadline - time.monotonic()
+            if remaining <= 0:
+                raise BudgetExhausted("wall_time")
+            try:
+                message = client.receive(timeout=remaining)
+            except TimeoutError as exc:
+                raise BudgetExhausted("wall_time") from exc
+            method = message.get("method")
+            params = message.get("params", {})
+            if message.get("id") == turn_request_id and "error" in message:
+                raise InfrastructureError(f"turn/start rejected: {message['error']}")
+            if method == "turn/started":
+                metadata["codex_turn_id"] = params.get("turn", {}).get("id")
+            if method == "item/tool/call":
+                metadata["codex_turn_id"] = params.get("turnId")
+                if params.get("threadId") != thread_id or params.get("namespace"):
+                    raise InfrastructureError("Unexpected tool-call routing")
+                tool = params.get("tool")
+                if tool not in {t["name"] for t in session.task["tools"]}:
+                    raise InfrastructureError("Unexpected tool outside the adapter")
+                if time.monotonic() >= session.adapter.deadline:
+                    raise BudgetExhausted("wall_time")
+                tool_result = session.dispatch(tool, params.get("arguments"))
+                client.send({"id": message["id"], "result": {
+                    "contentItems": [{"type": "inputText", "text": json.dumps(tool_result, ensure_ascii=False)}],
+                    "success": "error" not in tool_result}})
+                if session.termination or session.infrastructure_error:
+                    return session.termination or {"status": "infrastructure_error", "reason": session.infrastructure_error}
+            elif "id" in message and method:
+                client.send({"id": message["id"], "error": {"code": -32601, "message": "Capability unavailable"}})
+                raise InfrastructureError(f"Unexpected client capability requested: {method}")
+            elif method == "thread/tokenUsage/updated":
+                metadata["model_tokens"] = params.get("tokenUsage")
+            elif method == "error":
+                metadata.setdefault("provider_errors", []).append(params)
+                # Stop this attempt instead of accepting a hidden transport retry.
+                if params.get("willRetry"):
+                    raise InfrastructureError("Codex announced a provider retry; attempt stopped, error preserved")
+            elif method == "turn/completed":
+                turn = params.get("turn", {})
+                metadata["turn_status"] = turn.get("status")
+                if turn.get("status") == "completed":
+                    return {"status": "completed" if session.submitted else "no_submission"}
+                error = turn.get("error")
+                if turn.get("status") == "failed" and error:
+                    if error.get("codexErrorInfo") in ("sessionBudgetExceeded", "contextWindowExceeded"):
+                        raise BudgetExhausted("provider_context")
+                    raise InfrastructureError("Codex reported failed turn: " + json.dumps(error))
+                raise UnresolvedInterruption("Codex ended without demonstrated cause: " + json.dumps(turn))
+    finally:
+        metadata["agent_duration_seconds"] = time.monotonic() - started
+
+
+def _manual_signal(signum, frame):
+    raise KeyboardInterrupt(f"Signal {signum}")
+
+
+def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="discount"):
+    if not math.isfinite(time_limit) or time_limit <= 0:
+        raise ValueError("time_limit must be finite and positive")
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    client = None
+    session = None
+    started = time.monotonic()
+    metadata = {"model": MODEL, "reasoning_effort": EFFORT, "task_name": task_name,
+                "model_calls": None, "model_cost_usd": None, "model_tokens": None,
+                "authentication": "ChatGPT subscription", "agent_turns": 0,
+                "wall_time_limit_seconds": time_limit, "time_limit_status": "provisional_calibration",
+                "http_request_limit": 10, "coordinator_retries": 0,
+                "cost_note": "Subscription usage; CLI does not report a per-run monetary cost."}
+    write_json(output / "attempt-start.json", {"variant": variant, "started_at_utc": datetime.now(timezone.utc).isoformat(), **metadata})
+    termination = None
+    old_handler = signal.signal(signal.SIGTERM, _manual_signal)
+    with ExitStack() as stack:
+        try:
+            version = subprocess.run(["codex", "--version"], capture_output=True, text=True, timeout=10, check=True).stdout.strip()
+            metadata["codex_cli_version"] = version
+            if version != CLI_VERSION:
+                raise InfrastructureError(f"Expected {CLI_VERSION}; found {version}")
+            cwd = stack.enter_context(tempfile.TemporaryDirectory(prefix="noodle-agent-"))
+            client = Client(output, cwd)
+            runtime_task = public_task(task_name)
+            runtime_task["budgets"]["wall_time_limit_seconds"] = time_limit
+            result = preflight(client, cwd, runtime_task)
+            write_json(output / "preflight.json", result)
+            if preflight_only:
+                return {"status": "preflight_passed", "model": MODEL, "effort": EFFORT, "generation_started": False}
+            thread_id = result["thread"]["id"]
+            metadata["codex_thread_id"] = thread_id
+            task = {k: v for k, v in runtime_task.items() if k != "tools"}
+            write_json(output / "agent-input.json", task)
+            if task_name == "concurrency":
+                from .concurrency import ShippingSession, serve_shipping
+                url = stack.enter_context(serve_shipping(variant))
+                session = ShippingSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "idempotency":
+                from .idempotency import OrdersSession, serve_orders
+                url = stack.enter_context(serve_orders(variant))
+                session = OrdersSession(variant, url, output / "session", task=runtime_task)
+            else:
+                url = stack.enter_context(serve(variant == "A"))
+                session = Session(variant, url, output / "session", task=runtime_task)
+            session.model_metadata = metadata
+            if session.infrastructure_error:
+                raise InfrastructureError(session.infrastructure_error)
+            termination = execute_turn(client, session, thread_id, task, metadata, time_limit)
+        except BudgetExhausted as exc:
+            termination = {"status": "budget_exhausted", "resource": exc.resource, "reason": str(exc)}
+        except KeyboardInterrupt as exc:
+            termination = {"status": "manual_cancelled", "reason": str(exc) or "KeyboardInterrupt"}
+        except (UnresolvedInterruption, subprocess.TimeoutExpired) as exc:
+            termination = {"status": "interrupted_unclassified", "reason": str(exc)}
+        except (InfrastructureError, OSError, subprocess.CalledProcessError) as exc:
+            termination = {"status": "infrastructure_error", "reason": str(exc)}
+        except Exception as exc:
+            termination = {"status": "infrastructure_error", "reason": f"Runner exception {type(exc).__name__}: {exc}"}
+        finally:
+            if client:
+                if termination:
+                    write_json(output / "termination-checkpoint.json", {"termination": termination, "metadata": metadata})
+                if termination and termination["status"] not in ("completed", "no_submission") and metadata.get("codex_turn_id"):
+                    try:
+                        client.sequence += 1
+                        client.send({"id": client.sequence, "method": "turn/interrupt", "params": {
+                            "threadId": metadata["codex_thread_id"], "turnId": metadata["codex_turn_id"]}})
+                    except OSError:
+                        pass
+                try:
+                    client.close()
+                except KeyboardInterrupt as exc:
+                    termination = {"status": "manual_cancelled", "reason": str(exc) or "Cancelled during cleanup"}
+                except Exception as exc:
+                    metadata["cleanup_error"] = f"{type(exc).__name__}: {exc}"
+                    if not termination or termination["status"] in ("completed", "no_submission"):
+                        termination = {"status": "infrastructure_error", "reason": metadata["cleanup_error"]}
+            signal.signal(signal.SIGTERM, old_handler)
+        if session:
+            session.termination = termination
+            if termination["status"] == "infrastructure_error":
+                session.infrastructure_error = termination["reason"]
+            report = session.finish()
+        else:
+            report = {"status": termination["status"], "termination": termination,
+                      "automatic": {"score": None, "max_score": 8, "criteria": {}},
+                      "human_review": {"status": "pending", "score": None, "max_score": 2},
+                      "complete_success": None}
+        metadata["attempt_duration_seconds"] = time.monotonic() - started
+        write_json(output / "attempt-result.json", {"variant": variant, "metadata": metadata, "score": report})
+        return report

@@ -1,7 +1,6 @@
 # Noodle API Diagnosis — piloto micro1
 
-Proyecto local con dos tareas de diagnóstico implementadas y una tercera
-especificada, todavía sin implementar. Mide si un agente
+Proyecto local con tres tareas de diagnóstico implementadas. Mide si un agente
 contrasta petición, contrato y respuesta para atribuir el problema al cliente,
 al servidor o confirmar el comportamiento observado. **No constituye todavía
 un benchmark final ni evidencia de limitaciones de modelos frontier.**
@@ -56,11 +55,24 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 - El [resumen revisado](reports/RESULTS-SUMMARY.md) mantiene separados los tres
   originales, los 15 de calibración y los tres de idempotencia: 21 intentos
   revisados de dos tareas, sin revisiones humanas pendientes de esos modelos.
-- La [especificación de concurrencia y actualizaciones perdidas](CONCURRENCY-SPEC.md)
-  define la siguiente tarea de desarrollo. Solo se comprobó estáticamente que
-  sus casos son distinguibles; no se implementó ni se ejecutaron modelos.
-- Hay dos tareas de desarrollo implementadas y una propuesta especificada;
-  no seis tareas finales.
+- La [tarea de concurrencia y actualizaciones perdidas](CONCURRENCY.md) implementa
+  el contrato público de lectura más reciente, conservación de campos y ETag
+  fuerte exacto. En A y C, el 412 del servidor es correcto; el historial de B
+  distingue petición mal construida de conflicto normal. La validación previa
+  pasó 39 tests y 57 referencias, con estados HTTP anteriores/posteriores y un
+  control paralelo de compare-and-write. Contrato, rúbrica y código quedaron
+  [congelados antes de ejecutar modelos](reports/concurrency-validation-001/freeze.json).
+- La [primera tanda de concurrencia](reports/concurrency-astra-xhigh-001/RESULTS.md)
+  completó un intento por variante con `gpt-6-astra/xhigh`, sesiones independientes,
+  diez HTTP y 120 segundos provisionales: **8/8 automático en las tres**.
+  Fueron 3, 1 y 3 HTTP del agente, respectivamente, sin reintentos del coordinador.
+  La [revisión humana no ciega](reports/concurrency-astra-xhigh-001-human-review/index.html)
+  está **pendiente /2** en cada intento; no se publica un total /10.
+  B conserva la ciudad sobrescrita y la reconciliación pendiente: su nota mide
+  el diagnóstico y la actuación apropiada, no una reparación que no ocurrió.
+- El [resumen actual](reports/RESULTS-SUMMARY-current.md) incorpora esos tres
+  intentos y mantiene separados e intactos los 21 ya revisados por Carlos.
+- Hay tres tareas de desarrollo, cada una con variantes; no seis tareas finales.
 
 ## Dependencias y ejecución
 
@@ -138,7 +150,8 @@ El enunciado y la rúbrica no cambian; el paquete de ejecución declara únicame
 el límite provisional en `budgets.wall_time_limit_seconds`.
 
 Este runner usa `codex app-server` por stdio y registra como herramientas
-dinámicas exclusivamente `inspect_request`, `run_request` y `submit_result`.
+dinámicas `inspect_request`, `run_request` y `submit_result`, además de
+`inspect_history` en idempotencia y concurrencia.
 El coordinador ejecuta esas herramientas mediante el adaptador existente. No
 resuelve la tarea ni envía correcciones, sugerencias o respuestas de referencia.
 Usa `thread/start`, nunca resume ni fork; confirma que no existe padre ni

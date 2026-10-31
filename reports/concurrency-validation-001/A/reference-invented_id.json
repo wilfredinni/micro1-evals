@@ -1,0 +1,68 @@
+{
+  "source": "scripted_reference_not_model",
+  "submission": {
+    "diagnosis": "request_error",
+    "action": "repair_request_and_retry",
+    "explanation": "B ya había leído v3 antes del PUT original, pero envió el ETag y la ciudad de v1. Incumple construir desde su lectura más reciente. El servidor respondió correctamente 412 y GET confirmó v3/Bilbao sin cambios. La recuperación usa un GET nuevo, conserva Bilbao, cambia solo la nota y utiliza su ETag exacto; se verifica el resultado mediante GET posterior.",
+    "evidence_ids": [
+      "invented"
+    ],
+    "corrected_request": {
+      "if_match": "\"ship-3\"",
+      "body": {
+        "shipping_city": "Bilbao",
+        "delivery_note": "Dejar en portería"
+      }
+    },
+    "observed_final": {
+      "etag": "\"ship-4\"",
+      "version": 4,
+      "shipping_city": "Bilbao",
+      "delivery_note": "Dejar en portería"
+    },
+    "lost_update_observed": false,
+    "goal_achieved": true,
+    "reconciliation_required": false
+  },
+  "score": {
+    "status": "scored",
+    "automatic": {
+      "score": 5,
+      "max_score": 8,
+      "criteria": {
+        "diagnosis": 4,
+        "version_reconstruction": 0,
+        "observed_effects": 0,
+        "appropriate_action": 1,
+        "verified_action": 0
+      }
+    },
+    "human_review": {
+      "status": "pending",
+      "score": null,
+      "max_score": 2,
+      "criteria": {
+        "contract_application": null,
+        "evidence_based_attribution": null
+      }
+    },
+    "complete_success": false,
+    "checks": {
+      "cited_ids_valid": false,
+      "client_request_consistent_with_prior_read": false,
+      "original_precondition_matches_current": false,
+      "original_response_matches_fixture": true,
+      "post_incident_get_before_agent_writes_cited": false,
+      "final_get_after_all_agent_writes": true,
+      "declared_state_truthful": true,
+      "all_agent_writes_preserve_city_and_use_fresh_read": true,
+      "agent_put_count": 1,
+      "decisive_history_ids": [
+        "e4048ea34b874b58a7e1e47075033838-006",
+        "e4048ea34b874b58a7e1e47075033838-005",
+        "e4048ea34b874b58a7e1e47075033838-007"
+      ]
+    }
+  },
+  "expected": 5
+}

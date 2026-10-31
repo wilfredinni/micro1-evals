@@ -1,6 +1,12 @@
 # Concurrencia y actualizaciones perdidas — especificación de desarrollo
 
-Estado: **propuesta lista para revisión; sin implementación ni ejecuciones**.
+Documento de la **fase original de especificación**, conservado como antecedente.
+La implementación vigente, que incorpora las precisiones posteriores de Carlos,
+está documentada en [CONCURRENCY.md](CONCURRENCY.md), con el contrato público
+y la rúbrica privada verificable. Las menciones a trabajo pendiente y a datos
+no ejecutados en este documento describen aquella fase de diseño.
+
+Estado original: **propuesta lista para revisión; sin implementación ni ejecuciones**.
 Identificador propuesto: `shipping-concurrency-dev-1`. Es una tercera tarea de
 desarrollo con tres variantes; no es un conjunto final reservado. Las trazas
 y respuestas de este documento son datos esperados de diseño, no ejecuciones

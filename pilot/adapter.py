@@ -86,7 +86,7 @@ class Adapter:
             request["body"] = copy.deepcopy(body_override)
         return self.execute(request, assertions)
 
-    def execute(self, request, assertions=None, *, mask_response=False, phase="agent"):
+    def execute(self, request, assertions=None, *, mask_response=False, phase="agent", actor=None, source_read_id=None):
         assertions = [] if assertions is None else assertions
         if not isinstance(assertions, list) or len(assertions) > 16:
             raise ToolError("assertions must be a list of at most 16 checks")
@@ -111,7 +111,9 @@ class Adapter:
         else:
             self.setup_attempts += 1
         record_id = f"{self.session_id}-{self.attempts + self.setup_attempts:03d}"
-        write_json(self.directory / f"{record_id}.request.json", {"id": record_id, "request": request, "phase": phase})
+        context = {"actor": actor, "sequence": self.attempts + self.setup_attempts,
+                   "source_read_id": source_read_id} if actor is not None else {}
+        write_json(self.directory / f"{record_id}.request.json", {"id": record_id, "request": request, "phase": phase, **context})
         # Escape Noodle substitution; user JSON must reach the server literally.
         document = {"name": "quote", "method": request["method"],
                     "url": self.base_url + request["path"], "timeout": 5000,
@@ -178,6 +180,7 @@ class Adapter:
             record["assertions"] = {"evaluated": False, "results": []}
         if self.setup_attempts:
             record["phase"] = phase
+        record.update(context)
         write_json(self.directory / f"{record_id}.json", record)
         self.records.append(record)
         return copy.deepcopy(record)
