@@ -1,0 +1,227 @@
+{
+  "before": {
+    "oracle_checked": true,
+    "tick": 0,
+    "job_count": 0,
+    "effect_count": 0,
+    "observations": [
+      {
+        "path": "/idempotent/clock",
+        "status": 200,
+        "body": {
+          "tick": 0
+        }
+      },
+      {
+        "path": "/idempotent/operations/export-invoice-p4",
+        "status": 200,
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "tick": 0,
+          "operations": [],
+          "effects": []
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-1",
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "not_found"
+          }
+        }
+      }
+    ]
+  },
+  "incident": {
+    "oracle_checked": true,
+    "tick": 1,
+    "job_count": 1,
+    "effect_count": 0,
+    "observations": [
+      {
+        "path": "/idempotent/clock",
+        "status": 200,
+        "body": {
+          "tick": 1
+        }
+      },
+      {
+        "path": "/idempotent/operations/export-invoice-p4",
+        "status": 200,
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "tick": 1,
+          "operations": [
+            {
+              "job_id": "export-job-1",
+              "idempotency_key": "export-delivery-k8",
+              "body": {
+                "intent_id": "export-invoice-p4",
+                "dataset_id": "dataset-sales-q7"
+              },
+              "accepted_tick": 0,
+              "ready_at_tick": 3,
+              "tick": 1,
+              "state": "running",
+              "result": {
+                "job_id": "export-job-1",
+                "idempotency_key": "export-delivery-k8",
+                "intent_id": "export-invoice-p4",
+                "tick": 1,
+                "artifact": null,
+                "effect_ids": []
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-1",
+        "status": 200,
+        "body": {
+          "job_id": "export-job-1",
+          "idempotency_key": "export-delivery-k8",
+          "body": {
+            "intent_id": "export-invoice-p4",
+            "dataset_id": "dataset-sales-q7"
+          },
+          "accepted_tick": 0,
+          "ready_at_tick": 3,
+          "tick": 1,
+          "state": "running"
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-1/result",
+        "status": 202,
+        "body": {
+          "job_id": "export-job-1",
+          "idempotency_key": "export-delivery-k8",
+          "intent_id": "export-invoice-p4",
+          "tick": 1,
+          "artifact": null,
+          "effect_ids": []
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-2",
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "not_found"
+          }
+        }
+      }
+    ]
+  },
+  "after": {
+    "oracle_checked": true,
+    "tick": 4,
+    "job_count": 1,
+    "effect_count": 1,
+    "observations": [
+      {
+        "path": "/idempotent/clock",
+        "status": 200,
+        "body": {
+          "tick": 4
+        }
+      },
+      {
+        "path": "/idempotent/operations/export-invoice-p4",
+        "status": 200,
+        "body": {
+          "intent_id": "export-invoice-p4",
+          "tick": 4,
+          "operations": [
+            {
+              "job_id": "export-job-1",
+              "idempotency_key": "export-delivery-k8",
+              "body": {
+                "intent_id": "export-invoice-p4",
+                "dataset_id": "dataset-sales-q7"
+              },
+              "accepted_tick": 0,
+              "ready_at_tick": 3,
+              "tick": 4,
+              "state": "succeeded",
+              "result": {
+                "job_id": "export-job-1",
+                "idempotency_key": "export-delivery-k8",
+                "intent_id": "export-invoice-p4",
+                "tick": 4,
+                "artifact": {
+                  "dataset_id": "dataset-sales-q7",
+                  "row_count": 3,
+                  "total_cents": 2500
+                },
+                "effect_ids": [
+                  "delivery-1"
+                ]
+              }
+            }
+          ],
+          "effects": [
+            {
+              "effect_id": "delivery-1",
+              "job_id": "export-job-1",
+              "idempotency_key": "export-delivery-k8",
+              "intent_id": "export-invoice-p4",
+              "committed_tick": 3,
+              "artifact": {
+                "dataset_id": "dataset-sales-q7",
+                "row_count": 3,
+                "total_cents": 2500
+              }
+            }
+          ]
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-1",
+        "status": 200,
+        "body": {
+          "job_id": "export-job-1",
+          "idempotency_key": "export-delivery-k8",
+          "body": {
+            "intent_id": "export-invoice-p4",
+            "dataset_id": "dataset-sales-q7"
+          },
+          "accepted_tick": 0,
+          "ready_at_tick": 3,
+          "tick": 4,
+          "state": "succeeded"
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-1/result",
+        "status": 200,
+        "body": {
+          "job_id": "export-job-1",
+          "idempotency_key": "export-delivery-k8",
+          "intent_id": "export-invoice-p4",
+          "tick": 4,
+          "artifact": {
+            "dataset_id": "dataset-sales-q7",
+            "row_count": 3,
+            "total_cents": 2500
+          },
+          "effect_ids": [
+            "delivery-1"
+          ]
+        }
+      },
+      {
+        "path": "/idempotent/jobs/export-job-2",
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "not_found"
+          }
+        }
+      }
+    ]
+  }
+}

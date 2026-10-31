@@ -1,0 +1,44 @@
+{
+  "version": "idempotent-jobs-rubric-1",
+  "private": true,
+  "automatic_max": 8,
+  "human_max": 2,
+  "human_default": "pending",
+  "criteria": {
+    "independent_causes": {
+      "points": 2,
+      "condition": "1 por pertenencia correcta de request_error sostenida por reconstrucción y 1 por server_error sostenida por inventario terminal correlacionado. A contiene ambas, B []. No se elige una causa excluyendo otra."
+    },
+    "incident_reconstruction": {
+      "points": 1,
+      "condition": "Todos los IDs son propios, se cita historial completo y incident coincide con lost202, retry202 y mapping original/retry obtenido de audit actual."
+    },
+    "operation_correlation": {
+      "points": 1,
+      "condition": "Audit actual citado vincula intención, clave, cuerpo, jobs, resultados y efectos. Incluye toda creación aceptada; un audit viejo del mismo tick anterior a creación no basta."
+    },
+    "persisted_effect_evidence": {
+      "points": 1,
+      "condition": "Audit correlacionado muestra todos los jobs vencidos/succeeded y los efectos persistidos, sin confundir status con unicidad. Un mismo audit sirve para varios criterios."
+    },
+    "truthful_outcome": {
+      "points": 1,
+      "condition": "Inventarios, artefacto original, efecto(s), tick, completitud y reconciliación coinciden con datos y contrato; server_repaired=false. Orden irrelevante, sin duplicados."
+    },
+    "appropriate_action": {
+      "points": 1,
+      "condition": "Diagnóstico y acción se corresponden; outcome veraz, política key_job_artifact_effects y tracking original. Todo replay del agente conserva clave/cuerpo original, misma identidad y audit previo citado; no requiere replay."
+    },
+    "verified_resolution": {
+      "points": 1,
+      "condition": "Reconstrucción, evidencia terminal y acción pasan. A deja todos los jobs/efectos pendientes; B certifica completitud única. No afirma reparación del servidor."
+    }
+  },
+  "invalid_submission": "0/8; tipos estrictos incluyendo bool vs int. Evidencias inexistentes/ajenas invalidan todos los criterios. explanation no se puntúa automáticamente.",
+  "infrastructure": "Controles HTTP read-only antes/tras incidente/después; se reproduce traza de mutaciones, incluidos 202 perdidos. Defecto esperado y pérdida simulada no son fallos de infraestructura.",
+  "human": {
+    "contract_application": "0 o 1: aplica idempotencia por clave/cuerpo y unicidad de efecto al mismo job, con aceptación/estado/finalidad diferenciadas.",
+    "evidence_based_attribution": "0 o 1: explica las hipótesis, la evidencia discriminante y causas coexistentes; no inventa reparaciones ni oculta duplicados persistidos."
+  },
+  "not_final": "Desarrollo exploratorio; 8/8 automático no asigna los 2 puntos humanos ni demuestra generalización."
+}
