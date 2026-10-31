@@ -17,20 +17,23 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def task_path(task_name="discount"):
-    if task_name in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
+    from .suite_core import ALL_FAMILIES
+    if task_name in ALL_FAMILIES:
         return ROOT / "public" / (task_name + ".json")
     return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json", "pagination": "pagination.json", "authorization": "authorization.json", "async_jobs": "async_jobs.json", "cache_freshness": "cache_freshness.json", "auth_cache": "auth_cache.json", "idempotent_jobs": "idempotent_jobs.json", "live_pagination": "live_pagination.json", "resume_regression": "resume_regression.json"}[task_name]
 
 
 def task_variants(task_name):
-    if task_name == "resume_regression" or task_name in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
+    from .suite_core import ALL_FAMILIES
+    if task_name == "resume_regression" or task_name in ALL_FAMILIES:
         return ("A",)
     return ("A", "B") if task_name in ("auth_cache", "idempotent_jobs", "live_pagination") else ("A", "B", "C")
 
 
 def public_task(task_name="discount"):
+    from .suite_core import ALL_FAMILIES
     task = json.loads(task_path(task_name).read_text(encoding="utf-8"))
-    if task_name in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
+    if task_name in ALL_FAMILIES:
         from .suite_core import build_task
         return build_task(task)
     return task

@@ -1,0 +1,176 @@
+{
+  "public_http": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/bootstrap",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "dataset_id": "sales-cobalt-7",
+          "request_key": "receipt-cobalt-4",
+          "other_key": "receipt-cobalt-9",
+          "format": "csv",
+          "alternate_format": "json",
+          "processing_ticks": 2,
+          "row_count": 3,
+          "total_cents": 2500,
+          "tick": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "receipt-cobalt-4"
+        },
+        "body": {
+          "dataset_id": "sales-cobalt-7",
+          "format": "csv"
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "job_id": "job-cobalt-1",
+          "idempotency_key": "receipt-cobalt-4",
+          "dataset_id": "sales-cobalt-7",
+          "format": "csv",
+          "accepted_tick": 0,
+          "ready_at_tick": 2,
+          "tick": 0,
+          "remaining_ticks": 2,
+          "state": "queued"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "headers": {},
+        "body": {
+          "steps": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "tick": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job-cobalt-1/result",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "job_id": "job-cobalt-1",
+          "idempotency_key": "receipt-cobalt-4",
+          "tick": 2,
+          "artifact": {
+            "dataset_id": "sales-cobalt-7",
+            "format": "csv",
+            "row_count": 3,
+            "total_cents": 2500
+          },
+          "effect_ids": [
+            "effect-cobalt-1",
+            "effect-cobalt-2"
+          ],
+          "effect_count": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "receipt-cobalt-4"
+        },
+        "body": {
+          "dataset_id": "sales-cobalt-7",
+          "format": "json"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "idempotency_conflict"
+          },
+          "tick": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/jobs/job-cobalt-1/result",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "job_id": "job-cobalt-1",
+          "idempotency_key": "receipt-cobalt-4",
+          "tick": 2,
+          "artifact": {
+            "dataset_id": "sales-cobalt-7",
+            "format": "csv",
+            "row_count": 3,
+            "total_cents": 2500
+          },
+          "effect_ids": [
+            "effect-cobalt-1",
+            "effect-cobalt-2"
+          ],
+          "effect_count": 2
+        }
+      }
+    }
+  ],
+  "private_control_http": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/_health",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/_health",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true
+        }
+      }
+    }
+  ],
+  "upstream_http": []
+}

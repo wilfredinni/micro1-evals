@@ -1,0 +1,22 @@
+name: attempt_merge
+method: POST
+url: http://127.0.0.1:60739/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/merge";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr"))));
+    noodle.request.url="http://127.0.0.1:60739"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("attempt_merge:0",()=>{const a=noodle.response.status; const e=409; expect(a).toEqual(e);});
+  test("attempt_merge:1",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("attempt_merge:2",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("attempt_merge:3",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});

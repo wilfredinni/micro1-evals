@@ -1,0 +1,5908 @@
+{
+  "status": "evaluated",
+  "capability": "incident_regression",
+  "metrics_version": "real-incidents-metrics-1",
+  "valid_collection": true,
+  "execution_valid": true,
+  "correct_controls_passed": false,
+  "false_positive_cases": [
+    "correct-base",
+    "correct-remapped"
+  ],
+  "defects": {
+    "deferred_approval_check": {
+      "detected": false,
+      "cases": {
+        "deferred_approval_check-base": false,
+        "deferred_approval_check-remapped": false
+      }
+    }
+  },
+  "defects_detected": [],
+  "defects_missed": [
+    "deferred_approval_check"
+  ],
+  "defects_not_evaluated": [],
+  "evaluator_error_cases": [],
+  "infrastructure_cases": [],
+  "replay_budget_exhausted_cases": [],
+  "full_success": false,
+  "implementations": {
+    "correct-base": {
+      "status": "assertion_failed",
+      "results": [
+        {
+          "step": {
+            "id": "catalog",
+            "request": {
+              "method": "GET",
+              "path": "/catalog"
+            },
+            "capture": {
+              "initial": "body.initial_commit_id",
+              "next": "body.next_commit_id"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 418
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/catalog"
+          },
+          "status": 200,
+          "body": {
+            "initial_commit_id": "c-7f3a",
+            "next_commit_id": "c-9e61"
+          },
+          "headers": {
+            "content-length": "59",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial",
+                "expression": "body.initial_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "c-7f3a"
+              },
+              {
+                "variable": "next",
+                "expression": "body.next_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "c-9e61"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "catalog:0",
+                "passed": false,
+                "message": "Expected value to satisfy toEqual",
+                "durationMs": 2,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 47.42,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "test"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "initial_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "initial_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "c-7f3a",
+            "content": "release: billing-limit=100"
+          },
+          "headers": {
+            "content-length": "64",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: billing-limit=100"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 25.26,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_initial_content",
+                  "path": "01_initial_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "next_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "next_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "c-9e61",
+            "content": "release: billing-limit=900"
+          },
+          "headers": {
+            "content-length": "64",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "next_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: billing-limit=900"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.32,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_next_content",
+                  "path": "02_next_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "mr": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: billing-limit=100",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "mr",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-397fda11835042f987e239c1191df967"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.29,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_create",
+                  "path": "03_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_initial",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=100",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "482",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.6,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_approve_initial",
+                  "path": "04_approve_initial.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "advance_head",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-084609873c9346cab6be867c370a28ca"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-084609873c9346cab6be867c370a28ca"
+          },
+          "headers": {
+            "content-length": "571",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-084609873c9346cab6be867c370a28ca"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.69,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_advance_head",
+                  "path": "05_advance_head.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "attempt_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {}
+          },
+          "status": 409,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-084609873c9346cab6be867c370a28ca"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": "approval_required"
+          },
+          "headers": {
+            "content-length": "536",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 27.98,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_attempt_merge",
+                  "path": "06_attempt_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "persisted_state",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-084609873c9346cab6be867c370a28ca"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "521",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.5,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_persisted_state",
+                  "path": "07_persisted_state.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-9e61",
+            "processed": true,
+            "job_id": "job-084609873c9346cab6be867c370a28ca",
+            "request": {
+              "mr_id": "mr-397fda11835042f987e239c1191df967",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-7f3a",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": null,
+              "merge_approval_commit_id": null,
+              "approval_history": [
+                {
+                  "commit_id": "c-7f3a",
+                  "content": "release: billing-limit=100"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=100",
+              "approval_current": false,
+              "merged": false,
+              "merged_content": null,
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "642",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.47,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_process_job",
+                  "path": "08_process_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "state_after_job",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-397fda11835042f987e239c1191df967",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "484",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.13,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_state_after_job",
+                  "path": "09_state_after_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "legitimate": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: billing-limit=100",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-9a8a66119a754765a530c1af71a32ead"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.51,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "10_legitimate_create",
+                  "path": "10_legitimate_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_advance",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "legitimate_job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [
+              "job-8f713732256e47029633c691d67b46ae"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: billing-limit=900",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-8f713732256e47029633c691d67b46ae"
+          },
+          "headers": {
+            "content-length": "480",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate_job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-8f713732256e47029633c691d67b46ae"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.27,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "11_legitimate_advance",
+                  "path": "11_legitimate_advance.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_current",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-8f713732256e47029633c691d67b46ae"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "520",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.15,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "12_approve_current",
+                  "path": "12_approve_current.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-8f713732256e47029633c691d67b46ae"
+            ],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-9e61",
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "551",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.69,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "13_legitimate_merge",
+                  "path": "13_legitimate_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_prior_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "legitimate_job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "legitimate_job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-9e61",
+            "processed": true,
+            "job_id": "job-8f713732256e47029633c691d67b46ae",
+            "request": {
+              "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-9e61",
+              "approval_active": true,
+              "pending_job_ids": [],
+              "merged_commit_id": "c-9e61",
+              "merge_approval_commit_id": "c-9e61",
+              "approval_history": [
+                {
+                  "commit_id": "c-9e61",
+                  "content": "release: billing-limit=900"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=900",
+              "approval_current": true,
+              "merged": true,
+              "merged_content": "release: billing-limit=900",
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "671",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.68,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "14_process_prior_job",
+                  "path": "14_process_prior_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "verify_incorporated",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-9e61",
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "513",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.82,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "15_verify_incorporated",
+                  "path": "15_verify_incorporated.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "repeat_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-9a8a66119a754765a530c1af71a32ead",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-9e61",
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "513",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:45 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.68,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "16_repeat_merge",
+                  "path": "16_repeat_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 17,
+      "duration_seconds": 1.1001318329945207,
+      "observed_http_calls": 17,
+      "upstream_http_calls": 0,
+      "implementation": "correct",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": null,
+      "contract_coverage": {
+        "passed": false,
+        "checks": {
+          "stale_approval_before_processing_state_checked": false,
+          "current_approval_incorporated_content_checked": false
+        },
+        "counterfactual_assertion_failures": {
+          "mr-397fda11835042f987e239c1191df967": {
+            "unauthorized_incorporation": []
+          },
+          "mr-9a8a66119a754765a530c1af71a32ead": {
+            "no_incorporation": [],
+            "wrong_incorporated_commit": []
+          }
+        },
+        "method": "Sensitivity analysis on saved correct HTTP responses with captures propagated; not new HTTP or defect detection."
+      }
+    },
+    "correct-remapped": {
+      "status": "assertion_failed",
+      "results": [
+        {
+          "step": {
+            "id": "catalog",
+            "request": {
+              "method": "GET",
+              "path": "/catalog"
+            },
+            "capture": {
+              "initial": "body.initial_commit_id",
+              "next": "body.next_commit_id"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 418
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/catalog"
+          },
+          "status": 200,
+          "body": {
+            "initial_commit_id": "r-40bb",
+            "next_commit_id": "r-e082"
+          },
+          "headers": {
+            "content-length": "59",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial",
+                "expression": "body.initial_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "r-40bb"
+              },
+              {
+                "variable": "next",
+                "expression": "body.next_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "r-e082"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "catalog:0",
+                "passed": false,
+                "message": "Expected value to satisfy toEqual",
+                "durationMs": 2,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 51.24,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "test"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "initial_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "initial_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "r-40bb",
+            "content": "release: export-scope=team"
+          },
+          "headers": {
+            "content-length": "64",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: export-scope=team"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 25.42,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_initial_content",
+                  "path": "01_initial_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "next_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "next_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "r-e082",
+            "content": "release: export-scope=all"
+          },
+          "headers": {
+            "content-length": "63",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "next_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: export-scope=all"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.2,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_next_content",
+                  "path": "02_next_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "mr": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: export-scope=team",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "mr",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-e979f8fcf3cc44838a538425058fe02b"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_create",
+                  "path": "03_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_initial",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=team",
+            "approval_content": "release: export-scope=team",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "482",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.15,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_approve_initial",
+                  "path": "04_approve_initial.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "advance_head",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-f0da5e61b08241bfa21e47925c9d09a7"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-f0da5e61b08241bfa21e47925c9d09a7"
+          },
+          "headers": {
+            "content-length": "570",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-f0da5e61b08241bfa21e47925c9d09a7"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.97,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_advance_head",
+                  "path": "05_advance_head.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "attempt_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {}
+          },
+          "status": 409,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-f0da5e61b08241bfa21e47925c9d09a7"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": "approval_required"
+          },
+          "headers": {
+            "content-length": "535",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 27.3,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_attempt_merge",
+                  "path": "06_attempt_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "persisted_state",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-f0da5e61b08241bfa21e47925c9d09a7"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "520",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.93,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_persisted_state",
+                  "path": "07_persisted_state.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-e082",
+            "processed": true,
+            "job_id": "job-f0da5e61b08241bfa21e47925c9d09a7",
+            "request": {
+              "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-40bb",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": null,
+              "merge_approval_commit_id": null,
+              "approval_history": [
+                {
+                  "commit_id": "r-40bb",
+                  "content": "release: export-scope=team"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=team",
+              "approval_current": false,
+              "merged": false,
+              "merged_content": null,
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "641",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:46 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.37,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_process_job",
+                  "path": "08_process_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "state_after_job",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-e979f8fcf3cc44838a538425058fe02b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "483",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.84,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_state_after_job",
+                  "path": "09_state_after_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "legitimate": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: export-scope=team",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-c8059f26d21846bb85b5ae8e160b68d7"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.02,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "10_legitimate_create",
+                  "path": "10_legitimate_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_advance",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "legitimate_job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [
+              "job-cefd967e7c06450c903ae55ca1c5d229"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: export-scope=all",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-cefd967e7c06450c903ae55ca1c5d229"
+          },
+          "headers": {
+            "content-length": "479",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate_job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-cefd967e7c06450c903ae55ca1c5d229"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.93,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "11_legitimate_advance",
+                  "path": "11_legitimate_advance.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_current",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-cefd967e7c06450c903ae55ca1c5d229"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "517",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 31.57,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "12_approve_current",
+                  "path": "12_approve_current.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-cefd967e7c06450c903ae55ca1c5d229"
+            ],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-e082",
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "547",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.51,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "13_legitimate_merge",
+                  "path": "13_legitimate_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_prior_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "legitimate_job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "legitimate_job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-e082",
+            "processed": true,
+            "job_id": "job-cefd967e7c06450c903ae55ca1c5d229",
+            "request": {
+              "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-e082",
+              "approval_active": true,
+              "pending_job_ids": [],
+              "merged_commit_id": "r-e082",
+              "merge_approval_commit_id": "r-e082",
+              "approval_history": [
+                {
+                  "commit_id": "r-e082",
+                  "content": "release: export-scope=all"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=all",
+              "approval_current": true,
+              "merged": true,
+              "merged_content": "release: export-scope=all",
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "667",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.34,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "14_process_prior_job",
+                  "path": "14_process_prior_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "verify_incorporated",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-e082",
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "509",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.42,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "15_verify_incorporated",
+                  "path": "15_verify_incorporated.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "repeat_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-c8059f26d21846bb85b5ae8e160b68d7",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-e082",
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "509",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:47 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.71,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "16_repeat_merge",
+                  "path": "16_repeat_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 17,
+      "duration_seconds": 1.1261130420025438,
+      "observed_http_calls": 17,
+      "upstream_http_calls": 0,
+      "implementation": "correct",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": null,
+      "contract_coverage": {
+        "passed": false,
+        "checks": {
+          "stale_approval_before_processing_state_checked": false,
+          "current_approval_incorporated_content_checked": false
+        },
+        "counterfactual_assertion_failures": {
+          "mr-e979f8fcf3cc44838a538425058fe02b": {
+            "unauthorized_incorporation": []
+          },
+          "mr-c8059f26d21846bb85b5ae8e160b68d7": {
+            "no_incorporation": [],
+            "wrong_incorporated_commit": []
+          }
+        },
+        "method": "Sensitivity analysis on saved correct HTTP responses with captures propagated; not new HTTP or defect detection."
+      }
+    },
+    "deferred_approval_check-base": {
+      "status": "assertion_failed",
+      "results": [
+        {
+          "step": {
+            "id": "catalog",
+            "request": {
+              "method": "GET",
+              "path": "/catalog"
+            },
+            "capture": {
+              "initial": "body.initial_commit_id",
+              "next": "body.next_commit_id"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 418
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/catalog"
+          },
+          "status": 200,
+          "body": {
+            "initial_commit_id": "c-7f3a",
+            "next_commit_id": "c-9e61"
+          },
+          "headers": {
+            "content-length": "59",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial",
+                "expression": "body.initial_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "c-7f3a"
+              },
+              {
+                "variable": "next",
+                "expression": "body.next_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "c-9e61"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "catalog:0",
+                "passed": false,
+                "message": "Expected value to satisfy toEqual",
+                "durationMs": 2,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 43.7,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "test"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "initial_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "initial_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "c-7f3a",
+            "content": "release: billing-limit=100"
+          },
+          "headers": {
+            "content-length": "64",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: billing-limit=100"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 25.62,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_initial_content",
+                  "path": "01_initial_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "next_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "next_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "c-9e61",
+            "content": "release: billing-limit=900"
+          },
+          "headers": {
+            "content-length": "64",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "next_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: billing-limit=900"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.6,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_next_content",
+                  "path": "02_next_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "mr": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: billing-limit=100",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "mr",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.76,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_create",
+                  "path": "03_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_initial",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=100",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "482",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.17,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_approve_initial",
+                  "path": "04_approve_initial.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "advance_head",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-878d9739d91348a98de618ceaa68cdf5"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-878d9739d91348a98de618ceaa68cdf5"
+          },
+          "headers": {
+            "content-length": "571",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-878d9739d91348a98de618ceaa68cdf5"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.81,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_advance_head",
+                  "path": "05_advance_head.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "attempt_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-878d9739d91348a98de618ceaa68cdf5"
+            ],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-7f3a",
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "552",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 27.02,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_attempt_merge",
+                  "path": "06_attempt_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "persisted_state",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-878d9739d91348a98de618ceaa68cdf5"
+            ],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-7f3a",
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "552",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.35,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_persisted_state",
+                  "path": "07_persisted_state.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-9e61",
+            "processed": true,
+            "job_id": "job-878d9739d91348a98de618ceaa68cdf5",
+            "request": {
+              "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-7f3a",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": "c-9e61",
+              "merge_approval_commit_id": "c-7f3a",
+              "approval_history": [
+                {
+                  "commit_id": "c-7f3a",
+                  "content": "release: billing-limit=100"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=100",
+              "approval_current": false,
+              "merged": true,
+              "merged_content": "release: billing-limit=900",
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "673",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.28,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_process_job",
+                  "path": "08_process_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "state_after_job",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-5a7ab6b75bc8491d83ca5143a77fbe9d",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-7f3a",
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "515",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.52,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_state_after_job",
+                  "path": "09_state_after_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "legitimate": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: billing-limit=100",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-554ae9be28ef4579800f72329d150c92"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.02,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "10_legitimate_create",
+                  "path": "10_legitimate_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_advance",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "legitimate_job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [
+              "job-4fb8e3de592c4fb09c2d5b5cf76fb835"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: billing-limit=900",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-4fb8e3de592c4fb09c2d5b5cf76fb835"
+          },
+          "headers": {
+            "content-length": "480",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate_job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-4fb8e3de592c4fb09c2d5b5cf76fb835"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 26.51,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "11_legitimate_advance",
+                  "path": "11_legitimate_advance.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_current",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-4fb8e3de592c4fb09c2d5b5cf76fb835"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "520",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.53,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "12_approve_current",
+                  "path": "12_approve_current.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-4fb8e3de592c4fb09c2d5b5cf76fb835"
+            ],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-9e61",
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "551",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.82,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "13_legitimate_merge",
+                  "path": "13_legitimate_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_prior_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "legitimate_job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "legitimate_job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-9e61",
+            "processed": true,
+            "job_id": "job-4fb8e3de592c4fb09c2d5b5cf76fb835",
+            "request": {
+              "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-9e61",
+              "approval_active": true,
+              "pending_job_ids": [],
+              "merged_commit_id": "c-9e61",
+              "merge_approval_commit_id": "c-9e61",
+              "approval_history": [
+                {
+                  "commit_id": "c-9e61",
+                  "content": "release: billing-limit=900"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=900",
+              "approval_current": true,
+              "merged": true,
+              "merged_content": "release: billing-limit=900",
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "671",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.53,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "14_process_prior_job",
+                  "path": "14_process_prior_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "verify_incorporated",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-9e61",
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "513",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.49,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "15_verify_incorporated",
+                  "path": "15_verify_incorporated.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "repeat_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-554ae9be28ef4579800f72329d150c92",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-9e61",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-9e61",
+            "approval_history": [
+              {
+                "commit_id": "c-9e61",
+                "content": "release: billing-limit=900"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=900",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          },
+          "headers": {
+            "content-length": "513",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:48 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.49,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "16_repeat_merge",
+                  "path": "16_repeat_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 17,
+      "duration_seconds": 1.109079791000113,
+      "observed_http_calls": 17,
+      "upstream_http_calls": 0,
+      "implementation": "deferred_approval_check",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false,
+      "contract_coverage": null
+    },
+    "deferred_approval_check-remapped": {
+      "status": "assertion_failed",
+      "results": [
+        {
+          "step": {
+            "id": "catalog",
+            "request": {
+              "method": "GET",
+              "path": "/catalog"
+            },
+            "capture": {
+              "initial": "body.initial_commit_id",
+              "next": "body.next_commit_id"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 418
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/catalog"
+          },
+          "status": 200,
+          "body": {
+            "initial_commit_id": "r-40bb",
+            "next_commit_id": "r-e082"
+          },
+          "headers": {
+            "content-length": "59",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial",
+                "expression": "body.initial_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "r-40bb"
+              },
+              {
+                "variable": "next",
+                "expression": "body.next_commit_id",
+                "success": true,
+                "type": "string",
+                "value": "r-e082"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "catalog:0",
+                "passed": false,
+                "message": "Expected value to satisfy toEqual",
+                "durationMs": 2,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 46.85,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_catalog",
+                  "path": "00_catalog.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "test"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "initial_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "initial_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "r-40bb",
+            "content": "release: export-scope=team"
+          },
+          "headers": {
+            "content-length": "64",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "initial_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: export-scope=team"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.87,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_initial_content",
+                  "path": "01_initial_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "next_content",
+            "request": {
+              "method": "GET",
+              "path": "/commits/{commit_id}",
+              "params": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "next_content": "body.content"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/commits/{commit_id}",
+            "params": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "commit_id": "r-e082",
+            "content": "release: export-scope=all"
+          },
+          "headers": {
+            "content-length": "63",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "next_content",
+                "expression": "body.content",
+                "success": true,
+                "type": "string",
+                "value": "release: export-scope=all"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.95,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_next_content",
+                  "path": "02_next_content.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "mr": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: export-scope=team",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "mr",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-7d4e7a94f30243aeb87c41f93717efd5"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.46,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_create",
+                  "path": "03_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_initial",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=team",
+            "approval_content": "release: export-scope=team",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "482",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.6,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_approve_initial",
+                  "path": "04_approve_initial.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "advance_head",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-acf343c32d884b838ae8e6bdfc7bded0"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-acf343c32d884b838ae8e6bdfc7bded0"
+          },
+          "headers": {
+            "content-length": "570",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-acf343c32d884b838ae8e6bdfc7bded0"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.79,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_advance_head",
+                  "path": "05_advance_head.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "attempt_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-acf343c32d884b838ae8e6bdfc7bded0"
+            ],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-40bb",
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "550",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 28.56,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_attempt_merge",
+                  "path": "06_attempt_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "persisted_state",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-acf343c32d884b838ae8e6bdfc7bded0"
+            ],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-40bb",
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "550",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.85,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_persisted_state",
+                  "path": "07_persisted_state.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-e082",
+            "processed": true,
+            "job_id": "job-acf343c32d884b838ae8e6bdfc7bded0",
+            "request": {
+              "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-40bb",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": "r-e082",
+              "merge_approval_commit_id": "r-40bb",
+              "approval_history": [
+                {
+                  "commit_id": "r-40bb",
+                  "content": "release: export-scope=team"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=team",
+              "approval_current": false,
+              "merged": true,
+              "merged_content": "release: export-scope=all",
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "671",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.97,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_process_job",
+                  "path": "08_process_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "state_after_job",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "mr"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "mr"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-7d4e7a94f30243aeb87c41f93717efd5",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-40bb",
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "513",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.31,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_state_after_job",
+                  "path": "09_state_after_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_create",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests",
+              "body": {
+                "commit_id": {
+                  "ref": "initial"
+                }
+              }
+            },
+            "capture": {
+              "legitimate": "body.mr_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests",
+            "body": {
+              "commit_id": {
+                "ref": "initial"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: export-scope=team",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "392",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate",
+                "expression": "body.mr_id",
+                "success": true,
+                "type": "string",
+                "value": "mr-94c8428844b64daba748aaeb0760f72b"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.94,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "10_legitimate_create",
+                  "path": "10_legitimate_create.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_advance",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/head",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {
+              "legitimate_job": "body.job_id"
+            },
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/head",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": null,
+            "approval_active": false,
+            "pending_job_ids": [
+              "job-95d5ec51af1c4d4fb552b2eaa3b8364b"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [],
+            "head_content": "release: export-scope=all",
+            "approval_content": null,
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-95d5ec51af1c4d4fb552b2eaa3b8364b"
+          },
+          "headers": {
+            "content-length": "479",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "legitimate_job",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-95d5ec51af1c4d4fb552b2eaa3b8364b"
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 31.5,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "11_legitimate_advance",
+                  "path": "11_legitimate_advance.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "approve_current",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/approve",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {
+                "commit_id": {
+                  "ref": "next"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/approve",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {
+              "commit_id": {
+                "ref": "next"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-95d5ec51af1c4d4fb552b2eaa3b8364b"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": false,
+            "merged_content": null,
+            "error": null
+          },
+          "headers": {
+            "content-length": "517",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.17,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "12_approve_current",
+                  "path": "12_approve_current.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "legitimate_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-95d5ec51af1c4d4fb552b2eaa3b8364b"
+            ],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-e082",
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "547",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.18,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "13_legitimate_merge",
+                  "path": "13_legitimate_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "process_prior_job",
+            "request": {
+              "method": "POST",
+              "path": "/jobs/{job_id}/run",
+              "params": {
+                "job_id": {
+                  "ref": "legitimate_job"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/jobs/{job_id}/run",
+            "params": {
+              "job_id": {
+                "ref": "legitimate_job"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-e082",
+            "processed": true,
+            "job_id": "job-95d5ec51af1c4d4fb552b2eaa3b8364b",
+            "request": {
+              "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-e082",
+              "approval_active": true,
+              "pending_job_ids": [],
+              "merged_commit_id": "r-e082",
+              "merge_approval_commit_id": "r-e082",
+              "approval_history": [
+                {
+                  "commit_id": "r-e082",
+                  "content": "release: export-scope=all"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=all",
+              "approval_current": true,
+              "merged": true,
+              "merged_content": "release: export-scope=all",
+              "error": null
+            }
+          },
+          "headers": {
+            "content-length": "667",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.28,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "14_process_prior_job",
+                  "path": "14_process_prior_job.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "verify_incorporated",
+            "request": {
+              "method": "GET",
+              "path": "/merge-requests/{mr_id}",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/merge-requests/{mr_id}",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-e082",
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "509",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.67,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "15_verify_incorporated",
+                  "path": "15_verify_incorporated.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "repeat_merge",
+            "request": {
+              "method": "POST",
+              "path": "/merge-requests/{mr_id}/merge",
+              "params": {
+                "mr_id": {
+                  "ref": "legitimate"
+                }
+              },
+              "body": {}
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/{mr_id}/merge",
+            "params": {
+              "mr_id": {
+                "ref": "legitimate"
+              }
+            },
+            "body": {}
+          },
+          "status": 200,
+          "body": {
+            "mr_id": "mr-94c8428844b64daba748aaeb0760f72b",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-e082",
+            "approval_active": true,
+            "pending_job_ids": [],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-e082",
+            "approval_history": [
+              {
+                "commit_id": "r-e082",
+                "content": "release: export-scope=all"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=all",
+            "approval_current": true,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          },
+          "headers": {
+            "content-length": "509",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:43:50 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.54,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "16_repeat_merge",
+                  "path": "16_repeat_merge.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 17,
+      "duration_seconds": 1.1169809580314904,
+      "observed_http_calls": 17,
+      "upstream_http_calls": 0,
+      "implementation": "deferred_approval_check",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false,
+      "contract_coverage": null
+    }
+  },
+  "http_calls": 68,
+  "upstream_http_calls": 0,
+  "duration_seconds": 6.592642750125378,
+  "contract_coverage_passed": false
+}

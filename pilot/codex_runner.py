@@ -19,6 +19,7 @@ import tomllib
 from .adapter import BudgetExhausted, InfrastructureError, UnresolvedInterruption, write_json
 from .api import serve
 from .session import ROOT, Session, public_task, task_variants
+from .suite_core import ALL_FAMILIES, INCIDENT_FAMILIES, family
 
 MODEL = "gpt-6-astra"
 EFFORT = "xhigh"
@@ -104,6 +105,9 @@ def verify_filesystem_isolation(profile, paths):
         candidates += list((root / "pilot").glob("*_validation.py"))
         candidates += list((root / "pilot").glob("resume_regression*.py"))
         candidates += list((root / "pilot").glob("suite_*.py"))
+        candidates += list((root / "pilot").glob("incident_*.py"))
+        candidates += list(root.glob("INCIDENT-*.md"))
+        candidates += list((root / "reports").glob("incident-*-build-001/*.md"))
         candidates += [root / "RESUME-REGRESSION.md", root / "reports" / "resume-regression-development-001" / "primary-source.json"]
         candidates += list((root / "reports").glob("build-*/BUILD-SUMMARY.md"))
     common = Path(paths["git_common_dir"])
@@ -124,6 +128,10 @@ def verify_filesystem_isolation(profile, paths):
 
 
 def instructions_for(task=None):
+    if task and task.get('capability') == 'incident_regression':
+        return ('Investiga el incidente de API descrito usando únicamente el contrato y las herramientas públicas. '
+                'Entrega un diagnóstico sustentado en peticiones reales y una colección de regresión reutilizable mediante submit_result. '
+                'Comprueba efectos observables, controles legítimos y los fenómenos de cobertura documentados. Explica garantías y límites.')
     if task and task.get('capability') == 'suite_generation':
         return ('Eres un agente que diseña colecciones de pruebas de contrato de APIs. Explora la implementación correcta con las herramientas públicas; '
                 'entrega mediante submit_result una colección reutilizable que compruebe las obligaciones y casos de borde documentados. '
@@ -353,7 +361,7 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
                 "model_calls": None, "model_cost_usd": None, "model_tokens": None,
                 "authentication": "ChatGPT subscription", "agent_turns": 0,
                 "wall_time_limit_seconds": time_limit, "time_limit_status": "provisional_calibration",
-                "http_request_limit": 24 if task_name in ("suite_pagination", "suite_jobs", "suite_auth_cache") else 10, "coordinator_retries": 0,
+                "http_request_limit": 24 if task_name in ALL_FAMILIES else 10, "coordinator_retries": 0,
                 "cost_note": "Subscription usage; CLI does not report a per-run monetary cost."}
     write_json(output / "attempt-start.json", {"variant": variant, "started_at_utc": datetime.now(timezone.utc).isoformat(), **metadata})
     termination = None
@@ -366,7 +374,7 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
                 raise InfrastructureError(f"Expected {CLI_VERSION}; found {version}")
             cwd = stack.enter_context(tempfile.TemporaryDirectory(prefix="noodle-agent-"))
             runtime_task = public_task(task_name)
-            client = Client(output, cwd, instructions=instructions_for(runtime_task)) if runtime_task.get('capability') == 'suite_generation' else Client(output, cwd)
+            client = Client(output, cwd, instructions=instructions_for(runtime_task)) if runtime_task.get('capability') in ('suite_generation', 'incident_regression') else Client(output, cwd)
             runtime_task["budgets"]["wall_time_limit_seconds"] = time_limit
             result = preflight(client, cwd, runtime_task)
             write_json(output / "preflight.json", result)
@@ -376,10 +384,11 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
             metadata["codex_thread_id"] = thread_id
             task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            if task_name in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
+            if task_name in ALL_FAMILIES:
                 from .suite_core import family
                 from .suite_session import SuiteSession
-                url, _ = stack.enter_context(family(task_name).serve_case("correct", "base"))
+                implementation = family(task_name).IMPLEMENTATIONS[1] if task_name in INCIDENT_FAMILIES else "correct"
+                url, _ = stack.enter_context(family(task_name).serve_case(implementation, "base"))
                 metadata["http_request_limit"] = runtime_task["budgets"]["http_requests"]
                 session = SuiteSession(task_name, variant, url, output / "session", task=runtime_task)
             elif task_name == "resume_regression":
@@ -469,12 +478,12 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
                       "automatic": {"score": None, "max_score": 8, "criteria": {}},
                       "human_review": {"status": "pending", "score": None, "max_score": 2},
                       "complete_success": None}
-        if task_name in ("suite_pagination", "suite_jobs", "suite_auth_cache") and session is None:
+        if task_name in ALL_FAMILIES and session is None:
             from .suite_session import unevaluated
             report.pop("automatic", None)
             report.pop("complete_success", None)
             report["human_review"] = {"status": "pending", "score": None}
-            report["capability"] = "suite_generation"
+            report["capability"] = "incident_regression" if task_name in INCIDENT_FAMILIES else "suite_generation"
             report["metrics"] = unevaluated("Attempt failed before suite session initialization")
         metadata["attempt_duration_seconds"] = time.monotonic() - started
         write_json(output / "attempt-result.json", {"variant": variant, "metadata": metadata, "score": report})

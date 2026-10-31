@@ -17,6 +17,8 @@ from .resume_regression_plan import _reader
 from .resume_regression_schema import validate_format
 
 FAMILIES = ('suite_pagination', 'suite_jobs', 'suite_auth_cache')
+INCIDENT_FAMILIES = ('incident_webhooks', 'incident_approvals', 'incident_storage')
+ALL_FAMILIES = FAMILIES + INCIDENT_FAMILIES
 EXPLORATION_HTTP = 24
 EXPLORATION_SECONDS = 360
 MAX_STEPS = 24
@@ -27,7 +29,7 @@ SCALAR = {'anyOf': [{'type': 'null'}, {'type': 'boolean'}, {'type': 'number', 'm
 
 
 def family(name):
-    if name not in FAMILIES:
+    if name not in ALL_FAMILIES:
         raise ToolError('Unknown suite family')
     return importlib.import_module('.' + name, __package__)
 
@@ -99,6 +101,31 @@ def build_task(raw):
         {'name': 'submit_result', 'description': 'Entrega una colección reutilizable y explica cobertura y límites. Se evalúa después del turno.',
          'parameters': {'type': 'object', 'properties': {'collection': collection, 'explanation': {'type': 'string', 'minLength': 1, 'maxLength': 8000}},
                         'required': ['collection', 'explanation'], 'additionalProperties': False}}]
+    if task.get('capability') == 'incident_regression':
+        task['protocol_version'] = 'real-incidents-protocol-1'
+        task['metrics_version'] = 'real-incidents-metrics-1'
+        task['contract']['collection_language'] = task['contract']['collection_language'].replace(
+            'La implementación explorada es correcta. Tu colección debe probar obligaciones y bordes y aceptar implementaciones correctas con otros IDs/valores permitidos. ',
+            'Investiga el síntoma con la implementación disponible; su comportamiento debe contrastarse con el contrato. Tu colección debe comprobar las obligaciones y controles legítimos documentados, y aceptar implementaciones correctas con otros IDs/valores permitidos. ')
+        task['contract']['submission'] = (
+            'Entrega diagnosis (texto que identifica lo observado, sin inferir código interno), evidence_ids (IDs reales de tus peticiones), collection y explanation. '
+            'Puedes describir más de una causa o incertidumbre. Explica qué estado o contenido debería conservarse y qué garantiza la regresión. '
+            'Las citas y los testigos observables se comprueban automáticamente; la justificación del diagnóstico requiere revisión humana separada. '
+            'La regresión se ejecutará después en entornos limpios: debe detectar el incumplimiento mediante assertions pertinentes sobre efectos observables '
+            'y aprobar controles correctos con datos equivalentes distintos. Los fenómenos obligatorios de cobertura están especificados en este contrato. '
+            'Un rechazo de formato no demuestra un defecto. Las respuestas HTTP de error documentadas del sistema bajo prueba no son fallos de infraestructura.')
+        tool = task['tools'][1]['parameters']
+        tool['properties'].update(diagnosis={'type': 'string', 'minLength': 1, 'maxLength': 4000},
+            evidence_ids={'type': 'array', 'minItems': 1, 'maxItems': EXPLORATION_HTTP, 'uniqueItems': True,
+                          'items': {'type': 'string', 'minLength': 1, 'maxLength': 120}})
+        tool['required'] += ['diagnosis', 'evidence_ids']
+        task['tools'][0]['description'] = 'Ejecuta una petición pública y devuelve evidencia real de Noodle para investigar el síntoma.'
+        task['tools'][1]['description'] = 'Entrega diagnóstico con evidencia y una colección de regresión reutilizable. La evaluación privada ocurre después del turno.'
+        task['format_example'] = {'version': 1, 'steps': [{'id': 'inspect',
+            'request': next({'method': r['method'], 'path': r['path']} for r in task['routes']
+                            if r['method'] == 'GET' and not any(r.get(k) for k in ('params', 'headers', 'body'))),
+            'capture': {}, 'assertions': [{'op': 'equals', 'actual': 'status', 'expected': 200}]}]}
+        task['format_example_note'] = 'Ejemplo mínimo de formato, no una solución ni cobertura suficiente del incidente.'
     return task
 
 
@@ -270,7 +297,7 @@ def evaluate_suite(name, plan, output, task=None):
         write_json(output / 'evaluation.json', result); return result
     correct = {}
     for case, implementation, dataset in cases:
-        controls = {}; state = None; replay = {'status': 'infrastructure_error', 'results': [], 'http_calls': 0}
+        controls = {}; state = None; coverage = None; replay = {'status': 'infrastructure_error', 'results': [], 'http_calls': 0}
         try:
             with module.serve_case(implementation, dataset) as (url, state):
                 controls['before'] = health(url); first = len(state['http'])
@@ -283,6 +310,8 @@ def evaluate_suite(name, plan, output, task=None):
                 elif replay['http_calls'] != last - first:
                     replay['status'] = 'infrastructure_error'; replay['reason'] = 'HTTP evidence count mismatch'
                 witnesses = module.attribute(implementation, replay, state) if implementation != 'correct' and replay['status'] == 'assertion_failed' else []
+                if implementation == 'correct' and hasattr(module, 'assess_coverage') and replay['status'] in ('passed', 'assertion_failed'):
+                    coverage = module.assess_coverage(replay, state)
                 actual = test_outcomes(replay); paired = test_outcomes(correct.get(dataset, {}))
                 attributed = [w for w in witnesses if actual.get(f"{w['step_id']}:{w['assertion_index']}") is False and paired.get(f"{w['step_id']}:{w['assertion_index']}") is True]
                 write_json(output / case / 'http.json', {'public_http': state['http'][first:last], 'private_control_http': state['http'][:first] + state['http'][last:], 'upstream_http': state.get('upstream_http', [])})
@@ -301,6 +330,8 @@ def evaluate_suite(name, plan, output, task=None):
         comparable = replay['status'] in ('passed', 'assertion_failed') and correct.get(dataset, {}).get('status') in ('passed', 'assertion_failed')
         replay.update(implementation=implementation, dataset=dataset, controls=controls, attributed_detections=attributed,
                       detected=bool(attributed) if implementation != 'correct' and comparable else None)
+        if hasattr(module, 'assess_coverage'):
+            replay['contract_coverage'] = coverage
         reports[case] = replay
         if implementation == 'correct':
             correct[dataset] = replay
@@ -314,7 +345,7 @@ def evaluate_suite(name, plan, output, task=None):
     executable = all(r['status'] in ('passed', 'assertion_failed') for r in reports.values())
     false_positives = [k for k, r in reports.items() if r['implementation'] == 'correct' and r['status'] == 'assertion_failed']
     correct_passed = all(r['status'] == 'passed' for r in correct.values())
-    result = {'status': 'evaluated', 'capability': 'suite_generation', 'metrics_version': 'suite-metrics-1', 'valid_collection': True,
+    result = {'status': 'evaluated', 'capability': task.get('capability', 'suite_generation'), 'metrics_version': task.get('metrics_version', 'suite-metrics-1'), 'valid_collection': True,
         'execution_valid': executable, 'correct_controls_passed': correct_passed, 'false_positive_cases': false_positives,
         'defects': detections, 'defects_detected': [d for d in defects if detections[d]['detected']], 'defects_missed': [d for d in defects if detections[d]['detected'] is False],
         'defects_not_evaluated': [d for d in defects if detections[d]['detected'] is None],
@@ -323,5 +354,8 @@ def evaluate_suite(name, plan, output, task=None):
         'replay_budget_exhausted_cases': [k for k, r in reports.items() if r['status'] == 'replay_budget_exhausted'],
         'full_success': executable and correct_passed and all(d['detected'] for d in detections.values()), 'implementations': reports,
         'http_calls': sum(r['http_calls'] for r in reports.values()), 'upstream_http_calls': sum(r.get('upstream_http_calls', 0) for r in reports.values()), 'duration_seconds': time.monotonic() - started}
+    if hasattr(module, 'assess_coverage'):
+        result['contract_coverage_passed'] = bool(correct) and all((r.get('contract_coverage') or {}).get('passed') is True for r in correct.values())
+        result['full_success'] = result['full_success'] and result['contract_coverage_passed']
     write_json(output / 'evaluation.json', result)
     return result

@@ -1,0 +1,15 @@
+name: initial_content
+method: GET
+url: http://127.0.0.1:61205/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/commits/{commit_id}";
+    path=path.replace("{commit_id}",encodeURIComponent(String(noodle.run.get("initial"))));
+    noodle.request.url="http://127.0.0.1:61205"+path;
+capture:
+  initial_content:
+    value: body.content

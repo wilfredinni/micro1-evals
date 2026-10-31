@@ -1,0 +1,176 @@
+{
+  "public_http": [
+    {
+      "sequence": 2,
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": 2
+      },
+      "status": 200,
+      "response": {
+        "successful_pages": 2
+      }
+    },
+    {
+      "sequence": 3,
+      "method": "POST",
+      "path": "/imports",
+      "body": {
+        "scope": "main"
+      },
+      "status": 201,
+      "response": {
+        "id": "job-b4b0badd6d7c423281b795342e626b20",
+        "scope": "main",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      }
+    },
+    {
+      "sequence": 4,
+      "method": "POST",
+      "path": "/imports/job-b4b0badd6d7c423281b795342e626b20/run",
+      "body": {},
+      "status": 200,
+      "response": {
+        "id": "job-b4b0badd6d7c423281b795342e626b20",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "entry-a0",
+          "entry-b9",
+          "entry-b9",
+          "entry-h4"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/9561a791dfc648e2ac65bf7cda4aa876",
+            "status": 200,
+            "accepted_ids": [
+              "entry-a0",
+              "entry-b9"
+            ],
+            "next_cursor": "2d8e64fb85904e619155d5fb820a8049"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/2d8e64fb85904e619155d5fb820a8049",
+            "status": 200,
+            "accepted_ids": [
+              "entry-b9",
+              "entry-h4"
+            ],
+            "next_cursor": "3f7d630896fe4d28a6ec11783b71e035"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/3f7d630896fe4d28a6ec11783b71e035",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 4
+      }
+    }
+  ],
+  "private_control_http": [
+    {
+      "sequence": 1,
+      "method": "GET",
+      "path": "/_health",
+      "body": null,
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "sequence": 5,
+      "method": "GET",
+      "path": "/_health",
+      "body": null,
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    }
+  ],
+  "upstream_http": [
+    {
+      "sequence": 1,
+      "job_id": "job-b4b0badd6d7c423281b795342e626b20",
+      "method": "GET",
+      "path": "/pages/9561a791dfc648e2ac65bf7cda4aa876",
+      "status": 200,
+      "response": {
+        "ids": [
+          "entry-a0",
+          "entry-b9"
+        ],
+        "items": [
+          {
+            "id": "entry-a0",
+            "created_at": "2026-09-10T09:00:00Z",
+            "value_cents": 125
+          },
+          {
+            "id": "entry-b9",
+            "created_at": "2026-09-10T09:00:01Z",
+            "value_cents": 230
+          }
+        ],
+        "next_cursor": "2d8e64fb85904e619155d5fb820a8049",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 2,
+      "job_id": "job-b4b0badd6d7c423281b795342e626b20",
+      "method": "GET",
+      "path": "/pages/2d8e64fb85904e619155d5fb820a8049",
+      "status": 200,
+      "response": {
+        "ids": [
+          "entry-b9",
+          "entry-h4"
+        ],
+        "items": [
+          {
+            "id": "entry-b9",
+            "created_at": "2026-09-10T09:00:01Z",
+            "value_cents": 230
+          },
+          {
+            "id": "entry-h4",
+            "created_at": "2026-09-10T09:00:02Z",
+            "value_cents": 550
+          }
+        ],
+        "next_cursor": "3f7d630896fe4d28a6ec11783b71e035",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 3,
+      "job_id": "job-b4b0badd6d7c423281b795342e626b20",
+      "method": "GET",
+      "path": "/pages/3f7d630896fe4d28a6ec11783b71e035",
+      "status": 429,
+      "response": {
+        "error": {
+          "code": "quota_exhausted"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+name: approve_current
+method: POST
+url: http://127.0.0.1:60711/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/approve";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("legitimate"))));
+    noodle.request.url="http://127.0.0.1:60711"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("next")});

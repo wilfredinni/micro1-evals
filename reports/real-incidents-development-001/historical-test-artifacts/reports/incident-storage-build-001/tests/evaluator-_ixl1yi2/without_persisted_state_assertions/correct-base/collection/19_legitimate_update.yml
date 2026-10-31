@@ -1,0 +1,24 @@
+name: legitimate_update
+method: PUT
+url: http://127.0.0.1:61816/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("object_a_id"))));
+    noodle.request.url="http://127.0.0.1:61816"+path;
+    noodle.request.headers.set("If-Match",String(noodle.run.get("current_etag_a")));
+    noodle.request.body.setJson({"value":noodle.run.get("replacement_a")});
+capture:
+  updated:
+    value: body.object
+tests: |2-
+  test("legitimate_update:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("legitimate_update:1",()=>{const a=noodle.response.json()["object"]["value"]; const e=noodle.run.get("replacement_a"); expect(a).toEqual(e);});

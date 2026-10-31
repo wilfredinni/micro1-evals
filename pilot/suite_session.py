@@ -6,7 +6,7 @@ import time
 
 from .adapter import Adapter, InfrastructureError, write_json
 from .session import ROOT, Session, public_task
-from .suite_core import (EXPLORATION_HTTP, EXPLORATION_SECONDS, FAMILIES, evaluate_suite,
+from .suite_core import (EXPLORATION_HTTP, EXPLORATION_SECONDS, FAMILIES, evaluate_suite, family,
                          health, make_request, validate_submission)
 
 
@@ -62,8 +62,19 @@ class SuiteSession(Session):
         write_json(self.output / 'collection-evaluation.json', metrics)
         summary = {k: v for k, v in metrics.items() if k != 'implementations'}
         summary['implementations'] = {name: {k: v for k, v in case.items() if k != 'results'} for name, case in metrics['implementations'].items()}
-        report = {'status': 'infrastructure_error' if self.infrastructure_error else metrics['status'], 'capability': 'suite_generation',
+        report = {'status': 'infrastructure_error' if self.infrastructure_error else metrics['status'], 'capability': self.task.get('capability', 'suite_generation'),
                   'metrics': summary, 'termination': self.termination, 'human_review': {'status': 'pending', 'score': None}}
+        if self.task.get('capability') == 'incident_regression':
+            diagnostic = {'status': 'not_evaluated', 'supported': None, 'reason': 'No accepted submission or reliable exploration'}
+            if self.answer is not None and not self.infrastructure_error:
+                try:
+                    diagnostic = family(self.task_name).assess_diagnosis(self.answer, self.adapter.records)
+                    diagnostic['status'] = 'evaluated'
+                except Exception as exc:
+                    diagnostic = {'status': 'evaluator_error', 'supported': None, 'reason': f'{type(exc).__name__}: {exc}'}
+            report['diagnostic_evidence'] = diagnostic
+            report['full_automatic_success'] = metrics.get('full_success') is True and diagnostic.get('supported') is True
+            write_json(self.output / 'diagnostic-evaluation.json', diagnostic)
         write_json(self.output / 'submission.json', self.answer)
         write_json(self.output / 'score.json', report)
         write_json(self.output / 'controls.json', self.controls)
@@ -74,7 +85,8 @@ class SuiteSession(Session):
             'session_including_evaluation_seconds': time.monotonic() - self.started, **self.model_metadata})
         write_json(self.output / 'human-review.json', {'status': 'pending', 'score': None, 'task': self.task, 'submission': self.answer,
             'evidence': self.adapter.records if self.adapter else [], 'metrics': summary,
-            'note': 'New suite-generation capability. No diagnosis /8 or historical human /2 rubric applied.'})
+            'diagnostic_evidence': report.get('diagnostic_evidence'),
+            'note': 'Human review pending: contract application, evidence-based explanation and regression limits. No approval or historical numeric scale assigned.'})
         return report
 
 

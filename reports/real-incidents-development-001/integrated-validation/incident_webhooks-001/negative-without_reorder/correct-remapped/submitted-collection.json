@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "fixture",
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "capture": {
+        "subscription": "body.subscription_id",
+        "created": "body.created_event_id",
+        "activated": "body.activated_event_id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "paid_provider",
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.subscription.id",
+          "expected": {
+            "ref": "subscription"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.subscription.status",
+          "expected": "active"
+        },
+        {
+          "op": "equals",
+          "actual": "body.payment.status",
+          "expected": "paid"
+        }
+      ]
+    },
+    {
+      "id": "created_event",
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.event.subscription.status",
+          "expected": "incomplete"
+        }
+      ]
+    },
+    {
+      "id": "activated_event",
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.event.subscription.status",
+          "expected": "active"
+        }
+      ]
+    },
+    {
+      "id": "activate",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.local.id",
+          "expected": {
+            "ref": "subscription"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.local.status",
+          "expected": "active"
+        },
+        {
+          "op": "equals",
+          "actual": "body.local.access_allowed",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.local.grant_count",
+          "expected": 1
+        },
+        {
+          "op": "equals",
+          "actual": "body.local.revoke_count",
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}

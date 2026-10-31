@@ -1,0 +1,1203 @@
+{
+  "status": "assertion_failed",
+  "results": [
+    {
+      "step": {
+        "id": "bootstrap",
+        "request": {
+          "method": "GET",
+          "path": "/bootstrap"
+        },
+        "capture": {
+          "dataset": "body.dataset_id",
+          "key": "body.request_key",
+          "format": "body.format",
+          "other_format": "body.alternate_format",
+          "rows": "body.row_count",
+          "amount": "body.total_cents",
+          "duration": "body.processing_ticks"
+        },
+        "assertions": [
+          {
+            "op": "gt",
+            "actual": "body.tick",
+            "expected": 100
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/bootstrap"
+      },
+      "status": 200,
+      "body": {
+        "dataset_id": "sales-amber-2",
+        "request_key": "receipt-amber-8",
+        "other_key": "receipt-amber-3",
+        "format": "json",
+        "alternate_format": "csv",
+        "processing_ticks": 3,
+        "row_count": 5,
+        "total_cents": 6175,
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "213",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "dataset",
+            "expression": "body.dataset_id",
+            "success": true,
+            "type": "string",
+            "value": "sales-amber-2"
+          },
+          {
+            "variable": "key",
+            "expression": "body.request_key",
+            "success": true,
+            "type": "string",
+            "value": "receipt-amber-8"
+          },
+          {
+            "variable": "format",
+            "expression": "body.format",
+            "success": true,
+            "type": "string",
+            "value": "json"
+          },
+          {
+            "variable": "other_format",
+            "expression": "body.alternate_format",
+            "success": true,
+            "type": "string",
+            "value": "csv"
+          },
+          {
+            "variable": "rows",
+            "expression": "body.row_count",
+            "success": true,
+            "type": "number",
+            "value": 5
+          },
+          {
+            "variable": "amount",
+            "expression": "body.total_cents",
+            "success": true,
+            "type": "number",
+            "value": 6175
+          },
+          {
+            "variable": "duration",
+            "expression": "body.processing_ticks",
+            "success": true,
+            "type": "number",
+            "value": 3
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "bootstrap:0",
+            "passed": false,
+            "message": "Expected value to satisfy toBeGreaterThan",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "00_bootstrap",
+              "path": "00_bootstrap.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 58.45,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_bootstrap",
+              "path": "00_bootstrap.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "create",
+        "request": {
+          "method": "POST",
+          "path": "/exports",
+          "headers": {
+            "Idempotency-Key": {
+              "ref": "key"
+            }
+          },
+          "body": {
+            "dataset_id": {
+              "ref": "dataset"
+            },
+            "format": {
+              "ref": "format"
+            }
+          }
+        },
+        "capture": {
+          "job": "body.job_id",
+          "accepted": "body.accepted_tick",
+          "ready": "body.ready_at_tick"
+        },
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": {
+            "ref": "key"
+          }
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "dataset"
+          },
+          "format": {
+            "ref": "format"
+          }
+        }
+      },
+      "status": 202,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "dataset_id": "sales-amber-2",
+        "format": "json",
+        "accepted_tick": 0,
+        "ready_at_tick": 3,
+        "tick": 0,
+        "remaining_ticks": 3,
+        "state": "queued"
+      },
+      "headers": {
+        "content-length": "204",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "job",
+            "expression": "body.job_id",
+            "success": true,
+            "type": "string",
+            "value": "job-amber-1"
+          },
+          {
+            "variable": "accepted",
+            "expression": "body.accepted_tick",
+            "success": true,
+            "type": "number",
+            "value": 0
+          },
+          {
+            "variable": "ready",
+            "expression": "body.ready_at_tick",
+            "success": true,
+            "type": "number",
+            "value": 3
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.99,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_create",
+              "path": "01_create.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "repeat_accepted",
+        "request": {
+          "method": "POST",
+          "path": "/exports",
+          "headers": {
+            "Idempotency-Key": {
+              "ref": "key"
+            }
+          },
+          "body": {
+            "dataset_id": {
+              "ref": "dataset"
+            },
+            "format": {
+              "ref": "format"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": {
+            "ref": "key"
+          }
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "dataset"
+          },
+          "format": {
+            "ref": "format"
+          }
+        }
+      },
+      "status": 202,
+      "body": {
+        "job_id": "job-amber-2",
+        "idempotency_key": "receipt-amber-8",
+        "dataset_id": "sales-amber-2",
+        "format": "json",
+        "accepted_tick": 0,
+        "ready_at_tick": 3,
+        "tick": 0,
+        "remaining_ticks": 3,
+        "state": "queued"
+      },
+      "headers": {
+        "content-length": "204",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.84,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_repeat_accepted",
+              "path": "02_repeat_accepted.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "conflict",
+        "request": {
+          "method": "POST",
+          "path": "/exports",
+          "headers": {
+            "Idempotency-Key": {
+              "ref": "key"
+            }
+          },
+          "body": {
+            "dataset_id": {
+              "ref": "dataset"
+            },
+            "format": {
+              "ref": "other_format"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": {
+            "ref": "key"
+          }
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "dataset"
+          },
+          "format": {
+            "ref": "other_format"
+          }
+        }
+      },
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "idempotency_conflict"
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "54",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.19,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "03_conflict",
+              "path": "03_conflict.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "unchanged",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "dataset_id": "sales-amber-2",
+        "format": "json",
+        "accepted_tick": 0,
+        "ready_at_tick": 3,
+        "tick": 0,
+        "remaining_ticks": 3,
+        "state": "queued"
+      },
+      "headers": {
+        "content-length": "204",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.2,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "04_unchanged",
+              "path": "04_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "queued_result",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}/result",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 202,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "tick": 0,
+        "artifact": null,
+        "effect_ids": [],
+        "effect_count": 0
+      },
+      "headers": {
+        "content-length": "129",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.4,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "05_queued_result",
+              "path": "05_queued_result.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "advance_one",
+        "request": {
+          "method": "POST",
+          "path": "/clock",
+          "body": {
+            "steps": 1
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "steps": 1
+        }
+      },
+      "status": 200,
+      "body": {
+        "tick": 1
+      },
+      "headers": {
+        "content-length": "11",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.05,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "06_advance_one",
+              "path": "06_advance_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "running",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {
+          "remaining": "body.remaining_ticks"
+        },
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "dataset_id": "sales-amber-2",
+        "format": "json",
+        "accepted_tick": 0,
+        "ready_at_tick": 3,
+        "tick": 1,
+        "remaining_ticks": 2,
+        "state": "running"
+      },
+      "headers": {
+        "content-length": "205",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "remaining",
+            "expression": "body.remaining_ticks",
+            "success": true,
+            "type": "number",
+            "value": 2
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.26,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "07_running",
+              "path": "07_running.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "running_result",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}/result",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 202,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "tick": 1,
+        "artifact": null,
+        "effect_ids": [],
+        "effect_count": 0
+      },
+      "headers": {
+        "content-length": "129",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 20.67,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "08_running_result",
+              "path": "08_running_result.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "reach_deadline",
+        "request": {
+          "method": "POST",
+          "path": "/clock",
+          "body": {
+            "steps": {
+              "ref": "remaining"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "steps": {
+            "ref": "remaining"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "tick": 3
+      },
+      "headers": {
+        "content-length": "11",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.85,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "09_reach_deadline",
+              "path": "09_reach_deadline.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "completed",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "dataset_id": "sales-amber-2",
+        "format": "json",
+        "accepted_tick": 0,
+        "ready_at_tick": 3,
+        "tick": 3,
+        "remaining_ticks": 0,
+        "state": "succeeded"
+      },
+      "headers": {
+        "content-length": "207",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.2,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "10_completed",
+              "path": "10_completed.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "completed_result",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}/result",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {
+          "effects": "body.effect_ids"
+        },
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "tick": 3,
+        "artifact": {
+          "dataset_id": "sales-amber-2",
+          "format": "json",
+          "row_count": 5,
+          "total_cents": 6175
+        },
+        "effect_ids": [
+          "effect-amber-1"
+        ],
+        "effect_count": 1
+      },
+      "headers": {
+        "content-length": "227",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "effects",
+            "expression": "body.effect_ids",
+            "success": true,
+            "type": "array",
+            "value": [
+              "effect-amber-1"
+            ]
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.02,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "11_completed_result",
+              "path": "11_completed_result.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "repeat_completed",
+        "request": {
+          "method": "POST",
+          "path": "/exports",
+          "headers": {
+            "Idempotency-Key": {
+              "ref": "key"
+            }
+          },
+          "body": {
+            "dataset_id": {
+              "ref": "dataset"
+            },
+            "format": {
+              "ref": "format"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": {
+            "ref": "key"
+          }
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "dataset"
+          },
+          "format": {
+            "ref": "format"
+          }
+        }
+      },
+      "status": 202,
+      "body": {
+        "job_id": "job-amber-3",
+        "idempotency_key": "receipt-amber-8",
+        "dataset_id": "sales-amber-2",
+        "format": "json",
+        "accepted_tick": 3,
+        "ready_at_tick": 6,
+        "tick": 3,
+        "remaining_ticks": 3,
+        "state": "queued"
+      },
+      "headers": {
+        "content-length": "204",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.05,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "12_repeat_completed",
+              "path": "12_repeat_completed.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "persistent_result",
+        "request": {
+          "method": "GET",
+          "path": "/jobs/{job_id}/result",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "job_id": "job-amber-1",
+        "idempotency_key": "receipt-amber-8",
+        "tick": 3,
+        "artifact": {
+          "dataset_id": "sales-amber-2",
+          "format": "json",
+          "row_count": 5,
+          "total_cents": 6175
+        },
+        "effect_ids": [
+          "effect-amber-1"
+        ],
+        "effect_count": 1
+      },
+      "headers": {
+        "content-length": "227",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.62,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "13_persistent_result",
+              "path": "13_persistent_result.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "ledger",
+        "request": {
+          "method": "GET",
+          "path": "/ledger"
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/ledger"
+      },
+      "status": 200,
+      "body": {
+        "tick": 3,
+        "job_ids": [
+          "job-amber-1",
+          "job-amber-2",
+          "job-amber-3"
+        ],
+        "job_count": 3,
+        "effect_ids": [
+          "effect-amber-1",
+          "effect-amber-2"
+        ],
+        "effect_count": 2,
+        "effects": [
+          {
+            "effect_id": "effect-amber-1",
+            "job_id": "job-amber-1",
+            "idempotency_key": "receipt-amber-8",
+            "committed_tick": 3,
+            "artifact": {
+              "dataset_id": "sales-amber-2",
+              "format": "json",
+              "row_count": 5,
+              "total_cents": 6175
+            }
+          },
+          {
+            "effect_id": "effect-amber-2",
+            "job_id": "job-amber-2",
+            "idempotency_key": "receipt-amber-8",
+            "committed_tick": 3,
+            "artifact": {
+              "dataset_id": "sales-amber-2",
+              "format": "json",
+              "row_count": 5,
+              "total_cents": 6175
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "603",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 23:48:59 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.62,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "14_ledger",
+              "path": "14_ledger.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    }
+  ],
+  "http_calls": 15,
+  "duration_seconds": 1.046610499965027
+}
