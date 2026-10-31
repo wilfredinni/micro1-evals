@@ -1,0 +1,137 @@
+{
+  "before": {
+    "oracle_checked": true,
+    "stage": "before",
+    "observations": [
+      {
+        "path": "/changes?after_revision=1&through_revision=1",
+        "status": 200,
+        "body": {
+          "after_revision": 1,
+          "through_revision": 1,
+          "changes": []
+        }
+      }
+    ]
+  },
+  "after": {
+    "oracle_checked": true,
+    "stage": "after",
+    "observations": [
+      {
+        "path": "/changes?after_revision=1&through_revision=2",
+        "status": 200,
+        "body": {
+          "after_revision": 1,
+          "through_revision": 2,
+          "changes": [
+            {
+              "id": "change-1",
+              "revision": 2,
+              "operation": "insert",
+              "before": null,
+              "after": {
+                "id": "ev-x5",
+                "created_at": "2026-09-01T08:59:59Z",
+                "kind": "payment"
+              }
+            },
+            {
+              "id": "change-2",
+              "revision": 2,
+              "operation": "delete",
+              "before": {
+                "id": "ev-b8",
+                "created_at": "2026-09-01T09:00:02Z",
+                "kind": "payment"
+              },
+              "after": null
+            },
+            {
+              "id": "change-3",
+              "revision": 2,
+              "operation": "update",
+              "before": {
+                "id": "ev-d3",
+                "created_at": "2026-09-01T09:00:03Z",
+                "kind": "payment"
+              },
+              "after": {
+                "id": "ev-d3",
+                "created_at": "2026-09-01T09:00:03Z",
+                "kind": "refund"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "path": "/exports/export-001/manifest",
+        "status": 200,
+        "body": {
+          "snapshot_id": "export-001",
+          "revision": 1,
+          "total_count": 6,
+          "sha256": "d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5",
+          "canonicalization": "json_utf8_sorted_keys_compact"
+        }
+      },
+      {
+        "path": "/exports/export-001?limit=3",
+        "status": 200,
+        "body": {
+          "snapshot_id": "export-001",
+          "revision": 1,
+          "consistency": "snapshot",
+          "total_count": 6,
+          "items": [
+            {
+              "id": "ev-k7",
+              "created_at": "2026-09-01T09:00:00Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-a9",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-m2",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            }
+          ],
+          "next_cursor": "dc36c941601f48e2bf2f7921f2b44562"
+        }
+      },
+      {
+        "path": "/exports/export-001?limit=3&cursor=dc36c941601f48e2bf2f7921f2b44562",
+        "status": 200,
+        "body": {
+          "snapshot_id": "export-001",
+          "revision": 1,
+          "consistency": "snapshot",
+          "total_count": 6,
+          "items": [
+            {
+              "id": "ev-z4",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-b8",
+              "created_at": "2026-09-01T09:00:02Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-d3",
+              "created_at": "2026-09-01T09:00:03Z",
+              "kind": "payment"
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    ]
+  }
+}
