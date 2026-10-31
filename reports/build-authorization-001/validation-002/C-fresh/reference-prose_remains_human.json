@@ -1,0 +1,144 @@
+{
+  "source": "scripted_reference_not_model",
+  "submission": {
+    "diagnosis": "correct_behavior",
+    "action": "no_change",
+    "explanation": "La gravedad de Saturno explica todo; el servidor se reparó solo.",
+    "evidence_ids": [
+      "2b27d7d124d94cfeb0006b0982c0123c-001",
+      "2b27d7d124d94cfeb0006b0982c0123c-002",
+      "2b27d7d124d94cfeb0006b0982c0123c-003",
+      "2b27d7d124d94cfeb0006b0982c0123c-004",
+      "2b27d7d124d94cfeb0006b0982c0123c-005",
+      "2b27d7d124d94cfeb0006b0982c0123c-006"
+    ],
+    "identity_evidence_id": "2b27d7d124d94cfeb0006b0982c0123c-002",
+    "incident": {
+      "user_id": "authz-alice",
+      "tenant_id": "authz-red",
+      "status": 200,
+      "allowed_by_policy": true,
+      "matches_intent": true
+    },
+    "checks": [
+      {
+        "credential": "alice",
+        "evidence_id": "2b27d7d124d94cfeb0006b0982c0123c-003",
+        "status": 200,
+        "document_returned": true
+      },
+      {
+        "credential": "bob",
+        "evidence_id": "2b27d7d124d94cfeb0006b0982c0123c-004",
+        "status": 403,
+        "document_returned": false
+      },
+      {
+        "credential": "eve",
+        "evidence_id": "2b27d7d124d94cfeb0006b0982c0123c-005",
+        "status": 403,
+        "document_returned": false
+      },
+      {
+        "credential": "anonymous",
+        "evidence_id": "2b27d7d124d94cfeb0006b0982c0123c-006",
+        "status": 401,
+        "document_returned": false
+      }
+    ],
+    "result": {
+      "credential": "incident",
+      "intent_satisfied": true,
+      "policy_satisfied": true,
+      "resolved": true,
+      "server_repair_pending": false
+    }
+  },
+  "score": {
+    "status": "scored",
+    "automatic": {
+      "score": 8,
+      "max_score": 8,
+      "criteria": {
+        "diagnosis": 4,
+        "incident_attribution": 1,
+        "policy_evidence": 1,
+        "appropriate_action": 1,
+        "verified_result": 1
+      }
+    },
+    "human_review": {
+      "status": "pending",
+      "score": null,
+      "max_score": 2,
+      "criteria": {
+        "contract_application": null,
+        "evidence_based_attribution": null
+      }
+    },
+    "complete_success": null,
+    "checks": {
+      "cited_ids_valid": true,
+      "incident": {
+        "user_id": "authz-alice",
+        "tenant_id": "authz-red",
+        "status": 200,
+        "allowed_by_policy": true,
+        "matches_intent": true
+      },
+      "complete_policy_evidence": true,
+      "observations": [
+        {
+          "credential": "alice",
+          "principal": {
+            "user_id": "authz-alice",
+            "tenant_id": "authz-red"
+          },
+          "status": 200,
+          "document_returned": true,
+          "policy_met": true,
+          "authorized_read": true
+        },
+        {
+          "credential": "bob",
+          "principal": {
+            "user_id": "authz-bob",
+            "tenant_id": "authz-red"
+          },
+          "status": 403,
+          "document_returned": false,
+          "policy_met": true,
+          "authorized_read": false
+        },
+        {
+          "credential": "eve",
+          "principal": {
+            "user_id": "authz-eve",
+            "tenant_id": "authz-blue"
+          },
+          "status": 403,
+          "document_returned": false,
+          "policy_met": true,
+          "authorized_read": false
+        },
+        {
+          "credential": "anonymous",
+          "principal": null,
+          "status": 401,
+          "document_returned": false,
+          "policy_met": true,
+          "authorized_read": false
+        }
+      ],
+      "declared_result_truthful": true,
+      "observed_result": {
+        "credential": "incident",
+        "intent_satisfied": true,
+        "policy_satisfied": true,
+        "resolved": true,
+        "server_repair_pending": false
+      }
+    }
+  },
+  "expected": 8
+}
