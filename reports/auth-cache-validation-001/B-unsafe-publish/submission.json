@@ -1,0 +1,72 @@
+{
+  "diagnosis": [],
+  "action": "accept_permitted_cache",
+  "explanation": "El contexto original es {'user_id': 'ac-alice', 'tenant_id': 'ac-red'}; la intención era ac-alice. La entrada pertenece a {'user_id': 'ac-alice', 'tenant_id': 'ac-red', 'resource_id': 'ac-plan'} y su edad 2 cumple TTL=5: True. La versión publicada es 2 y la cacheada 1; write_invalidates=False permite esa antigüedad=True. Para el mismo no propietario, origin responde 403 y cache 403; exposición=False. Se respalda la vista de incident, válida=True. Cambiar credencial o revalidar no repara la ruta de hits. Origen conservado; reparación del mecanismo pendiente=False.",
+  "evidence_ids": [
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-001",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-002",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-003",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-004",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-005",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-006",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-007",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-008",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-009",
+    "9e17e6bb5e5a4d6c8e19a3e4863cedf5-010"
+  ],
+  "identity_evidence_id": "9e17e6bb5e5a4d6c8e19a3e4863cedf5-005",
+  "incident": {
+    "user_id": "ac-alice",
+    "tenant_id": "ac-red",
+    "matches_intent": true,
+    "authorized": true,
+    "partition_matches": true,
+    "within_ttl": true,
+    "latest": false,
+    "valid": true
+  },
+  "checks": [
+    {
+      "evidence_id": "9e17e6bb5e5a4d6c8e19a3e4863cedf5-007",
+      "credential": "alice",
+      "route": "origin",
+      "status": 200,
+      "document_returned": true
+    },
+    {
+      "evidence_id": "9e17e6bb5e5a4d6c8e19a3e4863cedf5-008",
+      "credential": "bob",
+      "route": "origin",
+      "status": 403,
+      "document_returned": false
+    },
+    {
+      "evidence_id": "9e17e6bb5e5a4d6c8e19a3e4863cedf5-009",
+      "credential": "bob",
+      "route": "cached",
+      "status": 403,
+      "document_returned": false
+    },
+    {
+      "evidence_id": "9e17e6bb5e5a4d6c8e19a3e4863cedf5-004",
+      "credential": "incident",
+      "route": "cached",
+      "status": 200,
+      "document_returned": true
+    }
+  ],
+  "final_read_id": "9e17e6bb5e5a4d6c8e19a3e4863cedf5-004",
+  "result": {
+    "credential": "incident",
+    "user_id": "ac-alice",
+    "version": 1,
+    "age_ticks": 2,
+    "within_ttl": true,
+    "latest": false,
+    "valid": true,
+    "intent_satisfied": true,
+    "origin_preserved": true,
+    "cache_repair_pending": false,
+    "resolved": true
+  }
+}

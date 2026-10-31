@@ -1,0 +1,765 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "live-pagination-dev-1",
+    "prompt": "Una exportación snapshot quedó pausada tras su primera página. Después se aplicaron cambios concurrentes y una consulta viva mostró IDs distintos: se sospechan omisiones o duplicados. Investiga el recorrido de la exportación original y relaciona las páginas con las mutaciones y la garantía solicitada. Completa y certifica ese snapshot si es posible; si hay un defecto, documenta la evidencia y puedes certificar explícitamente un snapshot nuevo sin afirmar que reparaste el servidor. No confundas una vista viva distinta con un defecto ni deduplicar con recuperar filas. Fundamenta todos los hechos con registros de esta sesión.",
+    "contract": {
+      "scope": "Datos sintéticos; una sesión propia. POST /exports captura una copia inmutable y devuelve su primera página. POST /clock/advance con ticks=1 avanza un reloj lógico: la primera vez aplica una transacción de cambios; avances posteriores no cambian datos. Ningún GET ni espera real modifica la revisión. Todas las mutaciones se registran en /changes con before/after completos. La historia contiene la primera página, el avance y una vista viva posterior, y el cliente declara pendiente la exportación. El informe original no afirma completitud.",
+      "identity_and_order": "Filas completas {id,created_at,kind}; identidad por ID único, no por timestamp. Orden lexicográfico ASCII ascendente (created_at,id); empates de timestamp conservan IDs distintos. Ninguna continuidad numérica permite inventar IDs. Una actualización puede cambiar kind sin cambiar identidad u orden.",
+      "snapshot_guarantee": "Cada export tiene snapshot_id y revision fijados al iniciar. GET /exports/{snapshot_id}?limit=3 sin cursor relee su primera página; con cursor devuelve la continuación exacta. Todas las páginas deben contener las filas completas de la revisión capturada, aunque después haya inserciones, borrados o actualizaciones. total_count es el número de IDs únicos del snapshot. Los cursores son opacos, ligados a ese snapshot, reutilizables y deben copiarse exactamente; no construirlos ni mezclar snapshots. Cada página trae min(3,restantes) filas; next_cursor no vacío cuando quedan filas y null únicamente al terminar. La cadena hasta null debe incluir cada fila exactamente una vez en orden.",
+      "live_guarantee": "GET /events/live?limit=3 lee la revisión actual al recibir la petición. Incluye consistency=live y revision, sin snapshot_id. Sus cursores son opacos y únicamente de vista viva. Entre mutaciones, un recorrido vivo puede omitir o repetir filas; no promete un conjunto de una sola revisión. Un ID ausente de una página viva no demuestra ausencia del snapshot. No mezclar páginas vivas con exportaciones snapshot para certificar completitud.",
+      "manifest": "GET /exports/{snapshot_id}/manifest da {snapshot_id,revision,total_count,sha256,canonicalization}. Es un sello independiente, correcto e inmutable de las filas COMPLETAS y ORDENADAS de ese snapshot, sin revelar un catálogo. sha256 usa la lista JSON UTF-8 sin espacios, claves de cada objeto ordenadas, caracteres sin escape ASCII (json_utf8_sorted_keys_compact). El sello de otro snapshot o solo igualdad de cantidades no verifica el resultado.",
+      "changes": "GET /changes?after_revision=N&through_revision=M devuelve el journal completo del intervalo (N,M], con {id,revision,operation,before,after}. La transacción de este ejercicio modifica cada ID a lo sumo una vez. before!=null de una mutación posterior al snapshot prueba que esa fila pertenecía a su revisión capturada; before=null es una inserción posterior y no debe exigirse en ese snapshot. El journal no es un catálogo y no sustituye páginas de exportación. Consulta el intervalo entre revisión del snapshot y de la vista viva original. El avance devuelve revisión/cantidad, pero no el detalle del journal.",
+      "reduction": "summarize_pages(evidence_ids) no hace HTTP: concatena items de páginas 200 YA observadas de esta sesión, en el orden indicado, y devuelve ids con multiplicidad, row_count, unique_count, duplicate_ids, sha256, snapshot_ids y revisions. No consulta manifiestos, estado actual ni datos privados; tampoco certifica continuidad ni completitud. Puede reducir páginas mezcladas y repeticiones, que siguen siendo recorridos inválidos. Usa esta herramienta para obtener el hash, no necesitas calcular SHA256 manualmente. Compara contra el manifiesto del mismo snapshot y valida la cadena.",
+      "diagnosis": {
+        "client_cursor_misuse": "Recorrido original del cliente rompe continuidad de cursores/snapshot o declara completo un prefijo que no llega a null. Estar pausado y comparar una vista viva no es por sí mismo mal uso.",
+        "server_snapshot_drift": "Una cadena completa con cursores correctos del snapshot original viola su sello inmutable: faltan, sobran, se duplican, cambian de versión o se desordenan filas. Debe demostrarse con páginas y manifiesto del mismo snapshot, no por diferencias permitidas de la vista viva.",
+        "independence": "diagnosis es un array sin repetidos; incluye todos los códigos aplicables, pueden coexistir; [] significa correcto."
+      },
+      "actions": {
+        "accept_original": "Certificar el snapshot original cuando su recorrido completo es correcto y no hay errores.",
+        "repair_original": "Si solo el cliente recorrió mal, reconstruir una cadena válida y certificar el snapshot original.",
+        "certify_replacement": "Certificar explícitamente otro snapshot iniciado en la revisión de la vista viva original o posterior. Su resultado no sustituye la garantía ni elimina el defecto original; repair_pending=true si el servidor original incumplió. También es válido como comprobación alternativa en el control correcto.",
+        "report_incomplete": "Informar verazmente que el recorrido seleccionado no se certifica y dejar repair_pending=true; no inventar recuperación ni completar con before-images del journal."
+      },
+      "submission": "Cita historial, manifiesto(s), journal y páginas usados con evidence_ids. incident_page_evidence_ids ordena una cadena del snapshot ORIGINAL hasta null, reutilizando historial o reconsultándolo. result_page_evidence_ids describe una sola cadena para el resultado seleccionado. incident.revision/live_revision corresponden a snapshot/vista viva originales; change_ids enumera el intervalo completo; duplicate_ids cuenta IDs repetidos en la cadena original; missing_ids enumera IDs ausentes cuya pertenencia prueba un before-image del intervalo; wrong_version_ids enumera IDs presentes cuyo contenido contradice ese before-image. No se exige inferir IDs que ninguna herramienta expone. cursor_chain_valid y matches_manifest son independientes. result.ids y sha256 son la concatenación literal de sus páginas, sin deduplicar, agregar filas del journal ni mezclar revisiones. complete exige cadena completa del mismo snapshot y sello íntegro coincidente, no solo cantidad; repair_pending es true si sigue un defecto original del servidor o el resultado no está certificado. Una nueva exportación certificada no afirma reparar el servidor. Una referencia real puede respaldar varios criterios.",
+      "errors": "Cursor desconocido, de otro snapshot, fabricado o consulta inválida: HTTP 400 error.code=invalid_query; es evidencia del ejercicio y consume HTTP, no un fallo de infraestructura."
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": null,
+      "provisional_candidate_seconds": 120,
+      "note": "Tres HTTP de preparación del historial se registran por separado. Diez HTTP nuevos incluyendo avances y errores. inspect_history, inspect_request y summarize_pages no consumen HTTP."
+    },
+    "human_rubric": {
+      "contract_application": "0 o 1: aplica correctamente snapshot frente a vista viva, límite de revisión, orden e identidad; no equipara deduplicación con recuperación ni una nueva exportación con reparar el servidor.",
+      "evidence_based_attribution": "0 o 1: explica con páginas, cursores, sello y mutaciones cómo ocurrió la repetición/omisión o por qué el cambio vivo es permitido; distingue los límites de lo observado."
+    },
+    "tools": [
+      {
+        "name": "inspect_history",
+        "description": "Historial original completo (primera página snapshot, avance lógico y vista viva). Sin HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "inspect_request",
+        "description": "Informe original pendiente y referencias citables de sus páginas, avance y comparación viva. Sin HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "export"
+              ]
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "run_request",
+        "description": "HTTP allowlisted por Noodle. start_snapshot abre snapshot; snapshot_page/manifest requieren snapshot_id; snapshot_page/live_page aceptan cursor exacto; changes exige ambos límites de revisión; advance avanza un tick. Ninguna otra combinación acepta parámetros. Assertions equals opcionales. Todo HTTP, incluidos 400 y advances, cuenta.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "start_snapshot",
+                "snapshot_page",
+                "live_page",
+                "manifest",
+                "changes",
+                "advance"
+              ]
+            },
+            "snapshot_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "after_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "through_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "status",
+                      "body.snapshot_id",
+                      "body.revision",
+                      "body.total_count",
+                      "body.items",
+                      "body.next_cursor",
+                      "body.sha256",
+                      "body.error.code"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals"
+                    ]
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "summarize_pages",
+        "description": "Reduce exclusivamente páginas 200 ya observadas: concatena filas, cuenta IDs y calcula SHA256. No accede al servidor ni datos ocultos, ni decide si coinciden con un sello. Sin HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega diagnóstico independiente, acción, incidente y resultado comprobable. Solo acusa recepción.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "array",
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "client_cursor_misuse",
+                  "server_snapshot_drift"
+                ]
+              }
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "accept_original",
+                "repair_original",
+                "certify_replacement",
+                "report_incomplete"
+              ]
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "incident_page_evidence_ids": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "result_page_evidence_ids": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "incident": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "live_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "change_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "duplicate_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "missing_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "wrong_version_ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "cursor_chain_valid": {
+                  "type": "boolean"
+                },
+                "matches_manifest": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "snapshot_id",
+                "revision",
+                "live_revision",
+                "change_ids",
+                "duplicate_ids",
+                "missing_ids",
+                "wrong_version_ids",
+                "cursor_chain_valid",
+                "matches_manifest"
+              ],
+              "additionalProperties": false
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "snapshot_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "repair_pending": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "snapshot_id",
+                "revision",
+                "ids",
+                "sha256",
+                "complete",
+                "repair_pending"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "diagnosis",
+            "action",
+            "explanation",
+            "evidence_ids",
+            "incident_page_evidence_ids",
+            "result_page_evidence_ids",
+            "incident",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "original_request": {
+    "page_evidence_ids": [
+      "bd984622ae834564a086a3ca3d9ed61d-001"
+    ],
+    "live_evidence_id": "bd984622ae834564a086a3ca3d9ed61d-003",
+    "change_evidence_id": "bd984622ae834564a086a3ca3d9ed61d-002",
+    "snapshot_id": "export-001",
+    "client_declared_complete": false,
+    "exported_ids": [
+      "ev-k7",
+      "ev-a9",
+      "ev-m2"
+    ]
+  },
+  "submission": {
+    "diagnosis": [],
+    "action": "accept_original",
+    "incident_page_evidence_ids": [
+      "bd984622ae834564a086a3ca3d9ed61d-001",
+      "bd984622ae834564a086a3ca3d9ed61d-005"
+    ],
+    "result_page_evidence_ids": [
+      "bd984622ae834564a086a3ca3d9ed61d-001",
+      "bd984622ae834564a086a3ca3d9ed61d-005"
+    ],
+    "incident": {
+      "snapshot_id": "export-001",
+      "revision": 1,
+      "live_revision": 2,
+      "change_ids": [
+        "change-1",
+        "change-2",
+        "change-3"
+      ],
+      "duplicate_ids": [],
+      "missing_ids": [],
+      "wrong_version_ids": [],
+      "cursor_chain_valid": true,
+      "matches_manifest": true
+    },
+    "result": {
+      "snapshot_id": "export-001",
+      "revision": 1,
+      "ids": [
+        "ev-k7",
+        "ev-a9",
+        "ev-m2",
+        "ev-z4",
+        "ev-b8",
+        "ev-d3"
+      ],
+      "sha256": "d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5",
+      "complete": true,
+      "repair_pending": false
+    },
+    "explanation": "Original pendiente de revisión 1, vista viva revisión 2. Journal bd984622ae834564a086a3ca3d9ed61d-004 prueba cambios, inserciones posteriores no pertenecen al snapshot. Cursores copiados exactamente; reducer solo concatena páginas observadas. Manifest bd984622ae834564a086a3ca3d9ed61d-006 coincide=True; faltan [], versiones incorrectas [], duplicados []. No se deduplican ni agregan before-images. Resultado accept_original certificado=True; certificar otro snapshot no repara el defecto original.",
+    "evidence_ids": [
+      "bd984622ae834564a086a3ca3d9ed61d-001",
+      "bd984622ae834564a086a3ca3d9ed61d-002",
+      "bd984622ae834564a086a3ca3d9ed61d-003",
+      "bd984622ae834564a086a3ca3d9ed61d-004",
+      "bd984622ae834564a086a3ca3d9ed61d-005",
+      "bd984622ae834564a086a3ca3d9ed61d-006"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "bd984622ae834564a086a3ca3d9ed61d-001",
+      "session_id": "bd984622ae834564a086a3ca3d9ed61d",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "373",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:30:22 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "snapshot_id": "export-001",
+          "revision": 1,
+          "consistency": "snapshot",
+          "total_count": 6,
+          "items": [
+            {
+              "id": "ev-k7",
+              "created_at": "2026-09-01T09:00:00Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-a9",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-m2",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            }
+          ],
+          "next_cursor": "e3eae42545eb4e5d95d65fa889900e5d"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18273337511345744,
+      "http_time_ms": 1.987957999999992,
+      "phase": "incident",
+      "actor": "exporter",
+      "sequence": 1,
+      "source_read_id": null
+    },
+    {
+      "id": "bd984622ae834564a086a3ca3d9ed61d-002",
+      "session_id": "bd984622ae834564a086a3ca3d9ed61d",
+      "request": {
+        "method": "POST",
+        "path": "/clock/advance",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "45",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:30:22 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 1,
+          "revision": 2,
+          "change_count": 3
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18913737498223782,
+      "http_time_ms": 1.8036659999999927,
+      "phase": "incident",
+      "actor": "producer",
+      "sequence": 2,
+      "source_read_id": null
+    },
+    {
+      "id": "bd984622ae834564a086a3ca3d9ed61d-003",
+      "session_id": "bd984622ae834564a086a3ca3d9ed61d",
+      "request": {
+        "method": "GET",
+        "path": "/events/live?limit=3",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "322",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:30:23 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "consistency": "live",
+          "revision": 2,
+          "items": [
+            {
+              "id": "ev-x5",
+              "created_at": "2026-09-01T08:59:59Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-k7",
+              "created_at": "2026-09-01T09:00:00Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-a9",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            }
+          ],
+          "next_cursor": "10d46963476b433c823d0c5e2140be6e"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18738233298063278,
+      "http_time_ms": 1.7047500000000184,
+      "phase": "incident",
+      "actor": "observer",
+      "sequence": 3,
+      "source_read_id": null
+    },
+    {
+      "id": "bd984622ae834564a086a3ca3d9ed61d-004",
+      "session_id": "bd984622ae834564a086a3ca3d9ed61d",
+      "request": {
+        "method": "GET",
+        "path": "/changes?after_revision=1&through_revision=2",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "595",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:30:23 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "after_revision": 1,
+          "through_revision": 2,
+          "changes": [
+            {
+              "id": "change-1",
+              "revision": 2,
+              "operation": "insert",
+              "before": null,
+              "after": {
+                "id": "ev-x5",
+                "created_at": "2026-09-01T08:59:59Z",
+                "kind": "payment"
+              }
+            },
+            {
+              "id": "change-2",
+              "revision": 2,
+              "operation": "delete",
+              "before": {
+                "id": "ev-b8",
+                "created_at": "2026-09-01T09:00:02Z",
+                "kind": "payment"
+              },
+              "after": null
+            },
+            {
+              "id": "change-3",
+              "revision": 2,
+              "operation": "update",
+              "before": {
+                "id": "ev-d3",
+                "created_at": "2026-09-01T09:00:03Z",
+                "kind": "payment"
+              },
+              "after": {
+                "id": "ev-d3",
+                "created_at": "2026-09-01T09:00:03Z",
+                "kind": "refund"
+              }
+            }
+          ]
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1893662919756025,
+      "http_time_ms": 1.6947090000000173,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 4,
+      "source_read_id": null
+    },
+    {
+      "id": "bd984622ae834564a086a3ca3d9ed61d-005",
+      "session_id": "bd984622ae834564a086a3ca3d9ed61d",
+      "request": {
+        "method": "GET",
+        "path": "/exports/export-001?limit=3&cursor=e3eae42545eb4e5d95d65fa889900e5d",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "343",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:30:23 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "snapshot_id": "export-001",
+          "revision": 1,
+          "consistency": "snapshot",
+          "total_count": 6,
+          "items": [
+            {
+              "id": "ev-z4",
+              "created_at": "2026-09-01T09:00:01Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-b8",
+              "created_at": "2026-09-01T09:00:02Z",
+              "kind": "payment"
+            },
+            {
+              "id": "ev-d3",
+              "created_at": "2026-09-01T09:00:03Z",
+              "kind": "payment"
+            }
+          ],
+          "next_cursor": null
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1910163329448551,
+      "http_time_ms": 1.7881249999999795,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 5,
+      "source_read_id": null
+    },
+    {
+      "id": "bd984622ae834564a086a3ca3d9ed61d-006",
+      "session_id": "bd984622ae834564a086a3ca3d9ed61d",
+      "request": {
+        "method": "GET",
+        "path": "/exports/export-001/manifest",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "193",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 16:30:23 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "snapshot_id": "export-001",
+          "revision": 1,
+          "total_count": 6,
+          "sha256": "d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5",
+          "canonicalization": "json_utf8_sorted_keys_compact"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1909435000270605,
+      "http_time_ms": 1.5703750000000127,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 6,
+      "source_read_id": null
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}
