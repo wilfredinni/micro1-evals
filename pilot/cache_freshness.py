@@ -73,9 +73,10 @@ def serve_cache(variant):
                         return 200, {"id": ITEM, **{k: state[k] for k in ("version", "value_cents", "now")}}
                     parts = urlsplit(self.path)
                     query = parse_qs(parts.query, keep_blank_values=True)
-                    if parts.path != CACHE or parts.fragment or set(query) != {"mode"} or len(query["mode"]) != 1 or query["mode"][0] not in ("default", "revalidate", "cache_only"):
+                    modes = query.get("mode", ["default"])
+                    if parts.path != CACHE or parts.fragment or set(query) - {"mode"} or len(modes) != 1 or modes[0] not in ("default", "revalidate", "cache_only"):
                         return 400, {"error": {"code": "invalid_cache_query"}}
-                    mode = query["mode"][0]
+                    mode = modes[0]
                     cached = state["cache"]
                     if mode == "cache_only":
                         return (404, {"error": {"code": "cache_empty"}}) if cached is None else (200, cache_body(cached, state["now"], "cache_only"))

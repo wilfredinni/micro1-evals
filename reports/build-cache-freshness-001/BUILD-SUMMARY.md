@@ -118,3 +118,42 @@ Coordinator requested staged and inspected delivery rather than a builder commit
 because an independent builder's commit authorization was rejected by automatic
 review. This builder has not attempted a commit; the coordinator will materialize
 any authorized local commit in its context. No merge, rebase, tag or push ran.
+
+## Independent review correction: omitted cache mode (P2)
+
+Initial delivery was committed by the coordinator as
+`3e1ab1730605abaa3504ba9c3fd5a32885b18d76`. The independent reviewer found that the
+public contract permits omitted mode, while the raw HTTP handler rejected
+`GET /cache/cache-item-001` with 400. The adapter always adds mode explicitly,
+which concealed this contract mismatch from the earlier reference runs.
+
+The handler now treats an absent mode as default, while retaining rejection of
+unknown query keys, duplicate modes and invalid mode values. No public schema,
+scoring, shared runner or dependency changes were needed. A new test uses direct
+urllib HTTP rather than the adapter/request helper and compares omitted mode
+with explicit default on fresh servers: empty entry load, age-4 hit after origin
+publication, read-only state preservation, and age-5 expiration refresh.
+Existing raw HTTP tests still verify rejection without mutation for duplicate
+modes and unknown query keys.
+
+`review-fix-001/reproduction-test.log` preserves the failing pre-fix 400. It also
+contains a secondary comparison IndexError from the initial subTest wrapper;
+the wrapper was removed so an HTTP failure now stops that test directly. Earlier
+build evidence and hashes remain untouched as historical snapshots.
+
+Validation commands used Python 3.13.18 and the same absolute in-worktree TMPDIR:
+
+```sh
+TMPDIR="$PWD/runs/tmp-cache_freshness" /opt/homebrew/bin/python3.13 -m unittest tests.test_cache_freshness -v
+TMPDIR="$PWD/runs/tmp-cache_freshness" /opt/homebrew/bin/python3.13 -m pilot validate --task cache_freshness --output reports/build-cache-freshness-001/review-fix-001/references
+```
+
+`review-fix-001/tests.log`: 8 tests passed in 55.108 seconds.
+`review-fix-001/references/validation.json`: all 79 reference checks passed;
+six public solutions remain A3/A3/B4/B3/C3/C2 HTTP, 8/8 automatic, human pending,
+0 model calls. Raw and parsed real Noodle evidence and controls are retained in
+the new reference directory. `review-fix-001/source-sha256.json` identifies the
+updated files; the initial delivery hash manifest remains unchanged.
+
+The correction is staged and inspected for the coordinator. No builder commit
+was attempted, and no models or unrelated global suite were run.

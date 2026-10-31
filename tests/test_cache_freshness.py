@@ -51,6 +51,39 @@ class CacheTests(unittest.TestCase):
             self.assertEqual(report["termination"]["resource"], "http_requests")
             self.assertEqual(session.controls["after"]["state"]["now"], 3)
 
+    def test_raw_http_omitted_mode_matches_default(self):
+        observations = []
+        for cache_path in (CACHE, CACHE + "?mode=default"):
+            with serve_cache("C") as url:
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+                def raw(path, method="GET", body=None):
+                    data = None if body is None else json.dumps(body).encode()
+                    req = urllib.request.Request(url + path, data, {"Content-Type":"application/json"}, method=method)
+                    with opener.open(req, timeout=5) as response:
+                        self.assertEqual(response.status, 200)
+                        return json.load(response)
+
+                first = raw(cache_path)
+                self.assertEqual(first["cache_status"], "miss")
+                self.assertEqual(first["cached_at"], 0)
+                raw("/clock/advance", "POST", {"ticks":4})
+                raw(ORIGIN, "PUT", {"value_cents":1400})
+                hit = raw(cache_path)
+                self.assertEqual((hit["version"], hit["age_ticks"], hit["cache_status"]), (1, 4, "hit"))
+                before = (raw("/clock"), raw(ORIGIN), raw(CACHE + "?mode=cache_only"))
+                repeated = raw(cache_path)
+                after = (raw("/clock"), raw(ORIGIN), raw(CACHE + "?mode=cache_only"))
+                self.assertEqual(before, after)
+                self.assertEqual(hit, repeated)
+                raw("/clock/advance", "POST", {"ticks":1})
+                expired = raw(cache_path)
+                self.assertEqual((expired["version"], expired["age_ticks"], expired["cache_status"]), (2, 0, "miss"))
+                self.assertEqual(raw("/clock"), {"now":5})
+                self.assertEqual(raw(ORIGIN)["value_cents"], 1400)
+                observations.append((first, hit, before, expired))
+        self.assertEqual(observations[0], observations[1])
+
     def test_http_trust_boundaries_and_no_change_on_error(self):
         with tempfile.TemporaryDirectory() as directory, serve_cache("C") as url:
             session = CacheSession("C", url, Path(directory) / "session")
