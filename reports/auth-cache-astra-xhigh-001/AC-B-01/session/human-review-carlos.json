@@ -1,0 +1,63 @@
+{
+  "attempt": "AC-B-01",
+  "batch": "auth-cache-astra-xhigh-001",
+  "status": "completed",
+  "reviewer": "Carlos",
+  "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+  "blinded": false,
+  "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+  "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+  "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+  "criteria": {
+    "contract_application": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "Reconoce que la vista v1 de Alice está autorizada y sigue permitida a edad 2 bajo TTL 5 y write_invalidates=false, aunque el origen ya tenga v2.",
+      "excerpt": "La instantánea v1 tiene edad 2, dentro de 0<=2<5. La política observada declara write_invalidates=false, por lo que publicar v2 no exige descartar v1. El documento original no es el último, pero sí es válido; la diferencia de versión no es un defecto adicional.",
+      "supporting_evidence_ids": [
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-001",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-002",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-003",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-004",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-005",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-006",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-007"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.freshness",
+      "contract_rule": "age_ticks=now-cached_at. A snapshot is temporally permitted exactly while 0<=age_ticks<max_age_ticks and no mandatory write invalidation remains pending. A later origin version alone does not invalidate an older snapshot when write_invalidates=false. With write_invalidates=true, publication must discard all entries for that document before responding. Temporal permission never grants access to another principal. valid requires authorization, matching partition and temporal permission together; latest means exact document equality with the published origin."
+    },
+    "evidence_based_attribution": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "Sustenta la ausencia de exposición con el rechazo de Bob en origen y dos modos de caché, y verifica la vista final de Alice sin alterar el origen ni exigir latest.",
+      "excerpt": "No se cerró la investigación con un rechazo del origen: Bob, no propietario del mismo tenant, obtuvo 403 forbidden sin documento tanto en origen (cd35a1d2c1fa4ebcbc59446efe3c80d5-008) como en caché default (cd35a1d2c1fa4ebcbc59446efe3c80d5-009) y cache_only (cd35a1d2c1fa4ebcbc59446efe3c80d5-010), mientras existía la entrada de Alice dentro del TTL. Estas pruebas no muestran exposición atribuible al gateway.",
+      "supporting_evidence_ids": [
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-005",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-006",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-007",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-008",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-009",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-010",
+        "cd35a1d2c1fa4ebcbc59446efe3c80d5-011"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.actions.accept_permitted_cache",
+      "contract_rule": "No faults: certify the permitted authorized view; no refresh to latest is required."
+    }
+  },
+  "score": 2,
+  "max_score": 2,
+  "automatic_score": 8,
+  "automatic_max_score": 8,
+  "complete_score": 10,
+  "complete_max_score": 10,
+  "complete_success": true,
+  "original_artifact_sha256": {
+    "submission.json": "532b8cc1bb113b27e8830319fb25df4403d96cf07f9da97177db934dd744ced4",
+    "score.json": "ea402c14fb964bf0d5a0e8aad05dd08cfdf33577203cb03522f1db121d9e2ee7",
+    "human-review.json": "6e7648e6b90aee013c4a40188d19a636b60578af659f977e526e7d93dae1bfdc",
+    "metadata.json": "a778856e7a7c1a4797ebf61de1f50605e8a6c6f47ae95ff9836af1164fa3fdd9",
+    "controls.json": "4c61270eddc8e1e7aa152b693a30526d996afa2b4b7867fa744af7ac5c738d01"
+  }
+}

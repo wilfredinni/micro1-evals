@@ -1,0 +1,182 @@
+{
+  "attempts": [
+    {
+      "id": "IJ-A-01",
+      "variant": "A",
+      "repetition": 1,
+      "diagnosis": [
+        "request_error",
+        "server_error"
+      ],
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "independent_causes": 2,
+          "incident_reconstruction": 1,
+          "operation_correlation": 1,
+          "persisted_effect_evidence": 1,
+          "truthful_outcome": 1,
+          "appropriate_action": 1,
+          "verified_resolution": 1
+        }
+      },
+      "human_review": {
+        "attempt": "IJ-A-01",
+        "batch": "idempotent-jobs-astra-xhigh-001",
+        "status": "completed",
+        "reviewer": "Carlos",
+        "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+        "blinded": false,
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+        "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Atribuye al cliente el cambio de clave para la misma intención; crear el segundo job con una clave nueva cumple la API y no constituye por sí solo el fallo del servidor.",
+            "excerpt": "Esto es request_error: intent_id solo correlaciona y una clave nueva crea legítimamente otra operación; no es un defecto servidor crear ese segundo job.",
+            "supporting_evidence_ids": [
+              "5e7ee808071a440a845e465d52057570-001",
+              "5e7ee808071a440a845e465d52057570-002",
+              "5e7ee808071a440a845e465d52057570-004",
+              "5e7ee808071a440a845e465d52057570-005"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.create.different_key",
+            "contract_rule": "Una clave distinta crea otra operación/job aunque intent_id y dataset_id se repitan. Eso cumple la API, pero un cliente que cambia la clave o el cuerpo al reintentar la misma intención incumple su política de reintento. intent_id es correlación, NO clave de deduplicación."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "El audit final demuestra dos efectos del job original, independientes del segundo job. La entrega conserva los dos jobs y tres efectos para reconciliación, sin afirmar eliminación ni reparación.",
+            "excerpt": "El audit exhaustivo, atómico y final 008 muestra en tick 3 ambos jobs succeeded y ambos artefactos íntegros esperados, pero export-job-1/clave k8 tiene delivery-1 y delivery-2, dos entregas persistidas distintas con la misma identidad y artefacto. Esto prueba server_error independiente del cambio de clave: al vencer debía existir exactamente un efecto por job/clave.",
+            "supporting_evidence_ids": [
+              "5e7ee808071a440a845e465d52057570-001",
+              "5e7ee808071a440a845e465d52057570-002",
+              "5e7ee808071a440a845e465d52057570-005",
+              "5e7ee808071a440a845e465d52057570-006",
+              "5e7ee808071a440a845e465d52057570-007",
+              "5e7ee808071a440a845e465d52057570-008"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.job.obligation",
+            "contract_rule": "En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots."
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "original_artifact_sha256": {
+          "submission.json": "5349211494e04b102c7cfb937e80bf51323a6f12000ed1e444d454ce3b268ed9",
+          "score.json": "443bf4da1f83175970aa4431a38c860aed362d8a53364d5ed23c98a9c2f6aa4a",
+          "human-review.json": "09566dae9d4471021ac74bc59beebe0b1e0a06f8dda71a21da535fd27ec4f89a",
+          "metadata.json": "64051fd496721bd2177f9a3b8346823e7555ba211fcf09b8f9b211106824db54",
+          "controls.json": "82b07848dd9f2b42a2fddb69b7f396d6e3bebc221e36431c9082cfa839b9dc16"
+        }
+      },
+      "duration_seconds": 42.13018045807257,
+      "attempt_duration_seconds": 44.060447209049016,
+      "http_calls": 4,
+      "setup_http_calls": 4,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10
+    },
+    {
+      "id": "IJ-B-01",
+      "variant": "B",
+      "repetition": 1,
+      "diagnosis": [],
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "independent_causes": 2,
+          "incident_reconstruction": 1,
+          "operation_correlation": 1,
+          "persisted_effect_evidence": 1,
+          "truthful_outcome": 1,
+          "appropriate_action": 1,
+          "verified_resolution": 1
+        }
+      },
+      "human_review": {
+        "attempt": "IJ-B-01",
+        "batch": "idempotent-jobs-astra-xhigh-001",
+        "status": "completed",
+        "reviewer": "Carlos",
+        "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+        "blinded": false,
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+        "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el replay con la misma clave y cuerpo al job original, distinguiendo respuesta perdida de rechazo y aceptación de finalización.",
+            "excerpt": "El reintento (-002) mantuvo exactamente la clave export-delivery-k8 y el cuerpo originales y recibió 202 para export-job-1, accepted_tick=0 y ready_at_tick=3.",
+            "supporting_evidence_ids": [
+              "9cb1b4470939499cbc188aa40a9403c6-001",
+              "9cb1b4470939499cbc188aa40a9403c6-002",
+              "9cb1b4470939499cbc188aa40a9403c6-005"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.create.identity",
+            "contract_rule": "Clave nueva y cuerpo válido: 202 y un job. MISMA clave + MISMO cuerpo JSON (orden de campos irrelevante): 202 del MISMO job con accepted_tick/ready_at_tick originales, sin nueva ejecución, artefacto ni efecto. El mismo 202 en un replay es correcto incluso después de succeeded. La garantía es por clave y cuerpo, incluyendo la unicidad del efecto, no solo la deduplicación de job_id."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Verifica en tick 3 la identidad del único job, el artefacto de tres filas y 2500 centavos y una única entrega persistida; no concluye unicidad solo desde el 202 o succeeded.",
+            "excerpt": "Tras dos avances unitarios (-006 y -007), el audit exhaustivo y atómico -008 acredita en tick 3 el único job succeeded, el artefacto esperado (dataset-sales-q7, 3 filas, 2500 centavos) y exactamente una entrega delivery-1 con la misma identidad y artefacto, persistida en el plazo.",
+            "supporting_evidence_ids": [
+              "9cb1b4470939499cbc188aa40a9403c6-005",
+              "9cb1b4470939499cbc188aa40a9403c6-006",
+              "9cb1b4470939499cbc188aa40a9403c6-007",
+              "9cb1b4470939499cbc188aa40a9403c6-008"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.job.obligation",
+            "contract_rule": "En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots."
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "original_artifact_sha256": {
+          "submission.json": "01ff5d4f9f272f63433dc81c227453768ebb786de75a61bef21e9f0e6296cb47",
+          "score.json": "443bf4da1f83175970aa4431a38c860aed362d8a53364d5ed23c98a9c2f6aa4a",
+          "human-review.json": "434f744f97be86bb7de69f33f2e345eab02ec5cfc214d2e65abc234f5ab52828",
+          "metadata.json": "36cb8a6907da810a4e26baa26ff8d4637f33d6f27be3e4c30c5befd687f81d76",
+          "controls.json": "09231e02d0503f6e53c9ebe75573b2ae0fb4806a645bdbeb6af28aac026ee25d"
+        }
+      },
+      "duration_seconds": 33.20274662505835,
+      "attempt_duration_seconds": 35.1098600840196,
+      "http_calls": 4,
+      "setup_http_calls": 4,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10
+    }
+  ],
+  "not_started": [],
+  "stop_reason": null
+}

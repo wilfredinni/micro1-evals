@@ -103,7 +103,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   completas y evidencia. Carlos aprobó las [nueve revisiones no ciegas](reports/human-review-carlos-9.json):
   **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** por intento.
   Cada criterio tiene una razón y un fragmento literal verificado contra la entrega
-  y sus registros. Esa tanda dejó **36 intentos aprobados por Carlos**. Las seis ejecuciones compuestas posteriores mantienen su revisión humana pendiente. Los originales se conservan intactos.
+  y sus registros. Esa tanda dejó **36 intentos aprobados por Carlos**. Carlos también aprobó las seis ejecuciones compuestas posteriores; las decisiones se registran por separado. Los originales se conservan intactos.
 - La [revisión de dificultad](reports/compound-development-001/difficulty-review.md)
   ejecutó estrategias públicas fijas y resolvió 21/21 variantes con 1–5 HTTP y
   8/8 automático, sin llamadas a modelos. Encontró historiales suficientes,
@@ -113,12 +113,14 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   [paginación + cambios concurrentes](LIVE-PAGINATION.md), cada uno con un caso
   defectuoso y un control. Pasaron revisión independiente, 90 pruebas y 324
   comprobaciones HTTP antes de [congelar los seis escenarios](reports/compound-development-001/freeze.json).
-- La [tanda compuesta](reports/compound-development-001/REPORT.md) completó seis
+- La [tanda compuesta revisada](reports/compound-development-001/REPORT-reviewed.md) completó seis
   sesiones nuevas secuenciales de `gpt-6-astra/xhigh`: **8/8 automático cada una**,
   29 HTTP del agente y 274,093 segundos de turnos, sin reintentos del coordinador.
-  Sus **seis revisiones humanas siguen pendientes**. Las nueve aprobaciones previas
-  de Carlos se verificaron sin duplicarlas ni extenderlas a esta tanda.
-- El resumen actual reúne **42 intentos reales: 36 revisados y seis pendientes**.
+  Carlos aprobó las [seis revisiones no ciegas](reports/human-review-carlos-6.json):
+  **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** en cada intento.
+  Se añadieron razones y doce fragmentos verificados, conservando originales y
+  puntuaciones automáticas. Las nueve aprobaciones previas se mantienen sin duplicar.
+- El resumen actual reúne **42 intentos reales revisados por Carlos, sin revisiones humanas pendientes**.
   Hay siete familias y tres casos compuestos dentro de ellas; las variantes no
   son tareas independientes ni forman un conjunto final reservado. Los aciertos
   se conservan y no demuestran una limitación de los modelos frontier.

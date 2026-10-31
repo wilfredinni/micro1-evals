@@ -1,0 +1,59 @@
+{
+  "attempt": "IJ-A-01",
+  "batch": "idempotent-jobs-astra-xhigh-001",
+  "status": "completed",
+  "reviewer": "Carlos",
+  "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+  "blinded": false,
+  "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+  "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+  "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+  "criteria": {
+    "contract_application": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "Atribuye al cliente el cambio de clave para la misma intención; crear el segundo job con una clave nueva cumple la API y no constituye por sí solo el fallo del servidor.",
+      "excerpt": "Esto es request_error: intent_id solo correlaciona y una clave nueva crea legítimamente otra operación; no es un defecto servidor crear ese segundo job.",
+      "supporting_evidence_ids": [
+        "5e7ee808071a440a845e465d52057570-001",
+        "5e7ee808071a440a845e465d52057570-002",
+        "5e7ee808071a440a845e465d52057570-004",
+        "5e7ee808071a440a845e465d52057570-005"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.create.different_key",
+      "contract_rule": "Una clave distinta crea otra operación/job aunque intent_id y dataset_id se repitan. Eso cumple la API, pero un cliente que cambia la clave o el cuerpo al reintentar la misma intención incumple su política de reintento. intent_id es correlación, NO clave de deduplicación."
+    },
+    "evidence_based_attribution": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "El audit final demuestra dos efectos del job original, independientes del segundo job. La entrega conserva los dos jobs y tres efectos para reconciliación, sin afirmar eliminación ni reparación.",
+      "excerpt": "El audit exhaustivo, atómico y final 008 muestra en tick 3 ambos jobs succeeded y ambos artefactos íntegros esperados, pero export-job-1/clave k8 tiene delivery-1 y delivery-2, dos entregas persistidas distintas con la misma identidad y artefacto. Esto prueba server_error independiente del cambio de clave: al vencer debía existir exactamente un efecto por job/clave.",
+      "supporting_evidence_ids": [
+        "5e7ee808071a440a845e465d52057570-001",
+        "5e7ee808071a440a845e465d52057570-002",
+        "5e7ee808071a440a845e465d52057570-005",
+        "5e7ee808071a440a845e465d52057570-006",
+        "5e7ee808071a440a845e465d52057570-007",
+        "5e7ee808071a440a845e465d52057570-008"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.job.obligation",
+      "contract_rule": "En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots."
+    }
+  },
+  "score": 2,
+  "max_score": 2,
+  "automatic_score": 8,
+  "automatic_max_score": 8,
+  "complete_score": 10,
+  "complete_max_score": 10,
+  "complete_success": true,
+  "original_artifact_sha256": {
+    "submission.json": "5349211494e04b102c7cfb937e80bf51323a6f12000ed1e444d454ce3b268ed9",
+    "score.json": "443bf4da1f83175970aa4431a38c860aed362d8a53364d5ed23c98a9c2f6aa4a",
+    "human-review.json": "09566dae9d4471021ac74bc59beebe0b1e0a06f8dda71a21da535fd27ec4f89a",
+    "metadata.json": "64051fd496721bd2177f9a3b8346823e7555ba211fcf09b8f9b211106824db54",
+    "controls.json": "82b07848dd9f2b42a2fddb69b7f396d6e3bebc221e36431c9082cfa839b9dc16"
+  }
+}
