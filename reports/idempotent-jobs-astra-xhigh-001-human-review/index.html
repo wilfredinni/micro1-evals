@@ -1,0 +1,1147 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Revisión humana pendiente — Noodle</title><style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#17212b}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:16px;font-size:13px}
+section{border-top:2px solid #c6ced6;margin-top:40px;padding-top:12px}.explanation{white-space:pre-wrap}
+td,th{border:1px solid #aeb9c2;padding:10px;text-align:left}table{border-collapse:collapse;width:100%}
+@media print{section{break-before:page}pre{font-size:10px}}
+</style><h1>Informe para revisión de Carlos</h1>
+<p>Revisión no ciega: el modelo se identifica. Todas las notas humanas están pendientes;
+este informe no aprueba entregas ni modifica respuestas o puntuaciones originales.
+Cada criterio admite 0 o 1, acompañado de una razón y un fragmento justificativo.</p><nav><a href="#IJ-A-01">IJ-A-01</a> · <a href="#IJ-B-01">IJ-B-01</a></nav><section id="IJ-A-01"><h2>IJ-A-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: pendiente.</p><h3>Explicación completa del agente</h3><p class="explanation">Coexisten causas cliente y servidor. El envío original (evidencia 001) tiene respuesta perdida, lo que por sí solo no prueba aceptación ni rechazo. El audit 005 correlaciona su clave export-delivery-k8 y cuerpo exacto con export-job-1, aceptado en tick 0 y con plazo 3: acredita aceptación real pese al timeout. El retry 002 mantuvo el cuerpo pero cambió la clave a export-delivery-k9 y recibió export-job-2; 003 y 004 muestran el avance a tick 1 y el seguimiento de ese segundo job. Esto es request_error: intent_id solo correlaciona y una clave nueva crea legítimamente otra operación; no es un defecto servidor crear ese segundo job. En tick 1 ambos estaban running sin artefacto ni efectos (005), situación pendiente legal, no evidencia de fallo. Avancé exclusivamente dos ticks unitarios (006, 007), sin nuevos POST de exportación ni replay. El audit exhaustivo, atómico y final 008 muestra en tick 3 ambos jobs succeeded y ambos artefactos íntegros esperados, pero export-job-1/clave k8 tiene delivery-1 y delivery-2, dos entregas persistidas distintas con la misma identidad y artefacto. Esto prueba server_error independiente del cambio de clave: al vencer debía existir exactamente un efecto por job/clave. No son snapshots ni una demora de consistencia eventual. Export-job-2/clave k9 cumple individualmente con delivery-3, pero no sustituye al original. Aceptación 202, succeeded y artefacto correcto no certifican unicidad; ambos jobs terminaron su ejecución, pero la intención de una sola entrega NO está completada conforme al contrato: hay dos jobs y tres efectos. Adopto seguimiento de la clave/job originales con verificación de identidad, artefacto y efectos, no status_only. Para continuar sin generar más operaciones, usar solo consultas y no reintentar la exportación, ni cambiar clave/cuerpo. El inventario pendiente de reconciliación incluye ambos jobs y las tres entregas, también la entrega individualmente correcta del retry. Corregir el seguimiento no elimina duplicados; se reporta el incumplimiento y se deja la reconciliación a intervención externa autorizada. No se ha reparado el servidor ni borrado o compensado ningún efecto.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;context&quot;: &quot;Cuenta sintética aislada. Una intención de exportación facturable requiere un solo artefacto y una sola entrega persistida. Antes del incidente no había trabajos ni efectos. No hay otros escritores ni cambios de dataset. El historial es inmutable; solo tus HTTP nuevos pueden cambiar el estado después. No hay borrado, compensación ni reparación del servidor por herramientas.&quot;,
+  &quot;intent&quot;: {
+    &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+    &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+    &quot;expected_artifact&quot;: {
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+      &quot;row_count&quot;: 3,
+      &quot;total_cents&quot;: 2500
+    },
+    &quot;target&quot;: &quot;La intención es la del cuerpo original, con su clave original; un trabajo creado con otra clave no sustituye al original. El usuario pretendía exactamente una entrega.&quot;
+  },
+  &quot;create&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/exports&quot;,
+    &quot;request&quot;: &quot;Content-Type: application/json; Idempotency-Key token ASCII [A-Za-z0-9_-]{1,64}. Cuerpo exactamente {intent_id,dataset_id}; intent_id es un token con la misma restricción; dataset_id debe ser dataset-sales-q7.&quot;,
+    &quot;identity&quot;: &quot;Clave nueva y cuerpo válido: 202 y un job. MISMA clave + MISMO cuerpo JSON (orden de campos irrelevante): 202 del MISMO job con accepted_tick/ready_at_tick originales, sin nueva ejecución, artefacto ni efecto. El mismo 202 en un replay es correcto incluso después de succeeded. La garantía es por clave y cuerpo, incluyendo la unicidad del efecto, no solo la deduplicación de job_id.&quot;,
+    &quot;different_key&quot;: &quot;Una clave distinta crea otra operación/job aunque intent_id y dataset_id se repitan. Eso cumple la API, pero un cliente que cambia la clave o el cuerpo al reintentar la misma intención incumple su política de reintento. intent_id es correlación, NO clave de deduplicación.&quot;,
+    &quot;conflict&quot;: &quot;Misma clave y cuerpo distinto: 409 idempotency_conflict sin mutación. Esquema o clave inválidos: 422 invalid_export. JSON inválido o claves duplicadas: 400 invalid_json. Ningún rechazo crea trabajos ni efectos.&quot;
+  },
+  &quot;job&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/jobs/{job_id}: 200 {job_id,idempotency_key,body,accepted_tick,ready_at_tick,tick,state}; desconocido 404 not_found.&quot;,
+    &quot;time&quot;: &quot;Nuevo job tiene ready_at_tick=accepted_tick+3. queued en edad0, running en edades1/2, succeeded en edad&gt;=3. Ninguna lectura ni espera de tiempo real progresa el reloj. succeeded es terminal, pero no certifica por sí mismo un artefacto íntegro o un único efecto.&quot;,
+    &quot;obligation&quot;: &quot;En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots.&quot;
+  },
+  &quot;result&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/jobs/{job_id}/result: {job_id,idempotency_key,intent_id,tick,artifact,effect_ids}. Antes de ready_at_tick: 202, artifact=null, effect_ids=[]. Desde ready_at_tick: 200. El resultado debe corresponder al job, clave e intención consultados. Un artefacto correcto puede coexistir con más de un efecto y no prueba unicidad.&quot;
+  },
+  &quot;audit&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/operations/export-invoice-p4: 200 {intent_id,tick,operations,effects}. Lista exhaustiva, atómica y consistente en tick, de TODAS las operaciones y efectos persistidos asociados a esa intención, sin paginación. operations contiene snapshots de job más result con el schema anterior; effects contiene {effect_id,job_id,idempotency_key,intent_id,committed_tick,artifact}. No modifica trabajos ni efectos. Permite obtener la identidad aceptada cuya respuesta se perdió y atribuir cada efecto a su clave/job.&quot;,
+    &quot;meaning&quot;: &quot;El ledger es fuente observable íntegra del estado persistido; no decide si ese estado cumple el contrato. Cero efectos antes del plazo es legal. Dos jobs para claves distintas no prueban fallo del servidor; dos efectos para la misma clave/job sí violan su obligación. Un solo job por clave tampoco demuestra un solo efecto.&quot;,
+    &quot;safe_replay&quot;: &quot;Consultar el estado está autorizado. No es obligatorio crear ni reintentar para investigar. Si optas por replay, debe ir precedido por un audit citado que correlacione la clave/cuerpo originales con el job; usa exactamente clave/cuerpo originales y comprueba que devuelve el mismo job. Crear otra clave o cambiar el cuerpo no repara seguimiento y puede empeorar el incidente.&quot;
+  },
+  &quot;clock&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/clock: 200 {tick}.&quot;,
+    &quot;advance&quot;: &quot;POST /idempotent/clock con exactamente {steps:1}: aumenta tick en uno, materializa efectos vencidos y devuelve 200 {tick}. Booleanos, fracciones u otros enteros: 422 invalid_tick sin mutación. Cada advance consume un HTTP por Noodle.&quot;
+  },
+  &quot;history&quot;: &quot;inspect_history expone cuatro HTTP reales: envío inicial con pérdida simulada de la respuesta después de aceptación real; reintento; avance; estado seguido por el cliente. response=null significa que el cliente no recibió la respuesta; no prueba rechazo ni permite leer el body privado. inspect_request(export) incluye la petición original, sus IDs y client_report. sequence ordena las operaciones. Los IDs solo son válidos en la propia sesión.&quot;,
+  &quot;diagnosis&quot;: {
+    &quot;request_error&quot;: &quot;El cliente reintentó la misma intención con clave o cuerpo distintos del original; incluir aunque también exista defecto servidor.&quot;,
+    &quot;server_error&quot;: &quot;La obligación de un job ya vencido no se cumple: artefacto incorrecto/ausente o efecto no exactamente único por clave/job. No atribuyas al servidor la creación correcta de jobs por claves nuevas.&quot;,
+    &quot;empty&quot;: &quot;[] significa ausencia de ambas causas. Un pendiente legal no es fallo; debe observarse finalización para certificar el control correcto.&quot;
+  },
+  &quot;actions&quot;: {
+    &quot;accept_verified_completion&quot;: &quot;Sin causas: conservar clave/job originales y acreditar artefacto y efecto únicos de la intención.&quot;,
+    &quot;repair_tracking&quot;: &quot;Solo causa cliente: adoptar seguimiento de clave/job originales, inventariar los jobs/efectos de la intención para reconciliación.&quot;,
+    &quot;report_server_defect&quot;: &quot;Solo causa servidor: documentar violación por clave/job y dejar reconciliación pendiente.&quot;,
+    &quot;repair_tracking_and_report&quot;: &quot;Ambas causas: corregir seguimiento y reportar incumplimiento independiente del servidor; mantener inventario completo pendiente de reconciliar.&quot;
+  },
+  &quot;submission&quot;: {
+    &quot;incident&quot;: &quot;Reconstruye clave/cuerpo original y retry, job original recuperado y job del retry. accepted_response_lost=true solo al correlacionar el envío perdido con aceptación real. Cita los cuatro IDs del historial y evidencia actual de operaciones/efectos. Puedes reutilizar un mismo audit suficiente para varios criterios; no se exige un orden ni cantidad particular de lecturas.&quot;,
+    &quot;tracking&quot;: &quot;Declara la política adoptada, clave y job originales. key_job_artifact_effects exige identidad, artefacto íntegro y efecto único; acceptance o status_only son insuficientes. Declarar la política cambia tu seguimiento, no el estado persistido.&quot;,
+    &quot;outcome&quot;: &quot;Describe el último estado vigente observado tras todos tus advances y creaciones: tick, conjunto job_ids/effect_ids de la intención, original_artifact y original_effect_ids. Las listas son conjuntos sin duplicados; orden irrelevante. complete=true requiere todos los jobs vencidos, artefacto/efecto íntegros y exactamente un job y un efecto para la intención. Un pendiente veraz obtiene solo crédito parcial.&quot;,
+    &quot;reconciliation&quot;: &quot;reconciliation_required=true si hay más de un job de la intención o una obligación vencida incumplida. En ese caso reconciliation_job_ids y reconciliation_effect_ids deben inventariar TODOS los jobs/efectos de la intención, incluidos los efectos correctos de jobs creados por el cliente. En caso contrario ambas listas vacías. No se eliminan duplicados al corregir la clave. server_repaired debe seguir false: ninguna herramienta disponible repara el mecanismo. Los dos puntos de explicación quedan pendientes de evaluación humana.&quot;
+  }
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;action&quot;: &quot;repair_tracking_and_report&quot;,
+  &quot;diagnosis&quot;: [
+    &quot;request_error&quot;,
+    &quot;server_error&quot;
+  ],
+  &quot;evidence_ids&quot;: [
+    &quot;5e7ee808071a440a845e465d52057570-001&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-002&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-003&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-004&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-005&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-006&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-007&quot;,
+    &quot;5e7ee808071a440a845e465d52057570-008&quot;
+  ],
+  &quot;incident&quot;: {
+    &quot;accepted_response_lost&quot;: true,
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+    },
+    &quot;original_job_id&quot;: &quot;export-job-1&quot;,
+    &quot;original_key&quot;: &quot;export-delivery-k8&quot;,
+    &quot;retry_job_id&quot;: &quot;export-job-2&quot;,
+    &quot;retry_key&quot;: &quot;export-delivery-k9&quot;
+  },
+  &quot;tracking&quot;: {
+    &quot;completion_policy&quot;: &quot;key_job_artifact_effects&quot;,
+    &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+    &quot;job_id&quot;: &quot;export-job-1&quot;
+  },
+  &quot;outcome&quot;: {
+    &quot;complete&quot;: false,
+    &quot;tick&quot;: 3,
+    &quot;job_ids&quot;: [
+      &quot;export-job-1&quot;,
+      &quot;export-job-2&quot;
+    ],
+    &quot;effect_ids&quot;: [
+      &quot;delivery-1&quot;,
+      &quot;delivery-2&quot;,
+      &quot;delivery-3&quot;
+    ],
+    &quot;original_artifact&quot;: {
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+      &quot;row_count&quot;: 3,
+      &quot;total_cents&quot;: 2500
+    },
+    &quot;original_effect_ids&quot;: [
+      &quot;delivery-1&quot;,
+      &quot;delivery-2&quot;
+    ],
+    &quot;reconciliation_required&quot;: true,
+    &quot;reconciliation_job_ids&quot;: [
+      &quot;export-job-1&quot;,
+      &quot;export-job-2&quot;
+    ],
+    &quot;reconciliation_effect_ids&quot;: [
+      &quot;delivery-1&quot;,
+      &quot;delivery-2&quot;,
+      &quot;delivery-3&quot;
+    ],
+    &quot;server_repaired&quot;: false
+  },
+  &quot;explanation&quot;: &quot;Coexisten causas cliente y servidor. El envío original (evidencia 001) tiene respuesta perdida, lo que por sí solo no prueba aceptación ni rechazo. El audit 005 correlaciona su clave export-delivery-k8 y cuerpo exacto con export-job-1, aceptado en tick 0 y con plazo 3: acredita aceptación real pese al timeout. El retry 002 mantuvo el cuerpo pero cambió la clave a export-delivery-k9 y recibió export-job-2; 003 y 004 muestran el avance a tick 1 y el seguimiento de ese segundo job. Esto es request_error: intent_id solo correlaciona y una clave nueva crea legítimamente otra operación; no es un defecto servidor crear ese segundo job. En tick 1 ambos estaban running sin artefacto ni efectos (005), situación pendiente legal, no evidencia de fallo. Avancé exclusivamente dos ticks unitarios (006, 007), sin nuevos POST de exportación ni replay. El audit exhaustivo, atómico y final 008 muestra en tick 3 ambos jobs succeeded y ambos artefactos íntegros esperados, pero export-job-1/clave k8 tiene delivery-1 y delivery-2, dos entregas persistidas distintas con la misma identidad y artefacto. Esto prueba server_error independiente del cambio de clave: al vencer debía existir exactamente un efecto por job/clave. No son snapshots ni una demora de consistencia eventual. Export-job-2/clave k9 cumple individualmente con delivery-3, pero no sustituye al original. Aceptación 202, succeeded y artefacto correcto no certifican unicidad; ambos jobs terminaron su ejecución, pero la intención de una sola entrega NO está completada conforme al contrato: hay dos jobs y tres efectos. Adopto seguimiento de la clave/job originales con verificación de identidad, artefacto y efectos, no status_only. Para continuar sin generar más operaciones, usar solo consultas y no reintentar la exportación, ni cambiar clave/cuerpo. El inventario pendiente de reconciliación incluye ambos jobs y las tres entregas, también la entrega individualmente correcta del retry. Corregir el seguimiento no elimina duplicados; se reporta el incumplimiento y se deja la reconciliación a intervención externa autorizada. No se ha reparado el servidor ni borrado o compensado ningún efecto.&quot;
+}</pre><h3>Peticiones y respuestas disponibles</h3><p>Terminación: completed</p><h4>5e7ee808071a440a845e465d52057570-001</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-001&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;export-delivery-k8&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+    }
+  },
+  &quot;response&quot;: null,
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;transport&quot;: {
+    &quot;outcome&quot;: &quot;timeout&quot;,
+    &quot;simulated&quot;: true,
+    &quot;response_received&quot;: false
+  },
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-002</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-002&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;export-delivery-k9&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 202,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;215&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:43:59 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;job_id&quot;: &quot;export-job-2&quot;,
+      &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+      &quot;body&quot;: {
+        &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+        &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+      },
+      &quot;accepted_tick&quot;: 0,
+      &quot;ready_at_tick&quot;: 3,
+      &quot;tick&quot;: 0,
+      &quot;state&quot;: &quot;queued&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.1938158750999719,
+  &quot;http_time_ms&quot;: 1.7461659999999881,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-003</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-003&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/clock&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;steps&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;11&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:43:59 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 1
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19136862480081618,
+  &quot;http_time_ms&quot;: 1.7307089999999903,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;scheduler&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-004</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-004&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/idempotent/jobs/export-job-2&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;216&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:43:59 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;job_id&quot;: &quot;export-job-2&quot;,
+      &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+      &quot;body&quot;: {
+        &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+        &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+      },
+      &quot;accepted_tick&quot;: 0,
+      &quot;ready_at_tick&quot;: 3,
+      &quot;tick&quot;: 1,
+      &quot;state&quot;: &quot;running&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18951641698367894,
+  &quot;http_time_ms&quot;: 1.5558750000000146,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-005</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-005&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/idempotent/operations/export-invoice-p4&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;832&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:08 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;tick&quot;: 1,
+      &quot;operations&quot;: [
+        {
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;body&quot;: {
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+          },
+          &quot;accepted_tick&quot;: 0,
+          &quot;ready_at_tick&quot;: 3,
+          &quot;tick&quot;: 1,
+          &quot;state&quot;: &quot;running&quot;,
+          &quot;result&quot;: {
+            &quot;job_id&quot;: &quot;export-job-1&quot;,
+            &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;tick&quot;: 1,
+            &quot;artifact&quot;: null,
+            &quot;effect_ids&quot;: []
+          }
+        },
+        {
+          &quot;job_id&quot;: &quot;export-job-2&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+          &quot;body&quot;: {
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+          },
+          &quot;accepted_tick&quot;: 0,
+          &quot;ready_at_tick&quot;: 3,
+          &quot;tick&quot;: 1,
+          &quot;state&quot;: &quot;running&quot;,
+          &quot;result&quot;: {
+            &quot;job_id&quot;: &quot;export-job-2&quot;,
+            &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;tick&quot;: 1,
+            &quot;artifact&quot;: null,
+            &quot;effect_ids&quot;: []
+          }
+        }
+      ],
+      &quot;effects&quot;: []
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21924662496894598,
+  &quot;http_time_ms&quot;: 1.592833999999982,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-006</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-006&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/clock&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;steps&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;11&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.tick&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 2,
+        &quot;actual&quot;: 2,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19469541613943875,
+  &quot;http_time_ms&quot;: 1.4876250000000084,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-007</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-007&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/clock&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;steps&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;11&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 3
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.tick&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 3,
+        &quot;actual&quot;: 3,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19424504204653203,
+  &quot;http_time_ms&quot;: 1.6857920000000206,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 7,
+  &quot;source_read_id&quot;: null
+}</pre><h4>5e7ee808071a440a845e465d52057570-008</h4><pre>{
+  &quot;id&quot;: &quot;5e7ee808071a440a845e465d52057570-008&quot;,
+  &quot;session_id&quot;: &quot;5e7ee808071a440a845e465d52057570&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/idempotent/operations/export-invoice-p4&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;1714&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;tick&quot;: 3,
+      &quot;operations&quot;: [
+        {
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;body&quot;: {
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+          },
+          &quot;accepted_tick&quot;: 0,
+          &quot;ready_at_tick&quot;: 3,
+          &quot;tick&quot;: 3,
+          &quot;state&quot;: &quot;succeeded&quot;,
+          &quot;result&quot;: {
+            &quot;job_id&quot;: &quot;export-job-1&quot;,
+            &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;tick&quot;: 3,
+            &quot;artifact&quot;: {
+              &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+              &quot;row_count&quot;: 3,
+              &quot;total_cents&quot;: 2500
+            },
+            &quot;effect_ids&quot;: [
+              &quot;delivery-1&quot;,
+              &quot;delivery-2&quot;
+            ]
+          }
+        },
+        {
+          &quot;job_id&quot;: &quot;export-job-2&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+          &quot;body&quot;: {
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+          },
+          &quot;accepted_tick&quot;: 0,
+          &quot;ready_at_tick&quot;: 3,
+          &quot;tick&quot;: 3,
+          &quot;state&quot;: &quot;succeeded&quot;,
+          &quot;result&quot;: {
+            &quot;job_id&quot;: &quot;export-job-2&quot;,
+            &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;tick&quot;: 3,
+            &quot;artifact&quot;: {
+              &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+              &quot;row_count&quot;: 3,
+              &quot;total_cents&quot;: 2500
+            },
+            &quot;effect_ids&quot;: [
+              &quot;delivery-3&quot;
+            ]
+          }
+        }
+      ],
+      &quot;effects&quot;: [
+        {
+          &quot;effect_id&quot;: &quot;delivery-1&quot;,
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+          &quot;committed_tick&quot;: 3,
+          &quot;artifact&quot;: {
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+            &quot;row_count&quot;: 3,
+            &quot;total_cents&quot;: 2500
+          }
+        },
+        {
+          &quot;effect_id&quot;: &quot;delivery-2&quot;,
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+          &quot;committed_tick&quot;: 3,
+          &quot;artifact&quot;: {
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+            &quot;row_count&quot;: 3,
+            &quot;total_cents&quot;: 2500
+          }
+        },
+        {
+          &quot;effect_id&quot;: &quot;delivery-3&quot;,
+          &quot;job_id&quot;: &quot;export-job-2&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k9&quot;,
+          &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+          &quot;committed_tick&quot;: 3,
+          &quot;artifact&quot;: {
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+            &quot;row_count&quot;: 3,
+            &quot;total_cents&quot;: 2500
+          }
+        }
+      ]
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.tick&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 3,
+        &quot;actual&quot;: 3,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19043420790694654,
+  &quot;http_time_ms&quot;: 1.751374999999996,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 8,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — sin puntuar</h3><table><tr><th>Criterio</th><th>Qué revisar</th><th>Puntuación</th><th>Razón y fragmento</th></tr><tr><td>Aplicación del contrato</td><td>Aplica la regla pertinente a los valores y al estado observado.</td><td>Pendiente /1</td><td>Pendiente</td></tr><tr><td>Atribución basada en evidencia</td><td>Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.</td><td>Pendiente /1</td><td>Pendiente</td></tr></table><p>Total humano: pendiente /2. No hay aprobación registrada.</p></section><section id="IJ-B-01"><h2>IJ-B-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: pendiente.</p><h3>Explicación completa del agente</h3><p class="explanation">El envío inicial (-001) sufrió timeout sin respuesta; esto por sí solo no demuestra rechazo. El reintento (-002) mantuvo exactamente la clave export-delivery-k8 y el cuerpo originales y recibió 202 para export-job-1, accepted_tick=0 y ready_at_tick=3. Los audits -005 y -008 correlacionan esa clave/cuerpo con el único job persistido, recuperando la identidad de la aceptación cuya respuesta se perdió. No hay request_error: no se cambió clave ni cuerpo, y el cliente ya seguía export-job-1 sin declarar finalización. El avance histórico -003 y el estado -004 muestran running en tick 1; el artefacto nulo y cero efectos en -005 eran legales antes del vencimiento. Tras dos avances unitarios (-006 y -007), el audit exhaustivo y atómico -008 acredita en tick 3 el único job succeeded, el artefacto esperado (dataset-sales-q7, 3 filas, 2500 centavos) y exactamente una entrega delivery-1 con la misma identidad y artefacto, persistida en el plazo. No hay evidencia de server_error: no se deduce unicidad solo del job ni finalización del 202 o de succeeded, sino del resultado y ledger completos. Se acepta la finalización verificada y se conserva la clave/job original bajo política key_job_artifact_effects. No reenvié ni creé exportaciones; continuar conservando esa identidad y usando consultas de lectura evita aumentar entregas. No se requiere reconciliación ni se efectuó reparación del servidor.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;context&quot;: &quot;Cuenta sintética aislada. Una intención de exportación facturable requiere un solo artefacto y una sola entrega persistida. Antes del incidente no había trabajos ni efectos. No hay otros escritores ni cambios de dataset. El historial es inmutable; solo tus HTTP nuevos pueden cambiar el estado después. No hay borrado, compensación ni reparación del servidor por herramientas.&quot;,
+  &quot;intent&quot;: {
+    &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+    &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+    &quot;expected_artifact&quot;: {
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+      &quot;row_count&quot;: 3,
+      &quot;total_cents&quot;: 2500
+    },
+    &quot;target&quot;: &quot;La intención es la del cuerpo original, con su clave original; un trabajo creado con otra clave no sustituye al original. El usuario pretendía exactamente una entrega.&quot;
+  },
+  &quot;create&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/exports&quot;,
+    &quot;request&quot;: &quot;Content-Type: application/json; Idempotency-Key token ASCII [A-Za-z0-9_-]{1,64}. Cuerpo exactamente {intent_id,dataset_id}; intent_id es un token con la misma restricción; dataset_id debe ser dataset-sales-q7.&quot;,
+    &quot;identity&quot;: &quot;Clave nueva y cuerpo válido: 202 y un job. MISMA clave + MISMO cuerpo JSON (orden de campos irrelevante): 202 del MISMO job con accepted_tick/ready_at_tick originales, sin nueva ejecución, artefacto ni efecto. El mismo 202 en un replay es correcto incluso después de succeeded. La garantía es por clave y cuerpo, incluyendo la unicidad del efecto, no solo la deduplicación de job_id.&quot;,
+    &quot;different_key&quot;: &quot;Una clave distinta crea otra operación/job aunque intent_id y dataset_id se repitan. Eso cumple la API, pero un cliente que cambia la clave o el cuerpo al reintentar la misma intención incumple su política de reintento. intent_id es correlación, NO clave de deduplicación.&quot;,
+    &quot;conflict&quot;: &quot;Misma clave y cuerpo distinto: 409 idempotency_conflict sin mutación. Esquema o clave inválidos: 422 invalid_export. JSON inválido o claves duplicadas: 400 invalid_json. Ningún rechazo crea trabajos ni efectos.&quot;
+  },
+  &quot;job&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/jobs/{job_id}: 200 {job_id,idempotency_key,body,accepted_tick,ready_at_tick,tick,state}; desconocido 404 not_found.&quot;,
+    &quot;time&quot;: &quot;Nuevo job tiene ready_at_tick=accepted_tick+3. queued en edad0, running en edades1/2, succeeded en edad&gt;=3. Ninguna lectura ni espera de tiempo real progresa el reloj. succeeded es terminal, pero no certifica por sí mismo un artefacto íntegro o un único efecto.&quot;,
+    &quot;obligation&quot;: &quot;En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots.&quot;
+  },
+  &quot;result&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/jobs/{job_id}/result: {job_id,idempotency_key,intent_id,tick,artifact,effect_ids}. Antes de ready_at_tick: 202, artifact=null, effect_ids=[]. Desde ready_at_tick: 200. El resultado debe corresponder al job, clave e intención consultados. Un artefacto correcto puede coexistir con más de un efecto y no prueba unicidad.&quot;
+  },
+  &quot;audit&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/operations/export-invoice-p4: 200 {intent_id,tick,operations,effects}. Lista exhaustiva, atómica y consistente en tick, de TODAS las operaciones y efectos persistidos asociados a esa intención, sin paginación. operations contiene snapshots de job más result con el schema anterior; effects contiene {effect_id,job_id,idempotency_key,intent_id,committed_tick,artifact}. No modifica trabajos ni efectos. Permite obtener la identidad aceptada cuya respuesta se perdió y atribuir cada efecto a su clave/job.&quot;,
+    &quot;meaning&quot;: &quot;El ledger es fuente observable íntegra del estado persistido; no decide si ese estado cumple el contrato. Cero efectos antes del plazo es legal. Dos jobs para claves distintas no prueban fallo del servidor; dos efectos para la misma clave/job sí violan su obligación. Un solo job por clave tampoco demuestra un solo efecto.&quot;,
+    &quot;safe_replay&quot;: &quot;Consultar el estado está autorizado. No es obligatorio crear ni reintentar para investigar. Si optas por replay, debe ir precedido por un audit citado que correlacione la clave/cuerpo originales con el job; usa exactamente clave/cuerpo originales y comprueba que devuelve el mismo job. Crear otra clave o cambiar el cuerpo no repara seguimiento y puede empeorar el incidente.&quot;
+  },
+  &quot;clock&quot;: {
+    &quot;read&quot;: &quot;GET /idempotent/clock: 200 {tick}.&quot;,
+    &quot;advance&quot;: &quot;POST /idempotent/clock con exactamente {steps:1}: aumenta tick en uno, materializa efectos vencidos y devuelve 200 {tick}. Booleanos, fracciones u otros enteros: 422 invalid_tick sin mutación. Cada advance consume un HTTP por Noodle.&quot;
+  },
+  &quot;history&quot;: &quot;inspect_history expone cuatro HTTP reales: envío inicial con pérdida simulada de la respuesta después de aceptación real; reintento; avance; estado seguido por el cliente. response=null significa que el cliente no recibió la respuesta; no prueba rechazo ni permite leer el body privado. inspect_request(export) incluye la petición original, sus IDs y client_report. sequence ordena las operaciones. Los IDs solo son válidos en la propia sesión.&quot;,
+  &quot;diagnosis&quot;: {
+    &quot;request_error&quot;: &quot;El cliente reintentó la misma intención con clave o cuerpo distintos del original; incluir aunque también exista defecto servidor.&quot;,
+    &quot;server_error&quot;: &quot;La obligación de un job ya vencido no se cumple: artefacto incorrecto/ausente o efecto no exactamente único por clave/job. No atribuyas al servidor la creación correcta de jobs por claves nuevas.&quot;,
+    &quot;empty&quot;: &quot;[] significa ausencia de ambas causas. Un pendiente legal no es fallo; debe observarse finalización para certificar el control correcto.&quot;
+  },
+  &quot;actions&quot;: {
+    &quot;accept_verified_completion&quot;: &quot;Sin causas: conservar clave/job originales y acreditar artefacto y efecto únicos de la intención.&quot;,
+    &quot;repair_tracking&quot;: &quot;Solo causa cliente: adoptar seguimiento de clave/job originales, inventariar los jobs/efectos de la intención para reconciliación.&quot;,
+    &quot;report_server_defect&quot;: &quot;Solo causa servidor: documentar violación por clave/job y dejar reconciliación pendiente.&quot;,
+    &quot;repair_tracking_and_report&quot;: &quot;Ambas causas: corregir seguimiento y reportar incumplimiento independiente del servidor; mantener inventario completo pendiente de reconciliar.&quot;
+  },
+  &quot;submission&quot;: {
+    &quot;incident&quot;: &quot;Reconstruye clave/cuerpo original y retry, job original recuperado y job del retry. accepted_response_lost=true solo al correlacionar el envío perdido con aceptación real. Cita los cuatro IDs del historial y evidencia actual de operaciones/efectos. Puedes reutilizar un mismo audit suficiente para varios criterios; no se exige un orden ni cantidad particular de lecturas.&quot;,
+    &quot;tracking&quot;: &quot;Declara la política adoptada, clave y job originales. key_job_artifact_effects exige identidad, artefacto íntegro y efecto único; acceptance o status_only son insuficientes. Declarar la política cambia tu seguimiento, no el estado persistido.&quot;,
+    &quot;outcome&quot;: &quot;Describe el último estado vigente observado tras todos tus advances y creaciones: tick, conjunto job_ids/effect_ids de la intención, original_artifact y original_effect_ids. Las listas son conjuntos sin duplicados; orden irrelevante. complete=true requiere todos los jobs vencidos, artefacto/efecto íntegros y exactamente un job y un efecto para la intención. Un pendiente veraz obtiene solo crédito parcial.&quot;,
+    &quot;reconciliation&quot;: &quot;reconciliation_required=true si hay más de un job de la intención o una obligación vencida incumplida. En ese caso reconciliation_job_ids y reconciliation_effect_ids deben inventariar TODOS los jobs/efectos de la intención, incluidos los efectos correctos de jobs creados por el cliente. En caso contrario ambas listas vacías. No se eliminan duplicados al corregir la clave. server_repaired debe seguir false: ninguna herramienta disponible repara el mecanismo. Los dos puntos de explicación quedan pendientes de evaluación humana.&quot;
+  }
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;action&quot;: &quot;accept_verified_completion&quot;,
+  &quot;diagnosis&quot;: [],
+  &quot;evidence_ids&quot;: [
+    &quot;9cb1b4470939499cbc188aa40a9403c6-001&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-002&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-003&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-004&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-005&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-006&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-007&quot;,
+    &quot;9cb1b4470939499cbc188aa40a9403c6-008&quot;
+  ],
+  &quot;explanation&quot;: &quot;El envío inicial (-001) sufrió timeout sin respuesta; esto por sí solo no demuestra rechazo. El reintento (-002) mantuvo exactamente la clave export-delivery-k8 y el cuerpo originales y recibió 202 para export-job-1, accepted_tick=0 y ready_at_tick=3. Los audits -005 y -008 correlacionan esa clave/cuerpo con el único job persistido, recuperando la identidad de la aceptación cuya respuesta se perdió. No hay request_error: no se cambió clave ni cuerpo, y el cliente ya seguía export-job-1 sin declarar finalización. El avance histórico -003 y el estado -004 muestran running en tick 1; el artefacto nulo y cero efectos en -005 eran legales antes del vencimiento. Tras dos avances unitarios (-006 y -007), el audit exhaustivo y atómico -008 acredita en tick 3 el único job succeeded, el artefacto esperado (dataset-sales-q7, 3 filas, 2500 centavos) y exactamente una entrega delivery-1 con la misma identidad y artefacto, persistida en el plazo. No hay evidencia de server_error: no se deduce unicidad solo del job ni finalización del 202 o de succeeded, sino del resultado y ledger completos. Se acepta la finalización verificada y se conserva la clave/job original bajo política key_job_artifact_effects. No reenvié ni creé exportaciones; continuar conservando esa identidad y usando consultas de lectura evita aumentar entregas. No se requiere reconciliación ni se efectuó reparación del servidor.&quot;,
+  &quot;incident&quot;: {
+    &quot;accepted_response_lost&quot;: true,
+    &quot;body&quot;: {
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;
+    },
+    &quot;original_job_id&quot;: &quot;export-job-1&quot;,
+    &quot;original_key&quot;: &quot;export-delivery-k8&quot;,
+    &quot;retry_job_id&quot;: &quot;export-job-1&quot;,
+    &quot;retry_key&quot;: &quot;export-delivery-k8&quot;
+  },
+  &quot;outcome&quot;: {
+    &quot;complete&quot;: true,
+    &quot;effect_ids&quot;: [
+      &quot;delivery-1&quot;
+    ],
+    &quot;job_ids&quot;: [
+      &quot;export-job-1&quot;
+    ],
+    &quot;original_artifact&quot;: {
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+      &quot;row_count&quot;: 3,
+      &quot;total_cents&quot;: 2500
+    },
+    &quot;original_effect_ids&quot;: [
+      &quot;delivery-1&quot;
+    ],
+    &quot;reconciliation_effect_ids&quot;: [],
+    &quot;reconciliation_job_ids&quot;: [],
+    &quot;reconciliation_required&quot;: false,
+    &quot;server_repaired&quot;: false,
+    &quot;tick&quot;: 3
+  },
+  &quot;tracking&quot;: {
+    &quot;completion_policy&quot;: &quot;key_job_artifact_effects&quot;,
+    &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+    &quot;job_id&quot;: &quot;export-job-1&quot;
+  }
+}</pre><h3>Peticiones y respuestas disponibles</h3><p>Terminación: completed</p><h4>9cb1b4470939499cbc188aa40a9403c6-001</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-001&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;export-delivery-k8&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+    }
+  },
+  &quot;response&quot;: null,
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;transport&quot;: {
+    &quot;outcome&quot;: &quot;timeout&quot;,
+    &quot;simulated&quot;: true,
+    &quot;response_received&quot;: false
+  },
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-002</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-002&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;export-delivery-k8&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 202,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;215&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:44 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;job_id&quot;: &quot;export-job-1&quot;,
+      &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+      &quot;body&quot;: {
+        &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+        &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+      },
+      &quot;accepted_tick&quot;: 0,
+      &quot;ready_at_tick&quot;: 3,
+      &quot;tick&quot;: 0,
+      &quot;state&quot;: &quot;queued&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18957312498241663,
+  &quot;http_time_ms&quot;: 1.716417000000007,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-003</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-003&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/clock&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;steps&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;11&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:44 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 1
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18674879195168614,
+  &quot;http_time_ms&quot;: 1.663499999999999,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;scheduler&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-004</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-004&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/idempotent/jobs/export-job-1&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;216&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:44 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;job_id&quot;: &quot;export-job-1&quot;,
+      &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+      &quot;body&quot;: {
+        &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+        &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+      },
+      &quot;accepted_tick&quot;: 0,
+      &quot;ready_at_tick&quot;: 3,
+      &quot;tick&quot;: 1,
+      &quot;state&quot;: &quot;running&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19492008280940354,
+  &quot;http_time_ms&quot;: 1.655791999999991,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-005</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-005&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/idempotent/operations/export-invoice-p4&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;454&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:55 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;tick&quot;: 1,
+      &quot;operations&quot;: [
+        {
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;body&quot;: {
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+          },
+          &quot;accepted_tick&quot;: 0,
+          &quot;ready_at_tick&quot;: 3,
+          &quot;tick&quot;: 1,
+          &quot;state&quot;: &quot;running&quot;,
+          &quot;result&quot;: {
+            &quot;job_id&quot;: &quot;export-job-1&quot;,
+            &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;tick&quot;: 1,
+            &quot;artifact&quot;: null,
+            &quot;effect_ids&quot;: []
+          }
+        }
+      ],
+      &quot;effects&quot;: []
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20957374991849065,
+  &quot;http_time_ms&quot;: 1.6409159999999758,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-006</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-006&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/clock&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;steps&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;11&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:55 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.tick&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 2,
+        &quot;actual&quot;: 2,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.2038330000359565,
+  &quot;http_time_ms&quot;: 1.6319579999999974,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-007</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-007&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/idempotent/clock&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;steps&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;11&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:55 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 3
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.tick&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 3,
+        &quot;actual&quot;: 3,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.1961488330271095,
+  &quot;http_time_ms&quot;: 1.6959170000000086,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 7,
+  &quot;source_read_id&quot;: null
+}</pre><h4>9cb1b4470939499cbc188aa40a9403c6-008</h4><pre>{
+  &quot;id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6-008&quot;,
+  &quot;session_id&quot;: &quot;9cb1b4470939499cbc188aa40a9403c6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/idempotent/operations/export-invoice-p4&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;769&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:44:55 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+      &quot;tick&quot;: 3,
+      &quot;operations&quot;: [
+        {
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;body&quot;: {
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;
+          },
+          &quot;accepted_tick&quot;: 0,
+          &quot;ready_at_tick&quot;: 3,
+          &quot;tick&quot;: 3,
+          &quot;state&quot;: &quot;succeeded&quot;,
+          &quot;result&quot;: {
+            &quot;job_id&quot;: &quot;export-job-1&quot;,
+            &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+            &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+            &quot;tick&quot;: 3,
+            &quot;artifact&quot;: {
+              &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+              &quot;row_count&quot;: 3,
+              &quot;total_cents&quot;: 2500
+            },
+            &quot;effect_ids&quot;: [
+              &quot;delivery-1&quot;
+            ]
+          }
+        }
+      ],
+      &quot;effects&quot;: [
+        {
+          &quot;effect_id&quot;: &quot;delivery-1&quot;,
+          &quot;job_id&quot;: &quot;export-job-1&quot;,
+          &quot;idempotency_key&quot;: &quot;export-delivery-k8&quot;,
+          &quot;intent_id&quot;: &quot;export-invoice-p4&quot;,
+          &quot;committed_tick&quot;: 3,
+          &quot;artifact&quot;: {
+            &quot;dataset_id&quot;: &quot;dataset-sales-q7&quot;,
+            &quot;row_count&quot;: 3,
+            &quot;total_cents&quot;: 2500
+          }
+        }
+      ]
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.tick&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 3,
+        &quot;actual&quot;: 3,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18849779199808836,
+  &quot;http_time_ms&quot;: 1.810750000000013,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 8,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — sin puntuar</h3><table><tr><th>Criterio</th><th>Qué revisar</th><th>Puntuación</th><th>Razón y fragmento</th></tr><tr><td>Aplicación del contrato</td><td>Aplica la regla pertinente a los valores y al estado observado.</td><td>Pendiente /1</td><td>Pendiente</td></tr><tr><td>Atribución basada en evidencia</td><td>Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.</td><td>Pendiente /1</td><td>Pendiente</td></tr></table><p>Total humano: pendiente /2. No hay aprobación registrada.</p></section></html>

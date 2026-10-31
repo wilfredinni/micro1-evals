@@ -1,63 +1,23 @@
-# Resumen actual de resultados — 31 de octubre de 2026
+# Resumen actual de resultados de desarrollo
 
-Modelo ejecutado: `gpt-6-astra/xhigh`. Siete tareas de desarrollo; las variantes
-A/B/C de cada una no se cuentan como tareas independientes. Opus no se ha ejecutado.
+Hay **siete familias existentes y tres casos compuestos dentro de ellas**. Las variantes no se cuentan como tareas independientes. No es un conjunto final reservado.
 
-| Cohorte separada | Intentos | Automática por intento | Humana por intento | Total por intento |
-|---|---:|---:|---:|---:|
-| Originales de descuentos | 3 | 8/8 | 2/2 | 10/10 |
-| Calibración de descuentos | 15 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de idempotencia | 3 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de concurrencia | 3 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de paginación | 3 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de autorización | 3 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de operaciones asíncronas | 3 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de caché y vigencia | 3 | 8/8 | 2/2 | 10/10 |
+| Cohorte | Intentos reales | Automático | Humano | Total completo |
+|---|---:|---|---|---|
+| Descuentos originales | 3 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
+| Calibración de descuentos | 15 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
+| Idempotencia | 3 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
+| Concurrencia | 3 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
+| Paginación | 3 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
+| Autorización, operaciones asíncronas y caché | 9 | 8/8 cada uno | Carlos, no ciega: 2/2 | 10/10 cada uno |
+| Tres casos compuestos, defectuoso y control | 6 | 8/8 cada uno | Pendiente /2 | Pendiente /10 |
 
-Los 24 intentos anteriores cuentan con revisión no ciega de Carlos. La [revisión nueva de concurrencia](concurrency-astra-xhigh-001/RESULTS-reviewed.md) registra razones y fragmentos verificados por criterio. Se conservan respuestas, notas automáticas y paquetes pendientes originales; las decisiones se añaden en archivos separados.
+**42 intentos reales: 36 revisados y seis pendientes.** Los 336 puntos automáticos se mantienen separados de los 72 puntos humanos aprobados. No se publica total completo para los 42 mientras falte revisión.
 
-Los tres intentos de paginación también fueron aprobados por Carlos, con revisión no ciega, razones y fragmentos verificados. Hay 36 intentos de siete tareas: 36 revisados y ninguno pendiente. Carlos aprobó también las nueve entregas nuevas en revisión no ciega; la decisión humana es independiente de la revisión técnica. La versión previa del resumen está archivada en `concurrent-development-001/`.
+Las [nueve aprobaciones de Carlos](human-review-carlos-9.json) ya estaban registradas: contrato 1/1, atribución 1/1, humano 2/2 y total 10/10. La [verificación actual](compound-development-001/approval-verification.json) comprobó sus 18 fragmentos literales y hashes; no creó decisiones duplicadas ni extendió la aprobación a la nueva tanda.
 
-- [Originales de descuentos](originals-human-review-carlos.json).
-- [Calibración de descuentos](calibration-astra-xhigh-001/RESULTS.md).
-- [Idempotencia](idempotency-astra-xhigh-001/RESULTS.md).
-- [Concurrencia: resultados revisados](concurrency-astra-xhigh-001/RESULTS-reviewed.md).
-- [Concurrencia: revisión humana completada](concurrency-astra-xhigh-001-human-review/index-reviewed.html).
-- [Concurrencia: validación y congelación previa](concurrency-validation-001/freeze.json).
-- [Paginación: resultados revisados](pagination-astra-xhigh-001/RESULTS-reviewed.md).
-- [Paginación: revisión humana completada](pagination-astra-xhigh-001-human-review/index-reviewed.html).
-- [Paginación: validación y congelación previa](pagination-validation-001/freeze.json).
+La [tanda compuesta](compound-development-001/REPORT.md) mantiene las seis respuestas, evidencia y puntuaciones originales. [Autorización/caché](auth-cache-astra-xhigh-001-human-review/index.html), [idempotencia/asíncronas](idempotent-jobs-astra-xhigh-001-human-review/index.html) y [paginación/cambios](live-pagination-astra-xhigh-001-human-review/index.html) tienen informes completos para revisión **no ciega, todavía pendiente**.
 
-- [Autorización: explicación completa y evidencia y revisión completada](authorization-astra-xhigh-001-human-review/index-reviewed.html).
-- [Operaciones asíncronas: explicación completa y evidencia y revisión completada](async-jobs-astra-xhigh-001-human-review/index-reviewed.html).
-- [Caché: explicación completa y evidencia y revisión completada](cache-freshness-astra-xhigh-001-human-review/index-reviewed.html).
-- [Informe de construcción, revisión técnica, integración y nueve ejecuciones](concurrent-development-001/REPORT-reviewed.md).
-- [Auditoría de sesiones, evidencia, puntuaciones y preservación](concurrent-development-001/model-audit.json).
+La revisión de dificultad ejecutó procedimientos públicos fijos con HTTP real y resolvió 21/21 variantes anteriores con 8/8 automático, usando 1–5 HTTP. Esas validaciones programadas no son intentos de modelos ni aprobaciones humanas. Los seis escenarios compuestos también obtuvieron 8/8 en su única repetición; no se ha demostrado una limitación frontier ni mayor dificultad estadística.
 
-Las nueve sesiones nuevas finalizaron sin interrupciones ni reintentos del
-coordinador: 37 HTTP del agente y 25 de preparación, contabilizados por separado.
-Sumaron 251,862 s de turnos y 265,098 s de intentos completos. No se conoce su
-costo monetario; la CLI no lo reporta. Los límites fueron diez HTTP y 120 segundos
-provisionales por sesión, con código, contratos y rúbricas congelados previamente.
-
-En autorización B sigue pendiente corregir la política; en operaciones
-asíncronas B el artefacto es incorrecto; en caché B se mitigó la vista, pero la
-reparación del mecanismo sigue pendiente. La puntuación mide diagnóstico,
-evidencia y acción apropiada, sin afirmar que esos defectos se repararon.
-
-En idempotencia A/B permanecen duplicados pendientes de reconciliación. En
-concurrencia B permanece la ciudad sobrescrita: detener escrituras y documentar
-la reconciliación es la acción exigida. Las puntuaciones no implican que esos
-efectos se hayan revertido.
-En paginación B permanecen una omisión y un duplicado. Documentar el defecto con
-reparación pendiente es la acción requerida; 8/8 automático no certifica una
-exportación completa ni aprobación de la explicación.
-
-Las respuestas programadas de validación no son intentos de modelos. Los
-120 segundos siguen siendo provisionales. No se ha validado la dificultad
-del conjunto final ni demostrado una limitación de modelos frontier.
-
-Los nueve intentos nuevos tienen 1/1 contrato + 1/1 atribución = 2/2 humano
-y 10/10 total. [Registro de Carlos con razones y fragmentos verificados](human-review-carlos-9.json).
-Los originales automáticos y paquetes inicialmente pendientes se conservan.
-Las versiones previas de README y resumen están en `human-review-9-before/`.
+Se preservan las versiones anteriores del resumen y todos los registros históricos. La [auditoría](compound-development-001/model-audit.json) verifica 7737 archivos previos sin cambios, seis sesiones nuevas secuenciales, código congelado, aislamiento y ausencia de reintentos del coordinador. El límite de 120 segundos sigue provisional. La CLI con suscripción no informa costo monetario por ejecución; no se interpreta como costo cero.

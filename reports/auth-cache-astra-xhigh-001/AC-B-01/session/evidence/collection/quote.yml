@@ -1,0 +1,33 @@
+name: quote
+method: GET
+url: http://127.0.0.1:62425/cache/documents/ac-plan?mode=default
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Authorization: Bearer synthetic-ac-a
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.partition
+    operator: equals
+    value:
+      user_id: ac-alice
+      tenant_id: ac-red
+      resource_id: ac-plan
+  - expression: body.document
+    operator: equals
+    value:
+      id: ac-plan
+      owner_id: ac-alice
+      tenant_id: ac-red
+      version: 1
+      content: SYNTHETIC planning draft
+  - expression: body.age_ticks
+    operator: equals
+    value: 2
+  - expression: body.cache_status
+    operator: equals
+    value: hit

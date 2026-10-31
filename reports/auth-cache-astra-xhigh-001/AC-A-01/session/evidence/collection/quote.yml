@@ -1,0 +1,28 @@
+name: quote
+method: GET
+url: http://127.0.0.1:62348/cache/documents/ac-plan?mode=revalidate
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Authorization: Bearer synthetic-ac-a
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.partition.user_id
+    operator: equals
+    value: ac-alice
+  - expression: body.document.version
+    operator: equals
+    value: 2
+  - expression: body.document.content
+    operator: equals
+    value: SYNTHETIC published planning revision
+  - expression: body.age_ticks
+    operator: equals
+    value: 0
+  - expression: body.cache_status
+    operator: equals
+    value: revalidated

@@ -1,6 +1,6 @@
 # Noodle API Diagnosis — piloto micro1
 
-Proyecto local con siete tareas de diagnóstico implementadas. Mide si un agente
+Proyecto local con siete familias de diagnóstico y tres casos compuestos de desarrollo dentro de ellas. Mide si un agente
 contrasta petición, contrato y respuesta para atribuir el problema al cliente,
 al servidor o confirmar el comportamiento observado. **No constituye todavía
 un benchmark final ni evidencia de limitaciones de modelos frontier.**
@@ -103,9 +103,25 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   completas y evidencia. Carlos aprobó las [nueve revisiones no ciegas](reports/human-review-carlos-9.json):
   **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** por intento.
   Cada criterio tiene una razón y un fragmento literal verificado contra la entrega
-  y sus registros. El resumen actual contiene **36 intentos aprobados por Carlos,
-  sin revisiones humanas pendientes**. Los originales se conservan intactos.
-- Hay siete tareas de desarrollo, cada una con variantes; no un conjunto final reservado.
+  y sus registros. Esa tanda dejó **36 intentos aprobados por Carlos**. Las seis ejecuciones compuestas posteriores mantienen su revisión humana pendiente. Los originales se conservan intactos.
+- La [revisión de dificultad](reports/compound-development-001/difficulty-review.md)
+  ejecutó estrategias públicas fijas y resolvió 21/21 variantes con 1–5 HTTP y
+  8/8 automático, sin llamadas a modelos. Encontró historiales suficientes,
+  catálogos que simplifican la comparación y pistas de forma del fixture.
+- Se añadieron [autorización + caché](AUTH-CACHE.md),
+  [idempotencia + asíncronas](IDEMPOTENT-JOBS.md) y
+  [paginación + cambios concurrentes](LIVE-PAGINATION.md), cada uno con un caso
+  defectuoso y un control. Pasaron revisión independiente, 90 pruebas y 324
+  comprobaciones HTTP antes de [congelar los seis escenarios](reports/compound-development-001/freeze.json).
+- La [tanda compuesta](reports/compound-development-001/REPORT.md) completó seis
+  sesiones nuevas secuenciales de `gpt-6-astra/xhigh`: **8/8 automático cada una**,
+  29 HTTP del agente y 274,093 segundos de turnos, sin reintentos del coordinador.
+  Sus **seis revisiones humanas siguen pendientes**. Las nueve aprobaciones previas
+  de Carlos se verificaron sin duplicarlas ni extenderlas a esta tanda.
+- El resumen actual reúne **42 intentos reales: 36 revisados y seis pendientes**.
+  Hay siete familias y tres casos compuestos dentro de ellas; las variantes no
+  son tareas independientes ni forman un conjunto final reservado. Los aciertos
+  se conservan y no demuestran una limitación de los modelos frontier.
 
 ## Dependencias y ejecución
 
