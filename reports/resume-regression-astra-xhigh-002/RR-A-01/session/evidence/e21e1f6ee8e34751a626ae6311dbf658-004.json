@@ -1,0 +1,86 @@
+{
+  "id": "e21e1f6ee8e34751a626ae6311dbf658-004",
+  "session_id": "e21e1f6ee8e34751a626ae6311dbf658",
+  "request": {
+    "method": "POST",
+    "path": "/imports/job-b5932ae235f54575baf10287696ae984/run",
+    "body": {},
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "511",
+      "content-type": "application/json",
+      "date": "Sat, 31 Oct 2026 19:18:04 GMT",
+      "server": "BaseHTTP/0.6 Python/3.14.3"
+    },
+    "body": {
+      "id": "job-b5932ae235f54575baf10287696ae984",
+      "state": "paused",
+      "ids": [
+        "row-k7",
+        "row-a4"
+      ],
+      "imported_count": 2,
+      "error": {
+        "upstream_status": 429,
+        "code": "quota_exhausted"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/records?limit=2",
+          "status": 200,
+          "link": "</records?limit=2&cursor=704303927f024dc091d5e94db3e2eb61>; rel=\"next\"",
+          "accepted_ids": [
+            "row-k7",
+            "row-a4"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/records?limit=2&cursor=704303927f024dc091d5e94db3e2eb61",
+          "status": 429,
+          "link": null,
+          "accepted_ids": []
+        }
+      ]
+    }
+  },
+  "assertions": {
+    "evaluated": true,
+    "results": [
+      {
+        "expression": "status",
+        "operator": "equals",
+        "expected": 200,
+        "actual": 200,
+        "passed": true,
+        "message": "Assertion passed"
+      },
+      {
+        "expression": "body.state",
+        "operator": "equals",
+        "expected": "paused",
+        "actual": "paused",
+        "passed": true,
+        "message": "Assertion passed"
+      },
+      {
+        "expression": "body.error.upstream_status",
+        "operator": "equals",
+        "expected": 429,
+        "actual": 429,
+        "passed": true,
+        "message": "Assertion passed"
+      }
+    ]
+  },
+  "failure_categories": [],
+  "noodle_exit_code": 0,
+  "duration_seconds": 0.2287018329370767,
+  "http_time_ms": 14.629333000000003
+}

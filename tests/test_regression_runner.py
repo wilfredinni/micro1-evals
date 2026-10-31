@@ -18,19 +18,20 @@ class RegressionPlanTests(unittest.TestCase):
             output.mkdir()
             session = output / 'session'
             session.mkdir()
-            (session / 'submission.json').write_text(json.dumps({'diagnosis': 'resume_continuation_lost'}))
+            (session / 'submission.json').write_text(json.dumps(None if output.name.endswith('02') else {'diagnosis': 'resume_contract_violation'}))
             (session / 'metadata.json').write_text(json.dumps({'http_calls': 7, 'setup_http_calls': 0}))
-            report = {'automatic': {'score': 8, 'max_score': 8},
+            rejected = output.name.endswith('02')
+            report = {'automatic': {'score': 0 if rejected else 8, 'max_score': 8},
                       'human_review': {'status': 'pending', 'score': None, 'max_score': 2},
-                      'termination': {'status': 'completed'},
-                      'regression_evaluation': {'http_calls': 42, 'phase': 'after_agent_turn'}}
+                      'termination': {'status': 'budget_exhausted' if rejected else 'completed'},
+                      'regression_evaluation': {'http_calls': 0 if rejected else 42, 'phase': 'after_agent_turn', 'replays': {} if rejected else {'base-fixed': {'status': 'passed'}}}}
             (output / 'attempt-result.json').write_text(json.dumps({'metadata': {
                 'agent_duration_seconds': 60, 'attempt_duration_seconds': 70}, 'score': report}))
             return report
         with tempfile.TemporaryDirectory() as directory, patch('pilot.calibration.run_codex', side_effect=run):
             output = Path(directory) / 'batch'
-            self.assertEqual(calibrate(output, repetitions=3, time_limit=120, task_name='resume_regression'), 0)
-            self.assertEqual(calls, [('A', f'RR-A-{n:02d}', 120, 'resume_regression') for n in range(1, 4)])
+            self.assertEqual(calibrate(output, repetitions=3, time_limit=240, task_name='resume_regression'), 0)
+            self.assertEqual(calls, [('A', f'RR-A-{n:02d}', 240, 'resume_regression') for n in range(1, 4)])
             manifest = json.loads((output / 'manifest.json').read_text())
             self.assertEqual(manifest['capability'], 'regression_design')
             self.assertEqual(manifest['coordinator_retries'], 0)
@@ -38,7 +39,12 @@ class RegressionPlanTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(row['http_calls'], 7)
                 self.assertEqual(row['duration_seconds'], 60)
-                self.assertEqual(row['regression_evaluation']['http_calls'], 42)
+                rejected = row['id'].endswith('02')
+                self.assertEqual(row['regression_evaluation']['http_calls'], 0 if rejected else 42)
+                self.assertEqual(row['delivery_status'], 'not_accepted' if rejected else 'accepted')
+                self.assertEqual(row['semantic_evaluation_status'], 'not_evaluated' if rejected else 'evaluated')
+                self.assertEqual(row['budget_exhausted'], rejected)
+                self.assertEqual(row['protocol_version'], 'resume-regression-protocol-2')
                 self.assertEqual(row['human_review']['status'], 'pending')
 
     def test_fixed_implementation_is_not_an_agent_session_variant(self):
@@ -66,10 +72,13 @@ class RegressionReviewTests(unittest.TestCase):
             (session / 'human-review.json').write_text(original)
             evaluation = {'http_calls': 42, 'replays': [{'status': 'semantic_failure', 'implementation': 'defective'}]}
             (session / 'regression-evaluation.json').write_text(json.dumps(evaluation))
+            rejected = {'tool': 'submit_result', 'arguments': {'explanation': 'rejected original'}, 'result': {'error': {'type': 'tool_input_error'}}}
+            (session / 'transcript.jsonl').write_text(json.dumps(rejected)+'\n')
             prepare_review(batch, base / 'review')
             saved = json.loads((base / 'review/review-pending.json').read_text())['attempts'][0]
             self.assertEqual(saved['evidence'], [])
             self.assertEqual(saved['post_agent_evaluation'], evaluation)
+            self.assertEqual(saved['rejected_submissions'], [rejected])
             self.assertIsNone(saved['criteria']['contract_application']['score'])
             self.assertEqual((session / 'human-review.json').read_text(), original)
             page = (base / 'review/index.html').read_text()

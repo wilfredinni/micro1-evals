@@ -2,10 +2,8 @@
 
 import copy
 import json
-import math
 import os
 from pathlib import Path
-import re
 import subprocess
 import time
 import uuid
@@ -14,83 +12,33 @@ from .adapter import InfrastructureError, ToolError, write_json
 from .api import strict_json
 from .resume_regression import EXPRESSIONS, ROUTES
 
-NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 OPS = {"equals", "not_equals", "gt", "count_equals", "set_equals", "unique", "nonempty"}
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _name(value):
-    return isinstance(value, str) and NAME.fullmatch(value) and value not in {"constructor", "prototype"}
-
-
-def _reference(value, captures):
-    return isinstance(value, dict) and set(value) == {"ref"} and isinstance(value["ref"], str) and value["ref"] in captures
-
-
 def validate_plan(plan):
-    try:
-        if len(json.dumps(plan, allow_nan=False).encode()) > 32000:
-            raise ToolError("Plan exceeds 32000 bytes")
-    except (ValueError, TypeError, RecursionError) as exc:
-        raise ToolError("Plan must contain finite JSON values") from exc
-    if (not isinstance(plan, dict) or set(plan) != {"version", "steps"} or type(plan["version"]) is not int or plan["version"] != 1
-            or not isinstance(plan["steps"], list) or not 1 <= len(plan["steps"]) <= 10):
-        raise ToolError("Expected regression version=1 and 1..10 steps")
+    from .resume_regression_schema import tool_schema, validate_format
+    validate_format(plan, tool_schema("submit_result")["properties"]["regression"], "regression")
+    if len(json.dumps(plan, allow_nan=False).encode()) > 32000:
+        raise ToolError("regression: serialized plan exceeds 32000 bytes")
     captures, names = {}, set()
-    for step in plan["steps"]:
-        if not isinstance(step, dict) or set(step) != {"id", "request", "capture", "assertions"} or not _name(step["id"]) or step["id"] in names:
-            raise ToolError("Invalid or repeated step id / fields")
+    for index, step in enumerate(plan["steps"]):
+        path = f"regression.steps[{index}]"
+        if step["id"] in names:
+            raise ToolError(f"{path}.id: duplicate step id")
         names.add(step["id"])
         request = step["request"]
-        if (not isinstance(request, dict) or set(request) - {"method", "path", "body", "job_id", "cursor"}
-                or not isinstance(request.get("method"), str) or not isinstance(request.get("path"), str)
-                or (request["method"], request["path"]) not in ROUTES):
-            raise ToolError("Invalid request method/path/fields")
-        path = request["path"]
-        if "{job_id}" in path:
-            value = request.get("job_id")
-            if not _reference(value, captures) or captures[value["ref"]] != ("/imports", "body.id"):
-                raise ToolError("job_id must reference a previous POST /imports body.id capture")
-        elif "job_id" in request:
-            raise ToolError("Unexpected job_id")
-        if "cursor" in request:
-            value = request["cursor"]
-            if path != "/source/records" or not _reference(value, captures) or captures[value["ref"]] != ("/source/records", "body.next_cursor"):
-                raise ToolError("cursor must reference a previous source next_cursor capture")
-        if request["method"] == "POST":
-            body = request.get("body")
-            if path == "/quota":
-                if (not isinstance(body, dict) or set(body) != {"successful_pages"}
-                        or body["successful_pages"] is not None and (type(body["successful_pages"]) is not int or not 0 <= body["successful_pages"] <= 20)):
-                    raise ToolError("Invalid quota body")
-            elif body != {}:
-                raise ToolError("POST requires body={}")
-        elif "body" in request:
-            raise ToolError("GET must omit body")
-        assertions = step["assertions"]
-        if not isinstance(assertions, list) or len(assertions) > 12:
-            raise ToolError("At most 12 assertions per step")
-        for assertion in assertions:
-            if (not isinstance(assertion, dict) or not isinstance(assertion.get("op"), str) or assertion["op"] not in OPS
-                    or not isinstance(assertion.get("actual"), str) or assertion["actual"] not in EXPRESSIONS):
-                raise ToolError("Unknown assertion operator or actual expression")
-            no_expected = assertion["op"] in {"unique", "nonempty"}
-            if set(assertion) != ({"op", "actual"} if no_expected else {"op", "actual", "expected"}):
-                raise ToolError("Invalid assertion fields")
-            if no_expected:
-                continue
-            expected = assertion["expected"]
-            reference = _reference(expected, captures)
-            if assertion["op"] == "set_equals" and not reference:
-                raise ToolError("set_equals requires an earlier array capture reference")
-            if not reference and not (expected is None or type(expected) is bool or type(expected) is int and abs(expected) <= 9007199254740991 or type(expected) is float and math.isfinite(expected)
-                                      or isinstance(expected, str) and len(expected) <= 160):
-                raise ToolError("Expected literal scalar or a valid earlier capture ref")
-        capture = step["capture"]
-        if (not isinstance(capture, dict) or len(capture) > 8 or any(not _name(name) or name in captures or not isinstance(expr, str) or expr not in EXPRESSIONS
-                                                                  for name, expr in capture.items())):
-            raise ToolError("Invalid capture name/expression or overwritten capture")
-        captures.update({name: (path, expr) for name, expr in capture.items()})
+        for key, origin in (("job_id", ("/imports", "body.id")), ("cursor", ("/source/records", "body.next_cursor"))):
+            if key in request and captures.get(request[key]["ref"]) != origin:
+                raise ToolError(f"{path}.request.{key}.ref: must name an earlier {origin[0]} {origin[1]} capture")
+        for offset, assertion in enumerate(step["assertions"]):
+            expected = assertion.get("expected")
+            if isinstance(expected, dict) and expected["ref"] not in captures:
+                raise ToolError(f"{path}.assertions[{offset}].expected.ref: capture not defined in an earlier step")
+        for name, expression in step["capture"].items():
+            if name in captures:
+                raise ToolError(f"{path}.capture.{name}: capture already defined")
+        captures.update({name: (request["path"], expression) for name, expression in step["capture"].items()})
     return plan
 
 
@@ -137,7 +85,10 @@ def compile_plan(plan, base_url, directory):
                     "timeout": 5000, "followRedirects": False, "sendCookies": False,
                     "capture": {name: {"value": value} for name, value in step["capture"].items()}, "tests": _tests(step)}
         if "body" in request:
-            document.update({"headers": {"Content-Type": "application/json"}, "body_type": "json", "body": json.dumps(request["body"])})
+            body = copy.deepcopy(request["body"])
+            if path == "/quota" and body["successful_pages"] is not None:
+                body["successful_pages"] = int(body["successful_pages"])
+            document.update({"headers": {"Content-Type": "application/json"}, "body_type": "json", "body": json.dumps(body)})
         write_json(directory / f'{index:02d}_{step["id"]}.yml', document)
 
 

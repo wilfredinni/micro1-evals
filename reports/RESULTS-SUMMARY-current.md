@@ -26,7 +26,7 @@ La [verificación de esta revisión](human-review-6-verification.json) comprueba
 
 ## Capacidad separada: diseño de regresiones
 
-Se añadieron **tres intentos de una única tarea de desarrollo**, inspirada en un incidente de reanudación de importaciones. Ahora hay **45 intentos de modelos: 42 aprobados de diagnóstico y 3 con revisión humana pendiente**. Las puntuaciones de ambas capacidades no se suman.
+Se añadieron **tres intentos de una única tarea de desarrollo**, inspirada en un incidente de reanudación de importaciones. Al cierre de v1 había **45 intentos: 42 aprobados de diagnóstico y 3 con revisión humana pendiente**. Las puntuaciones de ambas capacidades no se suman.
 
 | Intento | Automático /8 | HTTP exploración | Segundos agente | Terminación | Humano /2 |
 |---|---:|---:|---:|---|---|
@@ -39,3 +39,16 @@ RR-A-01 y RR-A-03 entregaron regresiones aceptadas que detectaron la implementac
 El esquema de herramienta no declara el tipo de cada elemento de assertions; contrato y validador sí exigen objetos. La contribución de esa imprecisión al error no está demostrada. Los límites siguen provisionales. [Informe y límites](resume-regression-development-001/REPORT.md), [auditoría](resume-regression-development-001/model-audit.json) y [revisión humana completa, incluidas propuestas rechazadas](resume-regression-astra-xhigh-001-human-review/index-with-rejected.html).
 
 Las seis aprobaciones compuestas ya estaban registradas; se verificaron sus doce fragmentos y no se crearon decisiones duplicadas. La nueva revisión no ciega sigue pendiente, con contrato /1 y atribución /1 sin asignar.
+
+## Protocolo v2 de la misma tarea de regresiones
+
+**48 intentos en total: 42 de diagnóstico aprobados y 6 de regresiones pendientes de revisión humana.** La tanda v1 conserva 8/0/8; su segundo plan no fue ejecutado: resultado semántico **no evaluado**.
+
+| Protocolo | Entregas aceptadas | Resultado semántico por repetición | Agotamientos | Automático /8 | Humano |
+|---|---:|---|---:|---|---|
+| v1, 120 s |2/3|Pasa; no evaluado; pasa|1|8,0,8|Tres pendientes /2|
+| v2, 240 s |3/3|Pasa; falla en corregida; pasa|0|8,4,8|Tres pendientes /2|
+
+La [auditoría original](resume-regression-protocol-v2-001/RR-A-02-audit.md) identifica un esquema incompleto y unos 8,1–8,3 s disponibles tras el rechazo. El formato se corrigió y se validó antes de congelar v2. El segundo plan de v2 sí se ejecutó, pero sus assertions leían hijos de error cuando error era null; también falló en ambas implementaciones corregidas. Ese comportamiento se confirmó con la herramienta pública, sin modelos.
+
+[Informe v2 y comparación](resume-regression-protocol-v2-001/REPORT.md) · [Revisión humana v2 pendiente](resume-regression-astra-xhigh-002-human-review/index.html). La nueva versión cambió esquema/ejemplo/feedback y tiempo a la vez: **no permite atribuir una mejora causal a cada factor por separado**. Las tres sesiones terminaron antes de 120 s, pero esa observación tampoco aísla el efecto del presupuesto declarado. No se combinan puntuaciones entre capacidades o versiones del protocolo.

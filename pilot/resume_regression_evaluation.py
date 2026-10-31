@@ -17,23 +17,9 @@ REPLAY_CASES = (("base-buggy", "buggy", "base", None), ("base-fixed", "fixed", "
                 ("missing-duplicate", "fixed", "base", "missing_duplicate"))
 
 
-def _strings(value, maximum=30):
-    return isinstance(value, list) and len(value) <= maximum and all(isinstance(item, str) and 0 < len(item) <= 100 for item in value)
-
-
 def validate_submission(answer):
-    if not isinstance(answer, dict) or set(answer) != {"diagnosis", "evidence_ids", "explanation", "incident", "regression"}:
-        raise ToolError("Expected diagnosis, evidence_ids, explanation, incident and regression")
-    if not isinstance(answer["diagnosis"], str) or answer["diagnosis"] not in {"resume_contract_violation", "correct_behavior", "invalid_request"}:
-        raise ToolError("Unknown diagnosis")
-    if not _strings(answer["evidence_ids"]) or not isinstance(answer["explanation"], str) or not 1 <= len(answer["explanation"]) <= 8000:
-        raise ToolError("Invalid evidence_ids or explanation")
-    incident = answer["incident"]
-    if (not isinstance(incident, dict) or set(incident) != {"job_id", "expected_ids", "actual_ids", "missing_ids", "duplicate_ids"}
-            or not isinstance(incident["job_id"], str) or len(incident["job_id"]) > 100
-            or any(not _strings(incident[key], 20) for key in ("expected_ids", "actual_ids", "missing_ids", "duplicate_ids"))
-            or any(len(set(incident[key])) != len(incident[key]) for key in ("expected_ids", "missing_ids", "duplicate_ids"))):
-        raise ToolError("Invalid incident facts")
+    from .resume_regression_schema import validate_tool
+    validate_tool("submit_result", answer)
     validate_plan(answer["regression"])
 
 

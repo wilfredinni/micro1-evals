@@ -180,9 +180,14 @@ class Client:
         finally:
             self.events.put(None)
 
-    def send(self, message):
-        self.log.write(json.dumps({"direction": "to_codex", "message": message}, ensure_ascii=False) + "\n")
+    def _record(self, direction, message):
+        self.log.write(json.dumps({"recorded_at_utc": datetime.now(timezone.utc).isoformat(),
+                                   "monotonic_seconds": time.monotonic(),
+                                   "direction": direction, "message": message}, ensure_ascii=False) + "\n")
         self.log.flush()
+
+    def send(self, message):
+        self._record("to_codex", message)
         self.process.stdin.write(json.dumps(message, ensure_ascii=False) + "\n")
         self.process.stdin.flush()
 
@@ -193,8 +198,7 @@ class Client:
             raise TimeoutError("No Codex event before receive deadline") from exc
         if message is None or "reader_error" in message:
             raise InfrastructureError("Codex app-server disconnected; inspect codex-stderr.log")
-        self.log.write(json.dumps({"direction": "from_codex", "message": message}, ensure_ascii=False) + "\n")
-        self.log.flush()
+        self._record("from_codex", message)
         return message
 
     def request(self, method, params):
@@ -233,7 +237,7 @@ class Client:
         while not self.events.empty():
             message = self.events.get_nowait()
             if message is not None:
-                self.log.write(json.dumps({"direction": "from_codex", "message": message}, ensure_ascii=False) + "\n")
+                self._record("from_codex", message)
         self.process.stdout.close()
         self.log.close()
         self.stderr.close()
@@ -263,6 +267,8 @@ def execute_turn(client, session, thread_id, task, metadata, time_limit):
     turn_request_id = client.sequence
     started = time.monotonic()
     session.adapter.deadline = started + time_limit
+    metadata["agent_started_monotonic_seconds"] = started
+    metadata["agent_deadline_monotonic_seconds"] = session.adapter.deadline
     metadata["agent_turns"] = 1
     try:
         client.send({"id": turn_request_id, "method": "turn/start", "params": parameters})

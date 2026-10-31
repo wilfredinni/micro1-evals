@@ -100,10 +100,14 @@ class Session:
             if not isinstance(arguments, dict):
                 raise ToolError("arguments must be an object")
             schemas = {t["name"]: t["parameters"] for t in self.task["tools"]}
-            if (not isinstance(tool, str) or tool not in schemas
-                    or set(arguments) - schemas[tool]["properties"].keys()
-                    or not set(schemas[tool].get("required", [])) <= arguments.keys()):
-                raise ToolError("Unknown tool or argument")
+            if not isinstance(tool, str) or tool not in schemas:
+                raise ToolError("tool: unknown tool")
+            unknown = set(arguments) - schemas[tool]["properties"].keys()
+            if unknown:
+                raise ToolError(f"{tool}.{sorted(unknown)[0]}: unexpected field")
+            missing = set(schemas[tool].get("required", [])) - arguments.keys()
+            if missing:
+                raise ToolError(f"{tool}.{sorted(missing)[0]}: required field missing")
             if tool == "submit_result":
                 self.validate_submission(arguments)
                 self.answer = copy.deepcopy(arguments)
@@ -175,8 +179,8 @@ class Session:
             "http_calls": adapter.attempts if adapter else 0,
             "setup_http_calls": adapter.setup_attempts if adapter else 0,
             "python_version": platform.python_version(), "noodle_version": "0.10.2",
-            "spec_version": self.task["spec_version"], "task_name": self.task_name, "wall_time_limit_seconds": None,
-            "provisional_wall_time_candidate_seconds": 120,
+            "spec_version": self.task["spec_version"], "protocol_version": self.task.get("protocol_version"), "task_name": self.task_name, "wall_time_limit_seconds": None,
+            "provisional_wall_time_candidate_seconds": self.task["budgets"].get("provisional_candidate_seconds", 120),
             "model": None, "model_calls": 0, "model_cost_usd": 0,
             "model_tokens": None,
             **self.model_metadata,

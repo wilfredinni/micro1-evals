@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 
 from .adapter import ToolError, write_json
+from .session import public_task
 from .resume_regression import ResumeRegressionSession, serve_resume_regression, _serve_case, http_json
 from .resume_regression_evaluation import evaluate
 from .resume_regression_plan import validate_plan
@@ -39,7 +40,7 @@ def validate_references(output):
             check(mode + "-receipt-only", received == {"accepted": True} and not (session.output / "regression-evaluation.json").exists())
             report = session.finish()
             check(mode + "-positive", report["automatic"]["score"] == 8, actual=report["automatic"]["score"])
-            check(mode + "-budget", session.adapter.attempts <= 10 and exploration_duration < 120,
+            check(mode + "-budget", session.adapter.attempts <= 10 and exploration_duration < public_task("resume_regression")["budgets"]["wall_time_limit_seconds"],
                   http_calls=session.adapter.attempts, duration_seconds=exploration_duration)
             check(mode + "-all-clean-replays", len(report["regression_evaluation"]["replays"]) == 7
                   and all(row["http_calls"] <= 10 for row in report["regression_evaluation"]["replays"].values()))

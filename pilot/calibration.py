@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .adapter import write_json
 from .codex_runner import EFFORT, MODEL, run_codex
-from .session import ROOT, task_variants
+from .session import ROOT, task_variants, public_task
 
 
 def source_hashes():
@@ -25,6 +25,8 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
             for repetition in range(1, repetitions + 1) for variant in task_variants(task_name)]
     capability = ({"capability": "regression_design", "rubric_file": "rubrics/resume_regression.json",
                    "evaluation_phase": "after_agent_turn",
+                   "protocol_version": public_task(task_name).get("protocol_version"),
+                   "spec_version": public_task(task_name)["spec_version"],
                    "http_budget_scope": "agent exploration; clean regression replays counted separately"}
                   if task_name == "resume_regression" else {})
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -53,6 +55,10 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
         if capability:
             row["capability"] = capability["capability"]
             row["regression_evaluation"] = result.get("regression_evaluation")
+            row["delivery_status"] = "accepted" if submission else "not_accepted"
+            row["semantic_evaluation_status"] = "evaluated" if (result.get("regression_evaluation") or {}).get("replays") else "not_evaluated"
+            row["budget_exhausted"] = result["termination"]["status"] == "budget_exhausted"
+            row["protocol_version"] = capability["protocol_version"]
         session_meta = output / item["id"] / "session" / "metadata.json"
         if session_meta.exists():
             session_metadata = json.loads(session_meta.read_text())
@@ -96,6 +102,11 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
         lines += ["", "HTTP cuenta las peticiones del agente; el recorrido original usa tres HTTP adicionales por intento.",
                   "Omisiones, duplicados y respuestas 400 del ejercicio se puntúan; no se excluyen como infraestructura."]
     if task_name == "resume_regression":
+        lines += ["", f"Protocolo: {capability['protocol_version']}", "",
+                  "| Intento | Entrega | Evaluación semántica | Presupuesto agotado |",
+                  "|---|---|---|---|"]
+        for row in completed:
+            lines.append(f"| {row['id']} | {row['delivery_status']} | {row['semantic_evaluation_status']} | {row['budget_exhausted']} |")
         lines += ["", "Capacidad regression_design; rúbrica propia, sin sumar estas notas a api_diagnosis.",
                   "HTTP y duración del agente describen solo exploración. Los replays limpios de la regresión",
                   "se ejecutan después del turno y se conservan por separado en cada sesión."]

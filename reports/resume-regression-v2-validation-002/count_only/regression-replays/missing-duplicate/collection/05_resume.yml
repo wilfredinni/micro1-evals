@@ -1,0 +1,13 @@
+name: resume
+method: POST
+url: http://127.0.0.1:60123/imports/$job/run
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+tests: |2-
+  test("resume:0",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("expected"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});

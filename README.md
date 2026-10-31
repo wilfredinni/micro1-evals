@@ -11,6 +11,14 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 
 ## Estado y resultados
 
+- [Protocolo v2 de regresiones](reports/resume-regression-protocol-v2-001/REPORT.md): esquema completo,
+  errores por campo, diez HTTP y240s provisionales; mismo objetivo y rúbrica semántica.
+  Las tres entregas nuevas fueron aceptadas: **8/8,4/8,8/8**, sin agotar presupuesto.
+  El4/8 corresponde a falsos positivos contra la implementación corregida por leer hijos de null.
+  [Sus revisiones humanas siguen pendientes](reports/resume-regression-astra-xhigh-002-human-review/index.html).
+  V1 conserva8/0/8 y sus tres revisiones pendientes; su plan no ejecutado es semánticamente **no evaluado**.
+  Esquema y tiempo cambiaron juntos: no se puede atribuir una mejora causal por separado.
+
 - Nueva capacidad separada: [diseño de una regresión de reanudación](RESUME-REGRESSION.md).
   La [tanda de tres sesiones](reports/resume-regression-development-001/REPORT.md) obtuvo **8/8, 0/8 y 8/8**.
   La segunda entrega fue rechazada por assertions serializadas como cadenas y agotó los 120 segundos;
@@ -130,16 +138,16 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** en cada intento.
   Se añadieron razones y doce fragmentos verificados, conservando originales y
   puntuaciones automáticas. Las nueve aprobaciones previas se mantienen sin duplicar.
-- El resumen actual reúne **45 intentos reales: 42 de diagnóstico aprobados por Carlos y 3 de diseño de regresiones con revisión humana pendiente**.
+- El resumen actual reúne **48 intentos reales: 42 de diagnóstico aprobados por Carlos y 6 de diseño de regresiones con revisión humana pendiente**.
   Hay siete familias y tres casos compuestos dentro de ellas; las variantes no
   son tareas independientes ni forman un conjunto final reservado. Los aciertos
   se conservan y no demuestran una limitación de los modelos frontier.
 
 ## Dependencias y ejecución
 
-Python **3.11 o posterior**, biblioteca estándar, y **Noodle 0.10.2** en PATH.
+Python **3.11 o posterior**, **Noodle 0.10.2** en PATH y las dependencias fijadas en `requirements.lock`.
 La implementación comprueba la versión exacta de Noodle. Validado localmente con
-Python 3.14.3. No se requieren paquetes pip ni claves de modelos para el piloto.
+Python 3.14.3. La versión2 de regresiones usa `jsonschema==4.26.0`. No se requieren claves de API para las sesiones mediante suscripción Codex.
 Consulte la [documentación de Noodle](https://noodlerest.dev/)
 y compruebe `noodle --version` antes de ejecutar. También puede señalar un binario
 mediante `NOODLE_BIN`.
@@ -147,6 +155,9 @@ mediante `NOODLE_BIN`.
 Desde la raíz del proyecto:
 
 ```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+source .venv/bin/activate
 python3 -m unittest discover -s tests -v
 python3 -m pilot validate --output runs/validation-001
 ```

@@ -42,6 +42,14 @@ def prepare_review(batch, output):
         regression_path = directory / "regression-evaluation.json"
         if packet["task"].get("capability") == "regression_design" and regression_path.exists():
             packet["post_agent_evaluation"] = json.loads(regression_path.read_text())
+        if packet["task"].get("capability") == "regression_design":
+            transcript_path = directory / "transcript.jsonl"
+            transcript = [json.loads(line) for line in transcript_path.read_text().splitlines()] if transcript_path.exists() else []
+            packet["rejected_submissions"] = [event for event in transcript
+                if event["tool"] == "submit_result" and not event.get("result", {}).get("accepted")]
+            packet["attempt_outcomes"] = {key: attempt.get(key) for key in
+                ("protocol_version", "delivery_status", "semantic_evaluation_status", "budget_exhausted")}
+
         if metadata_path.exists():
             metadata = json.loads(metadata_path.read_text())
         else:
@@ -73,6 +81,12 @@ def prepare_review(batch, output):
             sections += ['<h3>Ejecuciones posteriores del evaluador</h3>',
                          '<p>Replays en entornos limpios, separados de las peticiones y el tiempo de exploración del agente.</p>',
                          code(packet["post_agent_evaluation"])]
+        if "attempt_outcomes" in packet:
+            sections += ['<h3>Entrega, semántica y presupuesto</h3>', code(packet["attempt_outcomes"])]
+        if packet.get("rejected_submissions"):
+            sections += ['<h3>Propuestas rechazadas durante el turno</h3>',
+                         '<p>Se conservan sin normalizar; no son entregas aceptadas ni regresiones ejecutadas.</p>',
+                         code(packet["rejected_submissions"])]
         rules = packet["task"].get("human_rubric", {})
         contract_rule = rules.get("contract_application", "Aplica la regla pertinente a los valores y al estado observado.")
         attribution_rule = rules.get("evidence_based_attribution", "Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.")

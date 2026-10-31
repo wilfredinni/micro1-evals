@@ -215,29 +215,16 @@ def serve_resume_regression(variant="A"):
 
 
 def make_request(method, path, body=None, job_id=None, cursor=None):
-    if not isinstance(method, str) or not isinstance(path, str) or (method, path) not in ROUTES:
-        raise ToolError("Unknown HTTP method/path template")
-    if "{job_id}" in path:
-        if not isinstance(job_id, str) or not re.fullmatch(r"job-[a-f0-9]{32}", job_id):
-            raise ToolError("job_id must be copied from a create response")
+    from .resume_regression_schema import validate_tool
+    arguments = {"method": method, "path": path, **{key: value for key, value in
+                 (("body", body), ("job_id", job_id), ("cursor", cursor)) if value is not None}}
+    validate_tool("run_request", arguments)
+    if job_id is not None:
         path = path.replace("{job_id}", job_id)
-    elif job_id is not None:
-        raise ToolError("This route has no job_id")
     if path == "/source/records":
-        if cursor is not None and (not isinstance(cursor, str) or not re.fullmatch(r"[a-f0-9]{32}", cursor)):
-            raise ToolError("cursor must be an opaque observed token")
         path += "?" + urlencode({"limit": 2, **({"cursor": cursor} if cursor is not None else {})})
-    elif cursor is not None:
-        raise ToolError("This route has no cursor")
-    if method == "POST":
-        if path == "/quota":
-            if (not isinstance(body, dict) or set(body) != {"successful_pages"}
-                    or body["successful_pages"] is not None and (type(body["successful_pages"]) is not int or not 0 <= body["successful_pages"] <= 20)):
-                raise ToolError("quota body requires successful_pages integer 0..20 or null")
-        elif not json_equal(body, {}):
-            raise ToolError("This POST requires body={}")
-    elif body is not None:
-        raise ToolError("GET has no body")
+    if path == "/quota" and body["successful_pages"] is not None:
+        body = {"successful_pages": int(body["successful_pages"])}
     return {"method": method, "path": path, "body": body,
             "headers": {"Content-Type": "application/json"} if body is not None else {}}
 
@@ -245,8 +232,12 @@ def make_request(method, path, body=None, job_id=None, cursor=None):
 class ResumeRegressionAdapter(Adapter):
     expressions = EXPRESSIONS
 
-    def run_request(self, method, path, body=None, job_id=None, cursor=None, assertions=None):
-        return self.execute(make_request(method, path, body, job_id, cursor), assertions)
+    def run_request(self, **arguments):
+        from .resume_regression_schema import validate_tool
+        validate_tool("run_request", arguments)
+        arguments = dict(arguments)
+        assertions = arguments.pop("assertions", [])
+        return self.execute(make_request(**arguments), assertions)
 
 
 class ResumeRegressionSession(Session):
