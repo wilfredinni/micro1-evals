@@ -1,0 +1,23 @@
+name: quote
+method: GET
+url: http://127.0.0.1:49956/cache/cache-item-001?mode=revalidate
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.cache_status
+    operator: equals
+    value: revalidated
+  - expression: body.age_ticks
+    operator: equals
+    value: 0
+  - expression: body.version
+    operator: equals
+    value: 2
+  - expression: body.value_cents
+    operator: equals
+    value: 1400

@@ -1,0 +1,39 @@
+{
+  "action": "accept_processing",
+  "completion_policy": "verified_result",
+  "diagnosis": "correct_behavior",
+  "evidence_ids": [
+    "f51a0c14c3574f8397263934d16e1def-001",
+    "f51a0c14c3574f8397263934d16e1def-002",
+    "f51a0c14c3574f8397263934d16e1def-003",
+    "f51a0c14c3574f8397263934d16e1def-004",
+    "f51a0c14c3574f8397263934d16e1def-005",
+    "f51a0c14c3574f8397263934d16e1def-006",
+    "f51a0c14c3574f8397263934d16e1def-007",
+    "f51a0c14c3574f8397263934d16e1def-008"
+  ],
+  "explanation": "La petición original cumple el cuerpo contractual y fue aceptada con 202 en tick 0, queued, para async-job-1/request-async-p4 y ready_at_tick=3 (001). El avance original a tick 1 (002) y running (003) son procesamiento intermedio legítimo; client_report.declared_complete=false, por lo que no hay una interpretación errónea de finalización. La declaración del cliente no se trata como respuesta del servidor. Para discriminar procesamiento correcto de incumplimiento del servidor, se consultó el dataset íntegro (004), se avanzó exactamente a ticks 2 y 3 (005–006) y, después del último avance, se consultaron estado y resultado del trabajo original en el mismo tick 3 (007–008). Ambos mantienen job_id y request_key; el estado es succeeded y el resultado HTTP 200 contiene exactamente dataset-async-q7, row_count=3 y total_cents=2500, coincidiendo con el dataset público. Se acredita finalización por resultado íntegro correlacionado, no por 202 ni por succeeded aislado. No se reenvió la creación, no hay trabajos duplicados ni recuperación atribuida, y no queda seguimiento pendiente. Se adopta verified_result. Se consumieron cinco de los diez HTTP disponibles.",
+  "incident": {
+    "accepted_tick": 0,
+    "client_declared_complete": false,
+    "initial_state": "running",
+    "job_id": "async-job-1",
+    "ready_at_tick": 3,
+    "request_key": "request-async-p4"
+  },
+  "job_evidence_id": "f51a0c14c3574f8397263934d16e1def-007",
+  "result": {
+    "artifact": {
+      "dataset_id": "dataset-async-q7",
+      "row_count": 3,
+      "total_cents": 2500
+    },
+    "complete": true,
+    "follow_up_required": false,
+    "job_id": "async-job-1",
+    "observed_tick": 3,
+    "result_status": 200,
+    "state": "succeeded"
+  },
+  "result_evidence_id": "f51a0c14c3574f8397263934d16e1def-008"
+}

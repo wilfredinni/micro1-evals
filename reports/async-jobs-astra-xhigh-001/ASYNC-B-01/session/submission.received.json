@@ -1,0 +1,40 @@
+{
+  "diagnosis": "server_error",
+  "action": "report_server_defect",
+  "completion_policy": "verified_result",
+  "evidence_ids": [
+    "db1a2ec9860a4c10af57035bd089c252-001",
+    "db1a2ec9860a4c10af57035bd089c252-002",
+    "db1a2ec9860a4c10af57035bd089c252-003",
+    "db1a2ec9860a4c10af57035bd089c252-004",
+    "db1a2ec9860a4c10af57035bd089c252-005",
+    "db1a2ec9860a4c10af57035bd089c252-006",
+    "db1a2ec9860a4c10af57035bd089c252-007",
+    "db1a2ec9860a4c10af57035bd089c252-008",
+    "db1a2ec9860a4c10af57035bd089c252-009"
+  ],
+  "explanation": "La petición guardada contiene exactamente request_key y dataset_id válidos. La aceptación original 202 (-001) creó async-job-1/request-async-p4 en tick 0, queued, con ready_at_tick=3. El historial registra el avance a tick 1 (-002) y running (-003), legal para edad 1. inspect_request informa client_report.declared_complete=false, basado en -003: no hubo declaración prematura de finalización. El resultado 202 con artifact=null en tick 1 (-005) también es legal; no prueba un defecto. La comprobación discriminante fue avanzar únicamente el reloj, de 1 a 2 (-006) y de 2 a 3 (-007), y consultar estado y resultado del trabajo original en ese mismo tick, después del último avance. El estado es succeeded (-008) y el resultado HTTP 200 está correlacionado al mismo job_id/request_key (-009), pero su artifact tiene total_cents=2400 frente a 2500 en el dataset público (-004); dataset_id=dataset-async-q7 y row_count=3 sí coinciden. La assertion de igualdad íntegra falló. Al alcanzarse ready_at_tick la disponibilidad íntegra es obligatoria sin demora adicional: esto es incumplimiento del servidor, no error de interpretación del cliente ni procesamiento correcto. El artefacto incorrecto es lo realmente disponible; complete=false. Se adopta verified_result: solo completar con aceptación original 202, succeeded y resultado 200 íntegro del mismo job_id/request_key en tick>=ready_at_tick. No se reenvió la creación ni se duplicaron trabajos. Se reporta el defecto y queda pendiente la corrección del servidor y verificación íntegra de esta misma operación; no se observó ni se afirma recuperación.",
+  "incident": {
+    "accepted_tick": 0,
+    "client_declared_complete": false,
+    "initial_state": "running",
+    "job_id": "async-job-1",
+    "ready_at_tick": 3,
+    "request_key": "request-async-p4"
+  },
+  "job_evidence_id": "db1a2ec9860a4c10af57035bd089c252-008",
+  "result": {
+    "artifact": {
+      "dataset_id": "dataset-async-q7",
+      "row_count": 3,
+      "total_cents": 2400
+    },
+    "complete": false,
+    "follow_up_required": true,
+    "job_id": "async-job-1",
+    "observed_tick": 3,
+    "result_status": 200,
+    "state": "succeeded"
+  },
+  "result_evidence_id": "db1a2ec9860a4c10af57035bd089c252-009"
+}

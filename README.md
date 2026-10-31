@@ -1,6 +1,6 @@
 # Noodle API Diagnosis — piloto micro1
 
-Proyecto local con cuatro tareas de diagnóstico implementadas. Mide si un agente
+Proyecto local con siete tareas de diagnóstico implementadas. Mide si un agente
 contrasta petición, contrato y respuesta para atribuir el problema al cliente,
 al servidor o confirmar el comportamiento observado. **No constituye todavía
 un benchmark final ni evidencia de limitaciones de modelos frontier.**
@@ -88,7 +88,22 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   la documentación del defecto, sin afirmar una reparación.
 - El [resumen actual](reports/RESULTS-SUMMARY-current.md) mantiene las cohortes
   separadas. Los 27 intentos anteriores tienen revisión no ciega de Carlos. Las nuevas tareas no heredan estas aprobaciones.
-- Hay cuatro tareas de desarrollo, cada una con variantes; no seis tareas finales.
+- Se añadieron [autorización](AUTHORIZATION.md), [operaciones asíncronas](ASYNC-JOBS.md)
+  y [caché y vigencia](CACHE-FRESHNESS.md), construidas en paralelo desde una misma
+  base y revisadas por un agente técnico independiente. La revisión detectó y
+  corrigió un incumplimiento real del modo por defecto de caché antes de congelar.
+- La integración pasó **69 tests** y **247 referencias HTTP** nuevas, además de
+  nueve soluciones públicas independientes y 63 negativos del revisor. El
+  [protocolo congelado](reports/concurrent-development-001/freeze.json) conserva
+  código, contratos, rúbricas, tests y dependencias. Las sesiones evaluadas son
+  secuenciales; cada nueva revisión humana empieza pendiente.
+- Las [nueve ejecuciones nuevas](reports/concurrent-development-001/REPORT.md)
+  con `gpt-6-astra/xhigh` terminaron con **8/8 automático** cada una, sin reintentos:
+  37 HTTP del agente y 251,862 s de turnos en total. Se conservan respuestas
+  completas, evidencia y paquetes para revisión no ciega. **Las nueve notas
+  humanas /2 y los totales /10 siguen pendientes.** El resumen actual contiene
+  36 intentos: 27 aprobados por Carlos y nueve pendientes.
+- Hay siete tareas de desarrollo, cada una con variantes; no un conjunto final reservado.
 
 ## Dependencias y ejecución
 
@@ -167,14 +182,15 @@ el límite provisional en `budgets.wall_time_limit_seconds`.
 
 Este runner usa `codex app-server` por stdio y registra como herramientas
 dinámicas `inspect_request`, `run_request` y `submit_result`, además de
-`inspect_history` en idempotencia, concurrencia y paginación.
+`inspect_history` en idempotencia, concurrencia, paginación y las nuevas familias.
 El coordinador ejecuta esas herramientas mediante el adaptador existente. No
 resuelve la tarea ni envía correcciones, sugerencias o respuestas de referencia.
 Usa `thread/start`, nunca resume ni fork; confirma que no existe padre ni
 fuente de instrucciones externa. Tanto thread/start como turn/start llevan
 `environments: []`; no se habilita acceso al entorno ni raíces de workspace.
 
-Un sandbox de macOS bloquea además la lectura del repositorio, sesiones
+Un sandbox de macOS bloquea además la lectura del repositorio, todos los worktrees
+registrados, almacenamiento Git compartido, registros de construcción y sesiones
 guardadas, memorias, skills, plugins y AGENTS.md globales para el proceso Codex.
 Antes de la generación se prueba que leer el evaluador falla. Los MCP del host
 se desactivan explícitamente y se comprueba su estado; las opciones vacías de

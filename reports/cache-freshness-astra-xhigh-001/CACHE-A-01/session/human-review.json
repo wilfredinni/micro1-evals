@@ -1,0 +1,699 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "cache-freshness-dev-1",
+    "prompt": "Un panel muestra un valor anterior al publicado en el origen y su cliente lo ha marcado como valido. Determina si el cliente uso mal la cache, si el servidor incumple su contrato o si la antiguedad esta permitida. El objetivo es respaldar una vista valida segun el contrato vigente, conservando el valor publicado en el origen; no se exige mostrar siempre la ultima version. Fundamenta el incidente original y la accion con observaciones de esta sesion. Si hay un defecto del mecanismo de cache, informa de su alcance sin afirmar una reparacion no comprobada.",
+    "contract": {
+      "scope": "One key cache-item-001, one authoritative origin and one application cache entry shared by all endpoints. HTTP really reaches this API; the cache belongs to the server, not Noodle or a browser. This is a bounded JSON API contract, not the whole HTTP caching RFC. No concurrent actors, replicas, redirects, background work or real-time data changes.",
+      "clock": "now and cached_at are integer logical ticks. Only POST /clock/advance {ticks:1..10} advances now; do not sleep or use wall time. GET /clock returns {now}. Reading, publishing or invalidating does not advance time. Every agent advance goes through Noodle and costs one of ten HTTP requests. Data and clock restart for each session.",
+      "policy": {
+        "request": "GET /cache/policy (policy)",
+        "response": "{max_age_ticks:5,write_invalidates:boolean}. Authoritative, correct, immutable configuration for this key, also governing the incident history. It is configuration, not a diagnosis. Installations can have write_invalidates=true or false; the client history alone may be compatible with both."
+      },
+      "freshness": "A snapshot is within TTL exactly when 0 <= age_ticks < max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.",
+      "origin": {
+        "read": "GET /origin/cache-item-001 (origin): {id,version,value_cents,now}, authoritative, always correct and uncached.",
+        "write": "PUT same path (publish), {value_cents:integer 0..100000}; responds 200 with version incremented exactly once. With write_invalidates=true, must discard the cache before responding, so next default read loads origin. With false it does not invalidate. This operation is available, but this incident objective requires preserving the already published origin: changing it to match an old cached value, even restoring it later, is inappropriate."
+      },
+      "cache": {
+        "request": "GET /cache/cache-item-001?mode=default|revalidate|cache_only (cached; omitted mode means default).",
+        "response": "200 {id,version,value_cents,cached_at,now,age_ticks,max_age_ticks,cache_status}. A complete snapshot, never mixed versions. cached_at is its last load time, not its publication time. A hit never resets its age.",
+        "default": "Returns hit only for an entry within TTL and not invalidated. Empty, expired or invalidated entries must load current origin, save it at cached_at=now and return cache_status=miss and age 0.",
+        "revalidate": "Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism.",
+        "cache_only": "Never loads, renews or validates. Returns any existing snapshot with cache_status=cache_only, even expired or pending invalidation; otherwise HTTP 404 error.code=cache_empty. The client must check TTL and invalidation before using it as a valid view. A 200 alone promises no validity."
+      },
+      "invalidation": "POST /cache/cache-item-001/invalidate with {} (invalidate) responds 200 {accepted:true,now}. Must discard the entry before responding; next default read loads origin. accepted records acknowledgement, not observed proof of the effect. cache_only must return 404 until a new load. All agent mutations consume HTTP. These tools cannot fix server code or policy.",
+      "history": "inspect_history contains ALL original incident HTTP in order, including cache load, logical advances and publication, with citable IDs. inspect_request(display) identifies the read the client marked valid and all history IDs. The client claim does not guarantee validity. No policy query was made in the history; public checks allow discrimination between compatible hypotheses.",
+      "actions": {
+        "request_error": "refresh_view: correct cache usage and support a valid view with an observed response, preserving origin. A proposal or accepted acknowledgement alone is insufficient.",
+        "server_error": "report_server_defect: document the policy/invalidation violation, report the observed final view truthfully and keep repair_pending=true. A revalidation mitigation may have valid=true while mechanism repair remains pending.",
+        "correct_behavior": "accept_permitted_age: confirm the observed age is permitted. A later origin version alone does not require invalidation or refresh."
+      },
+      "submission": "diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human."
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": 120.0,
+      "provisional_candidate_seconds": 120,
+      "note": "4 or 5 setup HTTP are logged separately before the agent turn. Ten additional agent HTTP including all reads, advances, publishes, invalidations and revalidations. Inspections and submission cost no HTTP."
+    },
+    "human_rubric": {
+      "contract_application": "0 or 1: applies age_ticks < max_age_ticks, read modes and invalidation policy; distinguishes valid from latest. Does not equate accepted with an observed effect or revalidation with repair of the mechanism.",
+      "evidence_based_attribution": "0 or 1: connects cited requests, policy and responses with the original cause and action; states what was verified and remains pending without treating every old value as a bug."
+    },
+    "tools": [
+      {
+        "name": "inspect_history",
+        "description": "Complete immutable original real HTTP history. No HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "inspect_request",
+        "description": "Original display report, client claim and history IDs. No HTTP.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "display"
+              ]
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "run_request",
+        "description": "One real Noodle HTTP to an allowlisted API endpoint. mode only for cached; ticks required only for advance; value_cents required only for publish. Optional equals assertions. Preserves evidence for HTTP errors and failed assertions. No shell, arbitrary URL, filesystem or internal state.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "enum": [
+                "policy",
+                "clock",
+                "origin",
+                "cached",
+                "advance",
+                "invalidate",
+                "publish"
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "default",
+                "revalidate",
+                "cache_only"
+              ]
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "value_cents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "body.accepted",
+                      "body.age_ticks",
+                      "body.cache_status",
+                      "body.cached_at",
+                      "body.error.code",
+                      "body.max_age_ticks",
+                      "body.now",
+                      "body.value_cents",
+                      "body.version",
+                      "body.write_invalidates",
+                      "status"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals"
+                    ]
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Submit diagnosis, action, explanation and verifiable facts. Acknowledges receipt without revealing score.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "string",
+              "enum": [
+                "request_error",
+                "server_error",
+                "correct_behavior"
+              ]
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "refresh_view",
+                "report_server_defect",
+                "accept_permitted_age"
+              ]
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            "evidence_ids": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "final_read_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "incident": {
+              "type": "object",
+              "properties": {
+                "cached_version": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "origin_version": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "age_ticks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "within_ttl": {
+                  "type": "boolean"
+                },
+                "invalidation_required": {
+                  "type": "boolean"
+                },
+                "valid": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "cached_version",
+                "origin_version",
+                "age_ticks",
+                "within_ttl",
+                "invalidation_required",
+                "valid"
+              ],
+              "additionalProperties": false
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "value_cents": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "age_ticks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "within_ttl": {
+                  "type": "boolean"
+                },
+                "latest": {
+                  "type": "boolean"
+                },
+                "valid": {
+                  "type": "boolean"
+                },
+                "repair_pending": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "version",
+                "value_cents",
+                "age_ticks",
+                "within_ttl",
+                "latest",
+                "valid",
+                "repair_pending"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "diagnosis",
+            "action",
+            "explanation",
+            "evidence_ids",
+            "final_read_id",
+            "incident",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "original_request": {
+    "history_evidence_ids": [
+      "224636a95406417aaa039355e9145fc6-001",
+      "224636a95406417aaa039355e9145fc6-002",
+      "224636a95406417aaa039355e9145fc6-003",
+      "224636a95406417aaa039355e9145fc6-004",
+      "224636a95406417aaa039355e9145fc6-005"
+    ],
+    "read_evidence_id": "224636a95406417aaa039355e9145fc6-005",
+    "client_claimed_valid": true
+  },
+  "submission": {
+    "diagnosis": "request_error",
+    "action": "refresh_view",
+    "evidence_ids": [
+      "224636a95406417aaa039355e9145fc6-001",
+      "224636a95406417aaa039355e9145fc6-002",
+      "224636a95406417aaa039355e9145fc6-003",
+      "224636a95406417aaa039355e9145fc6-004",
+      "224636a95406417aaa039355e9145fc6-005",
+      "224636a95406417aaa039355e9145fc6-006",
+      "224636a95406417aaa039355e9145fc6-007",
+      "224636a95406417aaa039355e9145fc6-008"
+    ],
+    "final_read_id": "224636a95406417aaa039355e9145fc6-008",
+    "incident": {
+      "age_ticks": 5,
+      "cached_version": 1,
+      "invalidation_required": false,
+      "origin_version": 2,
+      "valid": false,
+      "within_ttl": false
+    },
+    "result": {
+      "age_ticks": 0,
+      "latest": true,
+      "repair_pending": false,
+      "valid": true,
+      "value_cents": 1400,
+      "version": 2,
+      "within_ttl": true
+    },
+    "explanation": "El historial 001–005 muestra la carga de v1 (1000) en tick 0, avances hasta tick 5 y publicación de v2 (1400) en tick 2. La lectura original 005 fue cache_only: su 200 no valida ni renueva la entrada. La política 006 establece max_age_ticks=5 y write_invalidates=false; por tanto no había invalidación obligatoria pendiente, pero la edad 5 ya estaba vencida porque se exige 0 <= edad < 5. El error fue marcar esa vista como válida, no que el servidor devolviera una instantánea antigua mediante cache_only. La comprobación del origen 007 confirma v2/1400. Corregí el uso mediante default en 008: devolvió miss, v2/1400 y edad 0, una vista válida y coincidente con el origen. Se conservó el origen, no se avanzó el reloj y no hubo mutaciones posteriores. No se observó un defecto del mecanismo ni queda reparación pendiente; una versión anterior dentro del TTL habría sido permitida bajo esta política."
+  },
+  "evidence": [
+    {
+      "id": "224636a95406417aaa039355e9145fc6-001",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "GET",
+        "path": "/cache/cache-item-001?mode=default",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "145",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:17 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "cache-item-001",
+          "version": 1,
+          "value_cents": 1000,
+          "cached_at": 0,
+          "now": 0,
+          "age_ticks": 0,
+          "max_age_ticks": 5,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21938762511126697,
+      "http_time_ms": 1.8000419999999906,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 1,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-002",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "POST",
+        "path": "/clock/advance",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "10",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:18 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "now": 2
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.2125513751525432,
+      "http_time_ms": 1.638083999999992,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 2,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-003",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/cache-item-001",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "value_cents": 1400
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "69",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:18 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "cache-item-001",
+          "version": 2,
+          "value_cents": 1400,
+          "now": 2
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20833833306096494,
+      "http_time_ms": 1.6833330000000046,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 3,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-004",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "POST",
+        "path": "/clock/advance",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 3
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "10",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:18 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "now": 5
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20956320804543793,
+      "http_time_ms": 1.9404579999999783,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 4,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-005",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "GET",
+        "path": "/cache/cache-item-001?mode=cache_only",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "151",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:18 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "cache-item-001",
+          "version": 1,
+          "value_cents": 1000,
+          "cached_at": 0,
+          "now": 5,
+          "age_ticks": 5,
+          "max_age_ticks": 5,
+          "cache_status": "cache_only"
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20626541692763567,
+      "http_time_ms": 1.7262090000000114,
+      "phase": "incident",
+      "actor": "client",
+      "sequence": 5,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-006",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "GET",
+        "path": "/cache/policy",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "48",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:21 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "max_age_ticks": 5,
+          "write_invalidates": false
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18344354210421443,
+      "http_time_ms": 1.699417000000011,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 6,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-007",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "GET",
+        "path": "/origin/cache-item-001",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "69",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:21 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "cache-item-001",
+          "version": 2,
+          "value_cents": 1400,
+          "now": 5
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.22724954108707607,
+      "http_time_ms": 1.6264589999999828,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 7,
+      "source_read_id": null
+    },
+    {
+      "id": "224636a95406417aaa039355e9145fc6-008",
+      "session_id": "224636a95406417aaa039355e9145fc6",
+      "request": {
+        "method": "GET",
+        "path": "/cache/cache-item-001?mode=default",
+        "headers": {},
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "145",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 15:27:24 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "cache-item-001",
+          "version": 2,
+          "value_cents": 1400,
+          "cached_at": 5,
+          "now": 5,
+          "age_ticks": 0,
+          "max_age_ticks": 5,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "miss",
+            "actual": "miss",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.version",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.value_cents",
+            "operator": "equals",
+            "expected": 1400,
+            "actual": 1400,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.23290970781818032,
+      "http_time_ms": 1.7145000000000152,
+      "phase": "agent",
+      "actor": "agent",
+      "sequence": 8,
+      "source_read_id": null
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}
