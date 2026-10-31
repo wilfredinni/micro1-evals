@@ -1,0 +1,14 @@
+name: read_missing
+method: GET
+url: http://127.0.0.1:62687/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("missing_id"))));
+    noodle.request.url="http://127.0.0.1:62687"+path;
+tests: |2-
+  test("read_missing:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});

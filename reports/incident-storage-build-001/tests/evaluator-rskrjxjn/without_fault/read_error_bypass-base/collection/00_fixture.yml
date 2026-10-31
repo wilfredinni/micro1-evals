@@ -1,0 +1,30 @@
+name: fixture
+method: GET
+url: http://127.0.0.1:51007/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/fixture";
+    noodle.request.url="http://127.0.0.1:51007"+path;
+capture:
+  object_a_id:
+    value: body.object_a_id
+  object_b_id:
+    value: body.object_b_id
+  missing_id:
+    value: body.missing_id
+  new_id:
+    value: body.new_id
+  replacement_a:
+    value: body.replacement_a
+  replacement_b:
+    value: body.replacement_b
+  new_value:
+    value: body.new_value
+  unmatched_etag:
+    value: body.unmatched_etag
+tests: |2-
+  test("fixture:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
