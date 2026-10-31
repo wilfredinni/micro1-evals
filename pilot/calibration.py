@@ -20,7 +20,7 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     frozen = source_hashes()
-    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-"}[task_name]
+    prefix = {"discount": "", "idempotency": "IDEM-", "concurrency": "CON-", "pagination": "PAGE-"}[task_name]
     plan = [{"id": f"{prefix}{variant}-{repetition:02d}", "variant": variant, "repetition": repetition}
             for repetition in range(1, repetitions + 1) for variant in "ABC"]
     write_json(output / "manifest.json", {"created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -80,6 +80,9 @@ def calibrate(output, repetitions=5, time_limit=120, task_name="discount"):
     if task_name == "concurrency":
         lines += ["", "HTTP cuenta las peticiones del agente. El historial inicial usa 7 HTTP en A y 6 en B/C, contabilizados aparte.",
                   "Los 412 son resultados puntuables del ejercicio, no exclusiones por infraestructura."]
+    if task_name == "pagination":
+        lines += ["", "HTTP cuenta las peticiones del agente; el recorrido original usa tres HTTP adicionales por intento.",
+                  "Omisiones, duplicados y respuestas 400 del ejercicio se puntúan; no se excluyen como infraestructura."]
     if stop_reason:
         lines += ["", stop_reason]
     (output / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

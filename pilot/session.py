@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def task_path(task_name="discount"):
-    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json"}[task_name]
+    return ROOT / "public" / {"discount": "task.json", "idempotency": "idempotency.json", "concurrency": "concurrency.json", "pagination": "pagination.json"}[task_name]
 
 
 def public_task(task_name="discount"):

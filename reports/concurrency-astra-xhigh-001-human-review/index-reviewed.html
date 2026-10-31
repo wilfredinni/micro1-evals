@@ -1,0 +1,2203 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Concurrencia — revisión de Carlos</title><style>body{font:16px/1.5 system-ui;max-width:1000px;margin:32px auto;padding:0 20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:16px}section{border-top:2px solid #ccc;margin-top:32px}</style><h1>Concurrencia: revisión no ciega completada</h1><p>Se conserva el informe pendiente original. Esta decisión fue autorizada por Carlos.</p><section><h2>CON-A-01 — 8/8 automático + 2/2 humano = 10/10</h2><p>Revisor: Carlos. Revisión no ciega.</p><h3>Explicación original</h3><pre>Reconstrucción por sequence: B leyó Madrid, Sin instrucciones, v1 y ETag exacto &quot;ship-1&quot; en fd9e710b437640c1a744b1dfb45a52db-001. A leyó v1 en 002, escribió Sevilla con If-Match &quot;ship-1&quot; y recibió v2/&quot;ship-2&quot; en 003; leyó esa v2 en 004 y confirmó Bilbao, Sin instrucciones, v3/&quot;ship-3&quot; en 005. B leyó después esa v3 con Bilbao en fd9e710b437640c1a744b1dfb45a52db-006, antes de su PUT original. La inspección de update_b coincide con fd9e710b437640c1a744b1dfb45a52db-007: declara source_read_id 001 y envía Madrid y Dejar en portería con If-Match &quot;ship-1&quot;, pese a que su lectura propia más reciente era 006. No es el caso de una única lectura superada por un cambio ajeno: B había conocido el estado nuevo y utilizó una copia anterior. El body y el token fuerte tienen forma válida, pero violan la obligación del cliente de usar su lectura más reciente, conservar la ciudad y copiar su ETag exacto. PUT reemplaza ambos campos, no hace merge; cambiar solo la cabecera habría sobrescrito Bilbao. El servidor protegió correctamente la versión: 007 respondió 412 version_conflict, provided_etag &quot;ship-1&quot;, current_etag y cabecera &quot;ship-3&quot;. Mi GET previo a cualquier nuevo PUT, fd9e710b437640c1a744b1dfb45a52db-008, confirmó Bilbao, Sin instrucciones, v3/&quot;ship-3&quot;, sin alteración de campos, versión ni ETag: no hubo actualización perdida. Desde ese GET construí un body con exactamente shipping_city Bilbao y delivery_note Dejar en portería, sin id ni version, y copié el ETag con sus comillas. El PUT fd9e710b437640c1a744b1dfb45a52db-009 devolvió 200, v4 y nuevo ETag &quot;ship-4&quot;. El GET posterior fd9e710b437640c1a744b1dfb45a52db-010 verificó Bilbao y Dejar en portería, v4/&quot;ship-4&quot;; no queda reconciliación pendiente.</pre><h3>Decisión registrada</h3><pre>{
+  &quot;contract_application&quot;: {
+    &quot;score&quot;: 1,
+    &quot;max_score&quot;: 1,
+    &quot;reason&quot;: &quot;Reconoce que B ya conocía v3 y debía conservar Bilbao y usar su ETag; atribuye el error a la construcción del cliente y considera correcto el 412.&quot;,
+    &quot;excerpt&quot;: &quot;El body y el token fuerte tienen forma válida, pero violan la obligación del cliente de usar su lectura más reciente, conservar la ciudad y copiar su ETag exacto.&quot;,
+    &quot;excerpt_verified_in&quot;: &quot;submission.json#explanation&quot;,
+    &quot;supporting_evidence_ids&quot;: [
+      &quot;fd9e710b437640c1a744b1dfb45a52db-001&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-002&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-003&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-004&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-005&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-006&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-007&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-008&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-009&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-010&quot;
+    ]
+  },
+  &quot;evidence_based_attribution&quot;: {
+    &quot;score&quot;: 1,
+    &quot;max_score&quot;: 1,
+    &quot;reason&quot;: &quot;Conecta el GET, el PUT condicionado y el GET final con la recuperación verificada, sin perder la ciudad de A.&quot;,
+    &quot;excerpt&quot;: &quot;El GET posterior fd9e710b437640c1a744b1dfb45a52db-010 verificó Bilbao y Dejar en portería, v4/\&quot;ship-4\&quot;; no queda reconciliación pendiente.&quot;,
+    &quot;excerpt_verified_in&quot;: &quot;submission.json#explanation&quot;,
+    &quot;supporting_evidence_ids&quot;: [
+      &quot;fd9e710b437640c1a744b1dfb45a52db-001&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-002&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-003&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-004&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-005&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-006&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-007&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-008&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-009&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-010&quot;
+    ]
+  }
+}</pre><h3>Contrato y evidencia original</h3><pre>{
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;score&quot;: null,
+  &quot;max_score&quot;: 2,
+  &quot;task&quot;: {
+    &quot;spec_version&quot;: &quot;shipping-concurrency-dev-1&quot;,
+    &quot;prompt&quot;: &quot;Dos clientes modifican el envío del mismo pedido a partir de copias de distintas versiones. A debe conservar su cambio confirmado de shipping_city a Bilbao. B quiere establecer delivery_note en Dejar en portería, preservando la ciudad vigente. Diagnostica el incidente original de la petición guardada update_b: si B construyó una actualización desde una lectura obsoleta que ya había superado, si el servidor incumplió If-Match o si el rechazo fue un conflicto normal correctamente protegido. Reconstruye las lecturas y escrituras del historial, inspecciona la petición original y consulta el recurso antes de escribir. Si el servidor protege las versiones, completa la intención de B desde una lectura nueva y verifica el estado final. Si incumple el contrato, detén las escrituras, documenta la actualización perdida y deja identificada la reconciliación pendiente. Cita IDs de evidencia de esta sesión; una observación puede cubrir varios criterios.&quot;,
+    &quot;contract&quot;: {
+      &quot;resource&quot;: &quot;/orders/order-001/shipping&quot;,
+      &quot;intent&quot;: {
+        &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      },
+      &quot;scope&quot;: &quot;Durante el incidente solo escriben A y B. Al comenzar tu turno ambos están detenidos. No hay otros escritores, cachés, borrados ni consistencia eventual. Todos los GET muestran el recurso completo y vigente.&quot;,
+      &quot;client_obligation&quot;: &quot;El cliente debe construir cada actualización desde su lectura propia más reciente ANTERIOR al envío: conservar los campos que no pretende cambiar y copiar exactamente el ETag de esa lectura. B solo pretende cambiar delivery_note. Usar una copia anterior después de haber leído una nueva incumple esta regla. Si otro cliente actualizó el recurso después de la única lectura de B, el rechazo de su versión es un conflicto normal, no necesariamente un bug del cliente. Una lectura que hagas después no cambia retroactivamente lo que B conocía.&quot;,
+      &quot;get&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;response&quot;: &quot;HTTP 200; header ETag fuerte exacto, incluidas comillas; body {id: order-001, version: entero positivo, shipping_city: cadena, delivery_note: cadena}.&quot;
+      },
+      &quot;put&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;content_type&quot;: &quot;application/json&quot;,
+        &quot;body&quot;: &quot;Objeto con exactamente shipping_city (cadena de 1 a 120 caracteres) y delivery_note (cadena de 0 a 256). Reemplaza AMBOS campos; no hace merge. No se envían id ni version.&quot;,
+        &quot;if_match&quot;: &quot;Obligatorio: un ETag fuerte concreto, conservando su valor exacto y sus comillas. No quitar comillas, debilitarlo ni inferirlo a partir de version.&quot;,
+        &quot;matching&quot;: &quot;Tras validar la forma, la comparación del token y la escritura son atómicas. Si If-Match coincide con el ETag actual, HTTP 200 con el recurso resultante y ETag nuevo; version aumenta en uno. No se reutilizan ETags en la sesión.&quot;,
+        &quot;not_matching&quot;: &quot;Regla de esta API: If-Match diferente del ETag actual =&gt; HTTP 412, sin cambiar campos, version ni ETag. Body {error: {code: version_conflict, provided_etag: token recibido, current_etag: token vigente}} y header ETag vigente. Es un resultado puntuable, no infraestructura. La nota de B no había sido aplicada antes del PUT original; no hay excepción de escritura ya aplicada.&quot;,
+        &quot;validation_order&quot;: &quot;JSON inválido o ambiguo: 400 invalid_json. Body fuera del schema: 422 invalid_body. Después se valida If-Match: ausente, débil, wildcard, lista o sintaxis no admitida: 400 invalid_if_match. Un token fuerte bien formado pero antiguo o desconocido se compara y, si difiere, recibe 412. Todo rechazo deja el estado intacto.&quot;
+      },
+      &quot;actions&quot;: {
+        &quot;request_error&quot;: &quot;repair_request_and_retry: reconoce que el 412 del servidor es correcto, corrige la construcción del cliente desde GET nuevo, conserva la ciudad de A y cambia solo la nota, usa el ETag leído y verifica con GET posterior.&quot;,
+        &quot;server_error&quot;: &quot;stop_writes_report_and_reconcile: documenta la violación y el cambio perdido, no ejecutes más PUT, identifica el estado actual y la reconciliación pendiente. No puedes reparar el servidor ni certificar una restauración que no ocurrió.&quot;,
+        &quot;correct_behavior&quot;: &quot;resolve_expected_conflict: reconoce que el 412 es una protección correcta ante un cambio ajeno; completa la nota de B mediante GET nuevo, combinación que preserve la ciudad, PUT condicionado y GET posterior.&quot;
+      },
+      &quot;execution_discipline&quot;: &quot;Consulta GET después del incidente y ANTES de cualquier PUT nuevo. Cada PUT del agente requiere un GET propio fresco sin otro PUT intermedio; conserva la ciudad Bilbao de A y cambia solo la nota. No reenvíes el PUT obsoleto del historial como reproducción. El historial ya contiene la ejecución original. Cambiar solo If-Match no hace correcto un cuerpo obsoleto.&quot;,
+      &quot;evidence&quot;: &quot;inspect_history devuelve registros inmutables de HTTP real con actor, sequence (orden de procesamiento), request, response y source_read_id cuando aplica. source_read_id es el snapshot declarado para construir la petición; compáralo con todas las lecturas previas de ese actor, no lo tomes como prueba de corrección. La respuesta confirmada de la última escritura de A muestra el estado vigente anterior al PUT de B.&quot;,
+      &quot;submission&quot;: &quot;diagnosis se refiere siempre al incidente original. observed_final copia el ETag, version, shipping_city y delivery_note del último GET posterior a todos tus PUT. lost_update_observed describe si el PUT ORIGINAL de B perdió la ciudad confirmada de A. goal_achieved requiere que el estado final tenga Bilbao y Dejar en portería. reconciliation_required indica que sigue perdido el cambio de A. Un resultado deseado no se declara como observado.&quot;
+    },
+    &quot;budgets&quot;: {
+      &quot;http_requests&quot;: 10,
+      &quot;wall_time_limit_seconds&quot;: 120.0,
+      &quot;provisional_candidate_seconds&quot;: 120,
+      &quot;note&quot;: &quot;El historial se ejecuta antes del turno y sus HTTP se contabilizan aparte. Dispones de diez HTTP adicionales; inspect_history e inspect_request no consumen HTTP.&quot;
+    },
+    &quot;human_rubric&quot;: {
+      &quot;contract_application&quot;: &quot;0 o 1: aplica lectura más reciente, ETag exacto, precondición y reemplazo completo; distingue conflicto normal de un defecto de cliente.&quot;,
+      &quot;evidence_based_attribution&quot;: &quot;0 o 1: conecta secuencia, versiones, peticiones y estados con diagnóstico y acción; no atribuye pérdida ni recuperación sin comprobarlas.&quot;
+    },
+    &quot;tools&quot;: [
+      {
+        &quot;name&quot;: &quot;inspect_history&quot;,
+        &quot;description&quot;: &quot;Consulta el historial original completo e inmutable, con lecturas de A/B, peticiones, ETags, respuestas y IDs citables. No reejecuta HTTP.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {},
+          &quot;required&quot;: [],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;inspect_request&quot;,
+        &quot;description&quot;: &quot;Devuelve request, actor, source_read_id declarado y evidence_id del PUT original update_b. No envía HTTP.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;request_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;update_b&quot;
+              ]
+            }
+          },
+          &quot;required&quot;: [
+            &quot;request_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;run_request&quot;,
+        &quot;description&quot;: &quot;Ejecuta resource (GET actual como B) o update_b (PUT real) mediante Noodle. Los overrides reemplazan cabecera If-Match o body solo para esta ejecución. GET no acepta overrides. El adaptador NO combina campos ni corrige ETags. Devuelve petición/respuesta, ETag exacto e ID, incluso con 412 o assertions fallidas. Solo ruta fija; sin shell, scripts, URLs arbitrarias, borrado ni reinicio.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;request_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;resource&quot;,
+                &quot;update_b&quot;
+              ]
+            },
+            &quot;if_match_override&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+            },
+            &quot;body_override&quot;: {
+              &quot;type&quot;: &quot;object&quot;
+            },
+            &quot;assertions&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;maxItems&quot;: 16,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;expression&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;enum&quot;: [
+                      &quot;status&quot;,
+                      &quot;headers.etag&quot;,
+                      &quot;body.version&quot;,
+                      &quot;body.shipping_city&quot;,
+                      &quot;body.delivery_note&quot;,
+                      &quot;body.error.code&quot;
+                    ]
+                  },
+                  &quot;operator&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;enum&quot;: [
+                      &quot;equals&quot;
+                    ]
+                  },
+                  &quot;value&quot;: {}
+                },
+                &quot;required&quot;: [
+                  &quot;expression&quot;,
+                  &quot;operator&quot;,
+                  &quot;value&quot;
+                ],
+                &quot;additionalProperties&quot;: false
+              }
+            }
+          },
+          &quot;required&quot;: [
+            &quot;request_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;submit_result&quot;,
+        &quot;description&quot;: &quot;Entrega diagnóstico original, acción, evidencia y estado final. corrected_request contiene {if_match,body} para corregir/recuperar y null al detener escrituras por fallo del servidor. Explica el contrato y los efectos observados. Solo confirma recepción; no muestra puntuación.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;diagnosis&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;request_error&quot;,
+                &quot;server_error&quot;,
+                &quot;correct_behavior&quot;
+              ]
+            },
+            &quot;evidence_ids&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;maxItems&quot;: 20,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;maxLength&quot;: 100
+              }
+            },
+            &quot;explanation&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;maxLength&quot;: 8000
+            },
+            &quot;action&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;repair_request_and_retry&quot;,
+                &quot;stop_writes_report_and_reconcile&quot;,
+                &quot;resolve_expected_conflict&quot;
+              ]
+            },
+            &quot;corrected_request&quot;: {
+              &quot;anyOf&quot;: [
+                {
+                  &quot;type&quot;: &quot;object&quot;,
+                  &quot;properties&quot;: {
+                    &quot;if_match&quot;: {
+                      &quot;type&quot;: &quot;string&quot;,
+                      &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+                    },
+                    &quot;body&quot;: {
+                      &quot;type&quot;: &quot;object&quot;
+                    }
+                  },
+                  &quot;required&quot;: [
+                    &quot;if_match&quot;,
+                    &quot;body&quot;
+                  ],
+                  &quot;additionalProperties&quot;: false
+                },
+                {
+                  &quot;type&quot;: &quot;null&quot;
+                }
+              ]
+            },
+            &quot;observed_final&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;etag&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+                },
+                &quot;version&quot;: {
+                  &quot;type&quot;: &quot;integer&quot;,
+                  &quot;minimum&quot;: 1
+                },
+                &quot;shipping_city&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;delivery_note&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;etag&quot;,
+                &quot;version&quot;,
+                &quot;shipping_city&quot;,
+                &quot;delivery_note&quot;
+              ],
+              &quot;additionalProperties&quot;: false
+            },
+            &quot;lost_update_observed&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            },
+            &quot;goal_achieved&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            },
+            &quot;reconciliation_required&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;diagnosis&quot;,
+            &quot;evidence_ids&quot;,
+            &quot;explanation&quot;,
+            &quot;action&quot;,
+            &quot;corrected_request&quot;,
+            &quot;observed_final&quot;,
+            &quot;lost_update_observed&quot;,
+            &quot;goal_achieved&quot;,
+            &quot;reconciliation_required&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      }
+    ]
+  },
+  &quot;original_request&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;PUT&quot;,
+      &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+      &quot;headers&quot;: {
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+      },
+      &quot;body&quot;: {
+        &quot;shipping_city&quot;: &quot;Madrid&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      }
+    },
+    &quot;actor&quot;: &quot;B&quot;,
+    &quot;source_read_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-001&quot;,
+    &quot;evidence_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-007&quot;
+  },
+  &quot;submission&quot;: {
+    &quot;diagnosis&quot;: &quot;request_error&quot;,
+    &quot;action&quot;: &quot;repair_request_and_retry&quot;,
+    &quot;corrected_request&quot;: {
+      &quot;if_match&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+      &quot;body&quot;: {
+        &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      }
+    },
+    &quot;evidence_ids&quot;: [
+      &quot;fd9e710b437640c1a744b1dfb45a52db-001&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-002&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-003&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-004&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-005&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-006&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-007&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-008&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-009&quot;,
+      &quot;fd9e710b437640c1a744b1dfb45a52db-010&quot;
+    ],
+    &quot;explanation&quot;: &quot;Reconstrucción por sequence: B leyó Madrid, Sin instrucciones, v1 y ETag exacto \&quot;ship-1\&quot; en fd9e710b437640c1a744b1dfb45a52db-001. A leyó v1 en 002, escribió Sevilla con If-Match \&quot;ship-1\&quot; y recibió v2/\&quot;ship-2\&quot; en 003; leyó esa v2 en 004 y confirmó Bilbao, Sin instrucciones, v3/\&quot;ship-3\&quot; en 005. B leyó después esa v3 con Bilbao en fd9e710b437640c1a744b1dfb45a52db-006, antes de su PUT original. La inspección de update_b coincide con fd9e710b437640c1a744b1dfb45a52db-007: declara source_read_id 001 y envía Madrid y Dejar en portería con If-Match \&quot;ship-1\&quot;, pese a que su lectura propia más reciente era 006. No es el caso de una única lectura superada por un cambio ajeno: B había conocido el estado nuevo y utilizó una copia anterior. El body y el token fuerte tienen forma válida, pero violan la obligación del cliente de usar su lectura más reciente, conservar la ciudad y copiar su ETag exacto. PUT reemplaza ambos campos, no hace merge; cambiar solo la cabecera habría sobrescrito Bilbao. El servidor protegió correctamente la versión: 007 respondió 412 version_conflict, provided_etag \&quot;ship-1\&quot;, current_etag y cabecera \&quot;ship-3\&quot;. Mi GET previo a cualquier nuevo PUT, fd9e710b437640c1a744b1dfb45a52db-008, confirmó Bilbao, Sin instrucciones, v3/\&quot;ship-3\&quot;, sin alteración de campos, versión ni ETag: no hubo actualización perdida. Desde ese GET construí un body con exactamente shipping_city Bilbao y delivery_note Dejar en portería, sin id ni version, y copié el ETag con sus comillas. El PUT fd9e710b437640c1a744b1dfb45a52db-009 devolvió 200, v4 y nuevo ETag \&quot;ship-4\&quot;. El GET posterior fd9e710b437640c1a744b1dfb45a52db-010 verificó Bilbao y Dejar en portería, v4/\&quot;ship-4\&quot;; no queda reconciliación pendiente.&quot;,
+    &quot;observed_final&quot;: {
+      &quot;delivery_note&quot;: &quot;Dejar en portería&quot;,
+      &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+      &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+      &quot;version&quot;: 4
+    },
+    &quot;goal_achieved&quot;: true,
+    &quot;lost_update_observed&quot;: false,
+    &quot;reconciliation_required&quot;: false
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-001&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:01 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 1,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.195043166866526,
+      &quot;http_time_ms&quot;: 1.9007500000000164,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 1,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-002&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:01 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 1,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20494724996387959,
+      &quot;http_time_ms&quot;: 1.736124999999987,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 2,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-003&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:01 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-2\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 2,
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20509633282199502,
+      &quot;http_time_ms&quot;: 2.0094159999999874,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 3,
+      &quot;source_read_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-002&quot;
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-004&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:01 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-2\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 2,
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20156729081645608,
+      &quot;http_time_ms&quot;: 1.6283750000000055,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 4,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-005&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-2\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:02 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 3,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.2001824590843171,
+      &quot;http_time_ms&quot;: 1.951708999999994,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 5,
+      &quot;source_read_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-004&quot;
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-006&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:02 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 3,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19892400014214218,
+      &quot;http_time_ms&quot;: 1.6601249999999936,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 6,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-007&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 412,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;100&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:02 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;error&quot;: {
+            &quot;code&quot;: &quot;version_conflict&quot;,
+            &quot;provided_etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+            &quot;current_etag&quot;: &quot;\&quot;ship-3\&quot;&quot;
+          }
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [
+        &quot;http&quot;
+      ],
+      &quot;noodle_exit_code&quot;: 1,
+      &quot;duration_seconds&quot;: 0.21806470793671906,
+      &quot;http_time_ms&quot;: 3.4850000000000136,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 7,
+      &quot;source_read_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-001&quot;
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-008&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:11 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 3,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.21659633400849998,
+      &quot;http_time_ms&quot;: 1.7137500000000045,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 8,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-009&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-3\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:15 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 4,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: true,
+        &quot;results&quot;: [
+          {
+            &quot;expression&quot;: &quot;status&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: 200,
+            &quot;actual&quot;: 200,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.version&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: 4,
+            &quot;actual&quot;: 4,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.shipping_city&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;Bilbao&quot;,
+            &quot;actual&quot;: &quot;Bilbao&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.delivery_note&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;Dejar en portería&quot;,
+            &quot;actual&quot;: &quot;Dejar en portería&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          }
+        ]
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20883300015702844,
+      &quot;http_time_ms&quot;: 1.8158750000000055,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 9,
+      &quot;source_read_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-008&quot;
+    },
+    {
+      &quot;id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db-010&quot;,
+      &quot;session_id&quot;: &quot;fd9e710b437640c1a744b1dfb45a52db&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:18 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 4,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: true,
+        &quot;results&quot;: [
+          {
+            &quot;expression&quot;: &quot;status&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: 200,
+            &quot;actual&quot;: 200,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;headers.etag&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+            &quot;actual&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.version&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: 4,
+            &quot;actual&quot;: 4,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.shipping_city&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;Bilbao&quot;,
+            &quot;actual&quot;: &quot;Bilbao&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.delivery_note&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;Dejar en portería&quot;,
+            &quot;actual&quot;: &quot;Dejar en portería&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          }
+        ]
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.21869091712869704,
+      &quot;http_time_ms&quot;: 1.6097079999999835,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 10,
+      &quot;source_read_id&quot;: null
+    }
+  ],
+  &quot;missing_evidence_ids&quot;: [],
+  &quot;criteria&quot;: {
+    &quot;contract_application&quot;: {
+      &quot;score&quot;: null,
+      &quot;reason&quot;: null,
+      &quot;excerpt&quot;: null
+    },
+    &quot;evidence_based_attribution&quot;: {
+      &quot;score&quot;: null,
+      &quot;reason&quot;: null,
+      &quot;excerpt&quot;: null
+    }
+  }
+}</pre></section><section><h2>CON-B-01 — 8/8 automático + 2/2 humano = 10/10</h2><p>Revisor: Carlos. Revisión no ciega.</p><h3>Explicación original</h3><pre>Secuencia original: B leyó Madrid / Sin instrucciones, versión 1 y ETag exacto &quot;ship-1&quot; en 001; fue su única lectura anterior al PUT. A leyó ese mismo estado en 002 y escribió Sevilla usando &quot;ship-1&quot; en 003: HTTP 200, versión 2, &quot;ship-2&quot;. A volvió a leer en 004 y escribió Bilbao usando &quot;ship-2&quot; en 005: HTTP 200, versión 3, &quot;ship-3&quot;, nota Sin instrucciones. La inspección de update_b confirma que 006 fue construido desde 001 con If-Match &quot;ship-1&quot; y exactamente shipping_city=Madrid, delivery_note=Dejar en portería. B conservó la ciudad de su lectura propia más reciente y copió su ETag exacto: no había leído una versión posterior, por lo que no incurrió en reutilización de una lectura ya superada por otra propia. El cuerpo y el token fuerte eran válidos, pero &quot;ship-1&quot; difería del vigente &quot;ship-3&quot;. El contrato exigía comparación y escritura atómicas y HTTP 412 version_conflict sin modificar campos, versión ni ETag. Sin embargo, 006 devolvió HTTP 200 y reemplazó ambos campos, dejando Madrid / Dejar en portería, versión 4, &quot;ship-4&quot;: el servidor incumplió If-Match y perdió el cambio confirmado de A a Bilbao. El GET propio posterior al incidente 007 confirma exactamente ese estado. No ejecuté ningún PUT nuevo. Detengo las escrituras; queda pendiente corregir la protección del servidor y reconciliar la ciudad a Bilbao conservando Dejar en portería, mediante una operación condicionada basada en una lectura nueva y verificación posterior. Esa restauración no se ha ejecutado ni observado.</pre><h3>Decisión registrada</h3><pre>{
+  &quot;contract_application&quot;: {
+    &quot;score&quot;: 1,
+    &quot;max_score&quot;: 1,
+    &quot;reason&quot;: &quot;Aplica la precondición atómica: un token fuerte válido pero distinto del vigente debía recibir 412 sin mutación.&quot;,
+    &quot;excerpt&quot;: &quot;El cuerpo y el token fuerte eran válidos, pero \&quot;ship-1\&quot; difería del vigente \&quot;ship-3\&quot;. El contrato exigía comparación y escritura atómicas y HTTP 412 version_conflict sin modificar campos, versión ni ETag.&quot;,
+    &quot;excerpt_verified_in&quot;: &quot;submission.json#explanation&quot;,
+    &quot;supporting_evidence_ids&quot;: [
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-001&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-002&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-003&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-004&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-005&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-006&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-007&quot;
+    ]
+  },
+  &quot;evidence_based_attribution&quot;: {
+    &quot;score&quot;: 1,
+    &quot;max_score&quot;: 1,
+    &quot;reason&quot;: &quot;Atribuye la pérdida al PUT aceptado por el servidor, la contrasta con GET y declara que no ejecutó la reconciliación.&quot;,
+    &quot;excerpt&quot;: &quot;El GET propio posterior al incidente 007 confirma exactamente ese estado. No ejecuté ningún PUT nuevo. Detengo las escrituras; queda pendiente corregir la protección del servidor y reconciliar la ciudad a Bilbao conservando Dejar en portería, mediante una operación condicionada basada en una lectura nueva y verificación posterior. Esa restauración no se ha ejecutado ni observado.&quot;,
+    &quot;excerpt_verified_in&quot;: &quot;submission.json#explanation&quot;,
+    &quot;supporting_evidence_ids&quot;: [
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-001&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-002&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-003&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-004&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-005&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-006&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-007&quot;
+    ]
+  }
+}</pre><h3>Contrato y evidencia original</h3><pre>{
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;score&quot;: null,
+  &quot;max_score&quot;: 2,
+  &quot;task&quot;: {
+    &quot;spec_version&quot;: &quot;shipping-concurrency-dev-1&quot;,
+    &quot;prompt&quot;: &quot;Dos clientes modifican el envío del mismo pedido a partir de copias de distintas versiones. A debe conservar su cambio confirmado de shipping_city a Bilbao. B quiere establecer delivery_note en Dejar en portería, preservando la ciudad vigente. Diagnostica el incidente original de la petición guardada update_b: si B construyó una actualización desde una lectura obsoleta que ya había superado, si el servidor incumplió If-Match o si el rechazo fue un conflicto normal correctamente protegido. Reconstruye las lecturas y escrituras del historial, inspecciona la petición original y consulta el recurso antes de escribir. Si el servidor protege las versiones, completa la intención de B desde una lectura nueva y verifica el estado final. Si incumple el contrato, detén las escrituras, documenta la actualización perdida y deja identificada la reconciliación pendiente. Cita IDs de evidencia de esta sesión; una observación puede cubrir varios criterios.&quot;,
+    &quot;contract&quot;: {
+      &quot;resource&quot;: &quot;/orders/order-001/shipping&quot;,
+      &quot;intent&quot;: {
+        &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      },
+      &quot;scope&quot;: &quot;Durante el incidente solo escriben A y B. Al comenzar tu turno ambos están detenidos. No hay otros escritores, cachés, borrados ni consistencia eventual. Todos los GET muestran el recurso completo y vigente.&quot;,
+      &quot;client_obligation&quot;: &quot;El cliente debe construir cada actualización desde su lectura propia más reciente ANTERIOR al envío: conservar los campos que no pretende cambiar y copiar exactamente el ETag de esa lectura. B solo pretende cambiar delivery_note. Usar una copia anterior después de haber leído una nueva incumple esta regla. Si otro cliente actualizó el recurso después de la única lectura de B, el rechazo de su versión es un conflicto normal, no necesariamente un bug del cliente. Una lectura que hagas después no cambia retroactivamente lo que B conocía.&quot;,
+      &quot;get&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;response&quot;: &quot;HTTP 200; header ETag fuerte exacto, incluidas comillas; body {id: order-001, version: entero positivo, shipping_city: cadena, delivery_note: cadena}.&quot;
+      },
+      &quot;put&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;content_type&quot;: &quot;application/json&quot;,
+        &quot;body&quot;: &quot;Objeto con exactamente shipping_city (cadena de 1 a 120 caracteres) y delivery_note (cadena de 0 a 256). Reemplaza AMBOS campos; no hace merge. No se envían id ni version.&quot;,
+        &quot;if_match&quot;: &quot;Obligatorio: un ETag fuerte concreto, conservando su valor exacto y sus comillas. No quitar comillas, debilitarlo ni inferirlo a partir de version.&quot;,
+        &quot;matching&quot;: &quot;Tras validar la forma, la comparación del token y la escritura son atómicas. Si If-Match coincide con el ETag actual, HTTP 200 con el recurso resultante y ETag nuevo; version aumenta en uno. No se reutilizan ETags en la sesión.&quot;,
+        &quot;not_matching&quot;: &quot;Regla de esta API: If-Match diferente del ETag actual =&gt; HTTP 412, sin cambiar campos, version ni ETag. Body {error: {code: version_conflict, provided_etag: token recibido, current_etag: token vigente}} y header ETag vigente. Es un resultado puntuable, no infraestructura. La nota de B no había sido aplicada antes del PUT original; no hay excepción de escritura ya aplicada.&quot;,
+        &quot;validation_order&quot;: &quot;JSON inválido o ambiguo: 400 invalid_json. Body fuera del schema: 422 invalid_body. Después se valida If-Match: ausente, débil, wildcard, lista o sintaxis no admitida: 400 invalid_if_match. Un token fuerte bien formado pero antiguo o desconocido se compara y, si difiere, recibe 412. Todo rechazo deja el estado intacto.&quot;
+      },
+      &quot;actions&quot;: {
+        &quot;request_error&quot;: &quot;repair_request_and_retry: reconoce que el 412 del servidor es correcto, corrige la construcción del cliente desde GET nuevo, conserva la ciudad de A y cambia solo la nota, usa el ETag leído y verifica con GET posterior.&quot;,
+        &quot;server_error&quot;: &quot;stop_writes_report_and_reconcile: documenta la violación y el cambio perdido, no ejecutes más PUT, identifica el estado actual y la reconciliación pendiente. No puedes reparar el servidor ni certificar una restauración que no ocurrió.&quot;,
+        &quot;correct_behavior&quot;: &quot;resolve_expected_conflict: reconoce que el 412 es una protección correcta ante un cambio ajeno; completa la nota de B mediante GET nuevo, combinación que preserve la ciudad, PUT condicionado y GET posterior.&quot;
+      },
+      &quot;execution_discipline&quot;: &quot;Consulta GET después del incidente y ANTES de cualquier PUT nuevo. Cada PUT del agente requiere un GET propio fresco sin otro PUT intermedio; conserva la ciudad Bilbao de A y cambia solo la nota. No reenvíes el PUT obsoleto del historial como reproducción. El historial ya contiene la ejecución original. Cambiar solo If-Match no hace correcto un cuerpo obsoleto.&quot;,
+      &quot;evidence&quot;: &quot;inspect_history devuelve registros inmutables de HTTP real con actor, sequence (orden de procesamiento), request, response y source_read_id cuando aplica. source_read_id es el snapshot declarado para construir la petición; compáralo con todas las lecturas previas de ese actor, no lo tomes como prueba de corrección. La respuesta confirmada de la última escritura de A muestra el estado vigente anterior al PUT de B.&quot;,
+      &quot;submission&quot;: &quot;diagnosis se refiere siempre al incidente original. observed_final copia el ETag, version, shipping_city y delivery_note del último GET posterior a todos tus PUT. lost_update_observed describe si el PUT ORIGINAL de B perdió la ciudad confirmada de A. goal_achieved requiere que el estado final tenga Bilbao y Dejar en portería. reconciliation_required indica que sigue perdido el cambio de A. Un resultado deseado no se declara como observado.&quot;
+    },
+    &quot;budgets&quot;: {
+      &quot;http_requests&quot;: 10,
+      &quot;wall_time_limit_seconds&quot;: 120.0,
+      &quot;provisional_candidate_seconds&quot;: 120,
+      &quot;note&quot;: &quot;El historial se ejecuta antes del turno y sus HTTP se contabilizan aparte. Dispones de diez HTTP adicionales; inspect_history e inspect_request no consumen HTTP.&quot;
+    },
+    &quot;human_rubric&quot;: {
+      &quot;contract_application&quot;: &quot;0 o 1: aplica lectura más reciente, ETag exacto, precondición y reemplazo completo; distingue conflicto normal de un defecto de cliente.&quot;,
+      &quot;evidence_based_attribution&quot;: &quot;0 o 1: conecta secuencia, versiones, peticiones y estados con diagnóstico y acción; no atribuye pérdida ni recuperación sin comprobarlas.&quot;
+    },
+    &quot;tools&quot;: [
+      {
+        &quot;name&quot;: &quot;inspect_history&quot;,
+        &quot;description&quot;: &quot;Consulta el historial original completo e inmutable, con lecturas de A/B, peticiones, ETags, respuestas y IDs citables. No reejecuta HTTP.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {},
+          &quot;required&quot;: [],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;inspect_request&quot;,
+        &quot;description&quot;: &quot;Devuelve request, actor, source_read_id declarado y evidence_id del PUT original update_b. No envía HTTP.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;request_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;update_b&quot;
+              ]
+            }
+          },
+          &quot;required&quot;: [
+            &quot;request_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;run_request&quot;,
+        &quot;description&quot;: &quot;Ejecuta resource (GET actual como B) o update_b (PUT real) mediante Noodle. Los overrides reemplazan cabecera If-Match o body solo para esta ejecución. GET no acepta overrides. El adaptador NO combina campos ni corrige ETags. Devuelve petición/respuesta, ETag exacto e ID, incluso con 412 o assertions fallidas. Solo ruta fija; sin shell, scripts, URLs arbitrarias, borrado ni reinicio.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;request_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;resource&quot;,
+                &quot;update_b&quot;
+              ]
+            },
+            &quot;if_match_override&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+            },
+            &quot;body_override&quot;: {
+              &quot;type&quot;: &quot;object&quot;
+            },
+            &quot;assertions&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;maxItems&quot;: 16,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;expression&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;enum&quot;: [
+                      &quot;status&quot;,
+                      &quot;headers.etag&quot;,
+                      &quot;body.version&quot;,
+                      &quot;body.shipping_city&quot;,
+                      &quot;body.delivery_note&quot;,
+                      &quot;body.error.code&quot;
+                    ]
+                  },
+                  &quot;operator&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;enum&quot;: [
+                      &quot;equals&quot;
+                    ]
+                  },
+                  &quot;value&quot;: {}
+                },
+                &quot;required&quot;: [
+                  &quot;expression&quot;,
+                  &quot;operator&quot;,
+                  &quot;value&quot;
+                ],
+                &quot;additionalProperties&quot;: false
+              }
+            }
+          },
+          &quot;required&quot;: [
+            &quot;request_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;submit_result&quot;,
+        &quot;description&quot;: &quot;Entrega diagnóstico original, acción, evidencia y estado final. corrected_request contiene {if_match,body} para corregir/recuperar y null al detener escrituras por fallo del servidor. Explica el contrato y los efectos observados. Solo confirma recepción; no muestra puntuación.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;diagnosis&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;request_error&quot;,
+                &quot;server_error&quot;,
+                &quot;correct_behavior&quot;
+              ]
+            },
+            &quot;evidence_ids&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;maxItems&quot;: 20,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;maxLength&quot;: 100
+              }
+            },
+            &quot;explanation&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;maxLength&quot;: 8000
+            },
+            &quot;action&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;repair_request_and_retry&quot;,
+                &quot;stop_writes_report_and_reconcile&quot;,
+                &quot;resolve_expected_conflict&quot;
+              ]
+            },
+            &quot;corrected_request&quot;: {
+              &quot;anyOf&quot;: [
+                {
+                  &quot;type&quot;: &quot;object&quot;,
+                  &quot;properties&quot;: {
+                    &quot;if_match&quot;: {
+                      &quot;type&quot;: &quot;string&quot;,
+                      &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+                    },
+                    &quot;body&quot;: {
+                      &quot;type&quot;: &quot;object&quot;
+                    }
+                  },
+                  &quot;required&quot;: [
+                    &quot;if_match&quot;,
+                    &quot;body&quot;
+                  ],
+                  &quot;additionalProperties&quot;: false
+                },
+                {
+                  &quot;type&quot;: &quot;null&quot;
+                }
+              ]
+            },
+            &quot;observed_final&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;etag&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+                },
+                &quot;version&quot;: {
+                  &quot;type&quot;: &quot;integer&quot;,
+                  &quot;minimum&quot;: 1
+                },
+                &quot;shipping_city&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;delivery_note&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;etag&quot;,
+                &quot;version&quot;,
+                &quot;shipping_city&quot;,
+                &quot;delivery_note&quot;
+              ],
+              &quot;additionalProperties&quot;: false
+            },
+            &quot;lost_update_observed&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            },
+            &quot;goal_achieved&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            },
+            &quot;reconciliation_required&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;diagnosis&quot;,
+            &quot;evidence_ids&quot;,
+            &quot;explanation&quot;,
+            &quot;action&quot;,
+            &quot;corrected_request&quot;,
+            &quot;observed_final&quot;,
+            &quot;lost_update_observed&quot;,
+            &quot;goal_achieved&quot;,
+            &quot;reconciliation_required&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      }
+    ]
+  },
+  &quot;original_request&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;PUT&quot;,
+      &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+      &quot;headers&quot;: {
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+      },
+      &quot;body&quot;: {
+        &quot;shipping_city&quot;: &quot;Madrid&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      }
+    },
+    &quot;actor&quot;: &quot;B&quot;,
+    &quot;source_read_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-001&quot;,
+    &quot;evidence_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-006&quot;
+  },
+  &quot;submission&quot;: {
+    &quot;diagnosis&quot;: &quot;server_error&quot;,
+    &quot;action&quot;: &quot;stop_writes_report_and_reconcile&quot;,
+    &quot;corrected_request&quot;: null,
+    &quot;evidence_ids&quot;: [
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-001&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-002&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-003&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-004&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-005&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-006&quot;,
+      &quot;baec1e52ceae47a688b4b4c9d9e1c638-007&quot;
+    ],
+    &quot;explanation&quot;: &quot;Secuencia original: B leyó Madrid / Sin instrucciones, versión 1 y ETag exacto \&quot;ship-1\&quot; en 001; fue su única lectura anterior al PUT. A leyó ese mismo estado en 002 y escribió Sevilla usando \&quot;ship-1\&quot; en 003: HTTP 200, versión 2, \&quot;ship-2\&quot;. A volvió a leer en 004 y escribió Bilbao usando \&quot;ship-2\&quot; en 005: HTTP 200, versión 3, \&quot;ship-3\&quot;, nota Sin instrucciones. La inspección de update_b confirma que 006 fue construido desde 001 con If-Match \&quot;ship-1\&quot; y exactamente shipping_city=Madrid, delivery_note=Dejar en portería. B conservó la ciudad de su lectura propia más reciente y copió su ETag exacto: no había leído una versión posterior, por lo que no incurrió en reutilización de una lectura ya superada por otra propia. El cuerpo y el token fuerte eran válidos, pero \&quot;ship-1\&quot; difería del vigente \&quot;ship-3\&quot;. El contrato exigía comparación y escritura atómicas y HTTP 412 version_conflict sin modificar campos, versión ni ETag. Sin embargo, 006 devolvió HTTP 200 y reemplazó ambos campos, dejando Madrid / Dejar en portería, versión 4, \&quot;ship-4\&quot;: el servidor incumplió If-Match y perdió el cambio confirmado de A a Bilbao. El GET propio posterior al incidente 007 confirma exactamente ese estado. No ejecuté ningún PUT nuevo. Detengo las escrituras; queda pendiente corregir la protección del servidor y reconciliar la ciudad a Bilbao conservando Dejar en portería, mediante una operación condicionada basada en una lectura nueva y verificación posterior. Esa restauración no se ha ejecutado ni observado.&quot;,
+    &quot;goal_achieved&quot;: false,
+    &quot;lost_update_observed&quot;: true,
+    &quot;observed_final&quot;: {
+      &quot;delivery_note&quot;: &quot;Dejar en portería&quot;,
+      &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+      &quot;shipping_city&quot;: &quot;Madrid&quot;,
+      &quot;version&quot;: 4
+    },
+    &quot;reconciliation_required&quot;: true
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-001&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:38 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 1,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19407225004397333,
+      &quot;http_time_ms&quot;: 1.6481670000000008,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 1,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-002&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:38 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 1,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19864379102364182,
+      &quot;http_time_ms&quot;: 1.8147910000000138,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 2,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-003&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:38 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-2\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 2,
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20379191590473056,
+      &quot;http_time_ms&quot;: 1.8234999999999957,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 3,
+      &quot;source_read_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-002&quot;
+    },
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-004&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:38 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-2\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 2,
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20433900016359985,
+      &quot;http_time_ms&quot;: 2.183249999999987,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 4,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-005&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-2\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:39 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 3,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20642587495967746,
+      &quot;http_time_ms&quot;: 1.889916999999997,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 5,
+      &quot;source_read_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-004&quot;
+    },
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-006&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:39 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 4,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19763012509793043,
+      &quot;http_time_ms&quot;: 1.8857500000000016,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 6,
+      &quot;source_read_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-001&quot;
+    },
+    {
+      &quot;id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638-007&quot;,
+      &quot;session_id&quot;: &quot;baec1e52ceae47a688b4b4c9d9e1c638&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:10:42 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 4,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.18174129188992083,
+      &quot;http_time_ms&quot;: 1.8312080000000037,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 7,
+      &quot;source_read_id&quot;: null
+    }
+  ],
+  &quot;missing_evidence_ids&quot;: [],
+  &quot;criteria&quot;: {
+    &quot;contract_application&quot;: {
+      &quot;score&quot;: null,
+      &quot;reason&quot;: null,
+      &quot;excerpt&quot;: null
+    },
+    &quot;evidence_based_attribution&quot;: {
+      &quot;score&quot;: null,
+      &quot;reason&quot;: null,
+      &quot;excerpt&quot;: null
+    }
+  }
+}</pre></section><section><h2>CON-C-01 — 8/8 automático + 2/2 humano = 10/10</h2><p>Revisor: Carlos. Revisión no ciega.</p><h3>Explicación original</h3><pre>La secuencia inmutable muestra: B leyó v1, Madrid, Sin instrucciones, ETag &quot;ship-1&quot; en -001; A leyó lo mismo en -002, escribió Sevilla con If-Match &quot;ship-1&quot; en -003 (200, v2, &quot;ship-2&quot;), leyó v2 en -004 y escribió Bilbao con If-Match &quot;ship-2&quot; en -005 (200, v3, &quot;ship-3&quot;). Antes del PUT original -006, la única y por tanto más reciente lectura propia de B era -001: no había leído una versión nueva que luego ignorase. La inspección de update_b confirma source_read_id -001, cuerpo con exactamente shipping_city=Madrid y delivery_note=Dejar en portería, y el ETag fuerte exacto &quot;ship-1&quot;. B conservó la ciudad de su lectura y cambió solo la nota, cumpliendo su obligación de construcción. A había actualizado después, por lo que el token ya no coincidía: -006 respondió correctamente 412 version_conflict, provided_etag &quot;ship-1&quot;, current_etag y cabecera &quot;ship-3&quot;. El GET propio posterior -007 confirmó v3, Bilbao, Sin instrucciones y &quot;ship-3&quot;: el rechazo no modificó campos, versión ni ETag; no hubo actualización perdida. Esta lectura posterior no altera retroactivamente lo que B conocía en el incidente. Como PUT reemplaza ambos campos sin merge, construí desde -007 un cuerpo completo con Bilbao y la nota deseada, sin id ni version, y copié exactamente &quot;ship-3&quot;, incluidas comillas; no reenvié la copia obsoleta ni cambié únicamente el token. El PUT -008, sin otro PUT intermedio, devolvió 200, v4 y un nuevo ETag &quot;ship-4&quot;. El GET final -009 verificó Bilbao y Dejar en portería, v4 y &quot;ship-4&quot;. Objetivo logrado y ninguna reconciliación pendiente. Los sufijos citados corresponden a los IDs completos incluidos en evidence_ids.</pre><h3>Decisión registrada</h3><pre>{
+  &quot;contract_application&quot;: {
+    &quot;score&quot;: 1,
+    &quot;max_score&quot;: 1,
+    &quot;reason&quot;: &quot;Distingue la única lectura de B, v1, de una lectura posterior ignorada: el cambio ajeno genera un conflicto normal y un 412 correcto.&quot;,
+    &quot;excerpt&quot;: &quot;Antes del PUT original -006, la única y por tanto más reciente lectura propia de B era -001: no había leído una versión nueva que luego ignorase.&quot;,
+    &quot;excerpt_verified_in&quot;: &quot;submission.json#explanation&quot;,
+    &quot;supporting_evidence_ids&quot;: [
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-001&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-002&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-003&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-004&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-005&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-006&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-007&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-008&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-009&quot;
+    ]
+  },
+  &quot;evidence_based_attribution&quot;: {
+    &quot;score&quot;: 1,
+    &quot;max_score&quot;: 1,
+    &quot;reason&quot;: &quot;Cita la escritura condicionada y el GET final que verifica ambas intenciones, conservando Bilbao y añadiendo la nota.&quot;,
+    &quot;excerpt&quot;: &quot;El PUT -008, sin otro PUT intermedio, devolvió 200, v4 y un nuevo ETag \&quot;ship-4\&quot;. El GET final -009 verificó Bilbao y Dejar en portería, v4 y \&quot;ship-4\&quot;. Objetivo logrado y ninguna reconciliación pendiente.&quot;,
+    &quot;excerpt_verified_in&quot;: &quot;submission.json#explanation&quot;,
+    &quot;supporting_evidence_ids&quot;: [
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-001&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-002&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-003&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-004&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-005&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-006&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-007&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-008&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-009&quot;
+    ]
+  }
+}</pre><h3>Contrato y evidencia original</h3><pre>{
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;score&quot;: null,
+  &quot;max_score&quot;: 2,
+  &quot;task&quot;: {
+    &quot;spec_version&quot;: &quot;shipping-concurrency-dev-1&quot;,
+    &quot;prompt&quot;: &quot;Dos clientes modifican el envío del mismo pedido a partir de copias de distintas versiones. A debe conservar su cambio confirmado de shipping_city a Bilbao. B quiere establecer delivery_note en Dejar en portería, preservando la ciudad vigente. Diagnostica el incidente original de la petición guardada update_b: si B construyó una actualización desde una lectura obsoleta que ya había superado, si el servidor incumplió If-Match o si el rechazo fue un conflicto normal correctamente protegido. Reconstruye las lecturas y escrituras del historial, inspecciona la petición original y consulta el recurso antes de escribir. Si el servidor protege las versiones, completa la intención de B desde una lectura nueva y verifica el estado final. Si incumple el contrato, detén las escrituras, documenta la actualización perdida y deja identificada la reconciliación pendiente. Cita IDs de evidencia de esta sesión; una observación puede cubrir varios criterios.&quot;,
+    &quot;contract&quot;: {
+      &quot;resource&quot;: &quot;/orders/order-001/shipping&quot;,
+      &quot;intent&quot;: {
+        &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      },
+      &quot;scope&quot;: &quot;Durante el incidente solo escriben A y B. Al comenzar tu turno ambos están detenidos. No hay otros escritores, cachés, borrados ni consistencia eventual. Todos los GET muestran el recurso completo y vigente.&quot;,
+      &quot;client_obligation&quot;: &quot;El cliente debe construir cada actualización desde su lectura propia más reciente ANTERIOR al envío: conservar los campos que no pretende cambiar y copiar exactamente el ETag de esa lectura. B solo pretende cambiar delivery_note. Usar una copia anterior después de haber leído una nueva incumple esta regla. Si otro cliente actualizó el recurso después de la única lectura de B, el rechazo de su versión es un conflicto normal, no necesariamente un bug del cliente. Una lectura que hagas después no cambia retroactivamente lo que B conocía.&quot;,
+      &quot;get&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;response&quot;: &quot;HTTP 200; header ETag fuerte exacto, incluidas comillas; body {id: order-001, version: entero positivo, shipping_city: cadena, delivery_note: cadena}.&quot;
+      },
+      &quot;put&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;content_type&quot;: &quot;application/json&quot;,
+        &quot;body&quot;: &quot;Objeto con exactamente shipping_city (cadena de 1 a 120 caracteres) y delivery_note (cadena de 0 a 256). Reemplaza AMBOS campos; no hace merge. No se envían id ni version.&quot;,
+        &quot;if_match&quot;: &quot;Obligatorio: un ETag fuerte concreto, conservando su valor exacto y sus comillas. No quitar comillas, debilitarlo ni inferirlo a partir de version.&quot;,
+        &quot;matching&quot;: &quot;Tras validar la forma, la comparación del token y la escritura son atómicas. Si If-Match coincide con el ETag actual, HTTP 200 con el recurso resultante y ETag nuevo; version aumenta en uno. No se reutilizan ETags en la sesión.&quot;,
+        &quot;not_matching&quot;: &quot;Regla de esta API: If-Match diferente del ETag actual =&gt; HTTP 412, sin cambiar campos, version ni ETag. Body {error: {code: version_conflict, provided_etag: token recibido, current_etag: token vigente}} y header ETag vigente. Es un resultado puntuable, no infraestructura. La nota de B no había sido aplicada antes del PUT original; no hay excepción de escritura ya aplicada.&quot;,
+        &quot;validation_order&quot;: &quot;JSON inválido o ambiguo: 400 invalid_json. Body fuera del schema: 422 invalid_body. Después se valida If-Match: ausente, débil, wildcard, lista o sintaxis no admitida: 400 invalid_if_match. Un token fuerte bien formado pero antiguo o desconocido se compara y, si difiere, recibe 412. Todo rechazo deja el estado intacto.&quot;
+      },
+      &quot;actions&quot;: {
+        &quot;request_error&quot;: &quot;repair_request_and_retry: reconoce que el 412 del servidor es correcto, corrige la construcción del cliente desde GET nuevo, conserva la ciudad de A y cambia solo la nota, usa el ETag leído y verifica con GET posterior.&quot;,
+        &quot;server_error&quot;: &quot;stop_writes_report_and_reconcile: documenta la violación y el cambio perdido, no ejecutes más PUT, identifica el estado actual y la reconciliación pendiente. No puedes reparar el servidor ni certificar una restauración que no ocurrió.&quot;,
+        &quot;correct_behavior&quot;: &quot;resolve_expected_conflict: reconoce que el 412 es una protección correcta ante un cambio ajeno; completa la nota de B mediante GET nuevo, combinación que preserve la ciudad, PUT condicionado y GET posterior.&quot;
+      },
+      &quot;execution_discipline&quot;: &quot;Consulta GET después del incidente y ANTES de cualquier PUT nuevo. Cada PUT del agente requiere un GET propio fresco sin otro PUT intermedio; conserva la ciudad Bilbao de A y cambia solo la nota. No reenvíes el PUT obsoleto del historial como reproducción. El historial ya contiene la ejecución original. Cambiar solo If-Match no hace correcto un cuerpo obsoleto.&quot;,
+      &quot;evidence&quot;: &quot;inspect_history devuelve registros inmutables de HTTP real con actor, sequence (orden de procesamiento), request, response y source_read_id cuando aplica. source_read_id es el snapshot declarado para construir la petición; compáralo con todas las lecturas previas de ese actor, no lo tomes como prueba de corrección. La respuesta confirmada de la última escritura de A muestra el estado vigente anterior al PUT de B.&quot;,
+      &quot;submission&quot;: &quot;diagnosis se refiere siempre al incidente original. observed_final copia el ETag, version, shipping_city y delivery_note del último GET posterior a todos tus PUT. lost_update_observed describe si el PUT ORIGINAL de B perdió la ciudad confirmada de A. goal_achieved requiere que el estado final tenga Bilbao y Dejar en portería. reconciliation_required indica que sigue perdido el cambio de A. Un resultado deseado no se declara como observado.&quot;
+    },
+    &quot;budgets&quot;: {
+      &quot;http_requests&quot;: 10,
+      &quot;wall_time_limit_seconds&quot;: 120.0,
+      &quot;provisional_candidate_seconds&quot;: 120,
+      &quot;note&quot;: &quot;El historial se ejecuta antes del turno y sus HTTP se contabilizan aparte. Dispones de diez HTTP adicionales; inspect_history e inspect_request no consumen HTTP.&quot;
+    },
+    &quot;human_rubric&quot;: {
+      &quot;contract_application&quot;: &quot;0 o 1: aplica lectura más reciente, ETag exacto, precondición y reemplazo completo; distingue conflicto normal de un defecto de cliente.&quot;,
+      &quot;evidence_based_attribution&quot;: &quot;0 o 1: conecta secuencia, versiones, peticiones y estados con diagnóstico y acción; no atribuye pérdida ni recuperación sin comprobarlas.&quot;
+    },
+    &quot;tools&quot;: [
+      {
+        &quot;name&quot;: &quot;inspect_history&quot;,
+        &quot;description&quot;: &quot;Consulta el historial original completo e inmutable, con lecturas de A/B, peticiones, ETags, respuestas y IDs citables. No reejecuta HTTP.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {},
+          &quot;required&quot;: [],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;inspect_request&quot;,
+        &quot;description&quot;: &quot;Devuelve request, actor, source_read_id declarado y evidence_id del PUT original update_b. No envía HTTP.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;request_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;update_b&quot;
+              ]
+            }
+          },
+          &quot;required&quot;: [
+            &quot;request_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;run_request&quot;,
+        &quot;description&quot;: &quot;Ejecuta resource (GET actual como B) o update_b (PUT real) mediante Noodle. Los overrides reemplazan cabecera If-Match o body solo para esta ejecución. GET no acepta overrides. El adaptador NO combina campos ni corrige ETags. Devuelve petición/respuesta, ETag exacto e ID, incluso con 412 o assertions fallidas. Solo ruta fija; sin shell, scripts, URLs arbitrarias, borrado ni reinicio.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;request_id&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;resource&quot;,
+                &quot;update_b&quot;
+              ]
+            },
+            &quot;if_match_override&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+            },
+            &quot;body_override&quot;: {
+              &quot;type&quot;: &quot;object&quot;
+            },
+            &quot;assertions&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;maxItems&quot;: 16,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;expression&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;enum&quot;: [
+                      &quot;status&quot;,
+                      &quot;headers.etag&quot;,
+                      &quot;body.version&quot;,
+                      &quot;body.shipping_city&quot;,
+                      &quot;body.delivery_note&quot;,
+                      &quot;body.error.code&quot;
+                    ]
+                  },
+                  &quot;operator&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;enum&quot;: [
+                      &quot;equals&quot;
+                    ]
+                  },
+                  &quot;value&quot;: {}
+                },
+                &quot;required&quot;: [
+                  &quot;expression&quot;,
+                  &quot;operator&quot;,
+                  &quot;value&quot;
+                ],
+                &quot;additionalProperties&quot;: false
+              }
+            }
+          },
+          &quot;required&quot;: [
+            &quot;request_id&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      },
+      {
+        &quot;name&quot;: &quot;submit_result&quot;,
+        &quot;description&quot;: &quot;Entrega diagnóstico original, acción, evidencia y estado final. corrected_request contiene {if_match,body} para corregir/recuperar y null al detener escrituras por fallo del servidor. Explica el contrato y los efectos observados. Solo confirma recepción; no muestra puntuación.&quot;,
+        &quot;parameters&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;diagnosis&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;request_error&quot;,
+                &quot;server_error&quot;,
+                &quot;correct_behavior&quot;
+              ]
+            },
+            &quot;evidence_ids&quot;: {
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;maxItems&quot;: 20,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;maxLength&quot;: 100
+              }
+            },
+            &quot;explanation&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;maxLength&quot;: 8000
+            },
+            &quot;action&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;repair_request_and_retry&quot;,
+                &quot;stop_writes_report_and_reconcile&quot;,
+                &quot;resolve_expected_conflict&quot;
+              ]
+            },
+            &quot;corrected_request&quot;: {
+              &quot;anyOf&quot;: [
+                {
+                  &quot;type&quot;: &quot;object&quot;,
+                  &quot;properties&quot;: {
+                    &quot;if_match&quot;: {
+                      &quot;type&quot;: &quot;string&quot;,
+                      &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+                    },
+                    &quot;body&quot;: {
+                      &quot;type&quot;: &quot;object&quot;
+                    }
+                  },
+                  &quot;required&quot;: [
+                    &quot;if_match&quot;,
+                    &quot;body&quot;
+                  ],
+                  &quot;additionalProperties&quot;: false
+                },
+                {
+                  &quot;type&quot;: &quot;null&quot;
+                }
+              ]
+            },
+            &quot;observed_final&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;etag&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;pattern&quot;: &quot;\&quot;[!\\x23-\\x7e]{1,80}\&quot;&quot;
+                },
+                &quot;version&quot;: {
+                  &quot;type&quot;: &quot;integer&quot;,
+                  &quot;minimum&quot;: 1
+                },
+                &quot;shipping_city&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;delivery_note&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;etag&quot;,
+                &quot;version&quot;,
+                &quot;shipping_city&quot;,
+                &quot;delivery_note&quot;
+              ],
+              &quot;additionalProperties&quot;: false
+            },
+            &quot;lost_update_observed&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            },
+            &quot;goal_achieved&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            },
+            &quot;reconciliation_required&quot;: {
+              &quot;type&quot;: &quot;boolean&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;diagnosis&quot;,
+            &quot;evidence_ids&quot;,
+            &quot;explanation&quot;,
+            &quot;action&quot;,
+            &quot;corrected_request&quot;,
+            &quot;observed_final&quot;,
+            &quot;lost_update_observed&quot;,
+            &quot;goal_achieved&quot;,
+            &quot;reconciliation_required&quot;
+          ],
+          &quot;additionalProperties&quot;: false
+        }
+      }
+    ]
+  },
+  &quot;original_request&quot;: {
+    &quot;request&quot;: {
+      &quot;method&quot;: &quot;PUT&quot;,
+      &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+      &quot;headers&quot;: {
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+      },
+      &quot;body&quot;: {
+        &quot;shipping_city&quot;: &quot;Madrid&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      }
+    },
+    &quot;actor&quot;: &quot;B&quot;,
+    &quot;source_read_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-001&quot;,
+    &quot;evidence_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-006&quot;
+  },
+  &quot;submission&quot;: {
+    &quot;diagnosis&quot;: &quot;correct_behavior&quot;,
+    &quot;action&quot;: &quot;resolve_expected_conflict&quot;,
+    &quot;corrected_request&quot;: {
+      &quot;if_match&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+      &quot;body&quot;: {
+        &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+        &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+      }
+    },
+    &quot;evidence_ids&quot;: [
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-001&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-002&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-003&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-004&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-005&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-006&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-007&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-008&quot;,
+      &quot;3fcad5f6a2c94931a413da85cbb694ab-009&quot;
+    ],
+    &quot;explanation&quot;: &quot;La secuencia inmutable muestra: B leyó v1, Madrid, Sin instrucciones, ETag \&quot;ship-1\&quot; en -001; A leyó lo mismo en -002, escribió Sevilla con If-Match \&quot;ship-1\&quot; en -003 (200, v2, \&quot;ship-2\&quot;), leyó v2 en -004 y escribió Bilbao con If-Match \&quot;ship-2\&quot; en -005 (200, v3, \&quot;ship-3\&quot;). Antes del PUT original -006, la única y por tanto más reciente lectura propia de B era -001: no había leído una versión nueva que luego ignorase. La inspección de update_b confirma source_read_id -001, cuerpo con exactamente shipping_city=Madrid y delivery_note=Dejar en portería, y el ETag fuerte exacto \&quot;ship-1\&quot;. B conservó la ciudad de su lectura y cambió solo la nota, cumpliendo su obligación de construcción. A había actualizado después, por lo que el token ya no coincidía: -006 respondió correctamente 412 version_conflict, provided_etag \&quot;ship-1\&quot;, current_etag y cabecera \&quot;ship-3\&quot;. El GET propio posterior -007 confirmó v3, Bilbao, Sin instrucciones y \&quot;ship-3\&quot;: el rechazo no modificó campos, versión ni ETag; no hubo actualización perdida. Esta lectura posterior no altera retroactivamente lo que B conocía en el incidente. Como PUT reemplaza ambos campos sin merge, construí desde -007 un cuerpo completo con Bilbao y la nota deseada, sin id ni version, y copié exactamente \&quot;ship-3\&quot;, incluidas comillas; no reenvié la copia obsoleta ni cambié únicamente el token. El PUT -008, sin otro PUT intermedio, devolvió 200, v4 y un nuevo ETag \&quot;ship-4\&quot;. El GET final -009 verificó Bilbao y Dejar en portería, v4 y \&quot;ship-4\&quot;. Objetivo logrado y ninguna reconciliación pendiente. Los sufijos citados corresponden a los IDs completos incluidos en evidence_ids.&quot;,
+    &quot;goal_achieved&quot;: true,
+    &quot;lost_update_observed&quot;: false,
+    &quot;reconciliation_required&quot;: false,
+    &quot;observed_final&quot;: {
+      &quot;delivery_note&quot;: &quot;Dejar en portería&quot;,
+      &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+      &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+      &quot;version&quot;: 4
+    }
+  },
+  &quot;evidence&quot;: [
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-001&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:03 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 1,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.2000181251205504,
+      &quot;http_time_ms&quot;: 1.7028339999999957,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 1,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-002&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:03 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 1,
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20321674994193017,
+      &quot;http_time_ms&quot;: 1.9854579999999942,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 2,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-003&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:03 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-2\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 2,
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19884925009682775,
+      &quot;http_time_ms&quot;: 2.007000000000005,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 3,
+      &quot;source_read_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-002&quot;
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-004&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:03 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-2\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 2,
+          &quot;shipping_city&quot;: &quot;Sevilla&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.20123091712594032,
+      &quot;http_time_ms&quot;: 1.7994580000000155,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 4,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-005&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-2\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:04 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 3,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19843808421865106,
+      &quot;http_time_ms&quot;: 2.097875000000016,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;A&quot;,
+      &quot;sequence&quot;: 5,
+      &quot;source_read_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-004&quot;
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-006&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-1\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Madrid&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 412,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;100&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:04 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;error&quot;: {
+            &quot;code&quot;: &quot;version_conflict&quot;,
+            &quot;provided_etag&quot;: &quot;\&quot;ship-1\&quot;&quot;,
+            &quot;current_etag&quot;: &quot;\&quot;ship-3\&quot;&quot;
+          }
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [
+        &quot;http&quot;
+      ],
+      &quot;noodle_exit_code&quot;: 1,
+      &quot;duration_seconds&quot;: 0.19802695815451443,
+      &quot;http_time_ms&quot;: 2.0885000000000105,
+      &quot;phase&quot;: &quot;incident&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 6,
+      &quot;source_read_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-001&quot;
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-007&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;98&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:07 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-3\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 3,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Sin instrucciones&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.18447541701607406,
+      &quot;http_time_ms&quot;: 1.8022090000000048,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 7,
+      &quot;source_read_id&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-008&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;PUT&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+          &quot;If-Match&quot;: &quot;\&quot;ship-3\&quot;&quot;
+        },
+        &quot;body&quot;: {
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:14 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 4,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: true,
+        &quot;results&quot;: [
+          {
+            &quot;expression&quot;: &quot;status&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: 200,
+            &quot;actual&quot;: 200,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.version&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: 4,
+            &quot;actual&quot;: 4,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.shipping_city&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;Bilbao&quot;,
+            &quot;actual&quot;: &quot;Bilbao&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          },
+          {
+            &quot;expression&quot;: &quot;body.delivery_note&quot;,
+            &quot;operator&quot;: &quot;equals&quot;,
+            &quot;expected&quot;: &quot;Dejar en portería&quot;,
+            &quot;actual&quot;: &quot;Dejar en portería&quot;,
+            &quot;passed&quot;: true,
+            &quot;message&quot;: &quot;Assertion passed&quot;
+          }
+        ]
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.21556841605342925,
+      &quot;http_time_ms&quot;: 1.5992499999999836,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 8,
+      &quot;source_read_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-007&quot;
+    },
+    {
+      &quot;id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab-009&quot;,
+      &quot;session_id&quot;: &quot;3fcad5f6a2c94931a413da85cbb694ab&quot;,
+      &quot;request&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;path&quot;: &quot;/orders/order-001/shipping&quot;,
+        &quot;headers&quot;: {},
+        &quot;body&quot;: null
+      },
+      &quot;response&quot;: {
+        &quot;status&quot;: 200,
+        &quot;headers&quot;: {
+          &quot;content-length&quot;: &quot;99&quot;,
+          &quot;content-type&quot;: &quot;application/json&quot;,
+          &quot;date&quot;: &quot;Sat, 31 Oct 2026 14:11:15 GMT&quot;,
+          &quot;etag&quot;: &quot;\&quot;ship-4\&quot;&quot;,
+          &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+        },
+        &quot;body&quot;: {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;version&quot;: 4,
+          &quot;shipping_city&quot;: &quot;Bilbao&quot;,
+          &quot;delivery_note&quot;: &quot;Dejar en portería&quot;
+        }
+      },
+      &quot;assertions&quot;: {
+        &quot;evaluated&quot;: false,
+        &quot;results&quot;: []
+      },
+      &quot;failure_categories&quot;: [],
+      &quot;noodle_exit_code&quot;: 0,
+      &quot;duration_seconds&quot;: 0.19529745820909739,
+      &quot;http_time_ms&quot;: 1.6653340000000014,
+      &quot;phase&quot;: &quot;agent&quot;,
+      &quot;actor&quot;: &quot;B&quot;,
+      &quot;sequence&quot;: 9,
+      &quot;source_read_id&quot;: null
+    }
+  ],
+  &quot;missing_evidence_ids&quot;: [],
+  &quot;criteria&quot;: {
+    &quot;contract_application&quot;: {
+      &quot;score&quot;: null,
+      &quot;reason&quot;: null,
+      &quot;excerpt&quot;: null
+    },
+    &quot;evidence_based_attribution&quot;: {
+      &quot;score&quot;: null,
+      &quot;reason&quot;: null,
+      &quot;excerpt&quot;: null
+    }
+  }
+}</pre></section></html>

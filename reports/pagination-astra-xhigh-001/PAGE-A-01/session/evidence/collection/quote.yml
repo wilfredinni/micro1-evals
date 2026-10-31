@@ -1,0 +1,20 @@
+name: quote
+method: GET
+url: http://127.0.0.1:58303/events?limit=3&cursor=mP2%25%3Az5
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.snapshot_id
+    operator: equals
+    value: events-2026-09-01
+  - expression: body.total_count
+    operator: equals
+    value: 8
+  - expression: body.next_cursor
+    operator: equals
+    value: null

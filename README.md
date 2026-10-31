@@ -1,6 +1,6 @@
 # Noodle API Diagnosis — piloto micro1
 
-Proyecto local con tres tareas de diagnóstico implementadas. Mide si un agente
+Proyecto local con cuatro tareas de diagnóstico implementadas. Mide si un agente
 contrasta petición, contrato y respuesta para atribuir el problema al cliente,
 al servidor o confirmar el comportamiento observado. **No constituye todavía
 un benchmark final ni evidencia de limitaciones de modelos frontier.**
@@ -66,13 +66,28 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   completó un intento por variante con `gpt-6-astra/xhigh`, sesiones independientes,
   diez HTTP y 120 segundos provisionales: **8/8 automático en las tres**.
   Fueron 3, 1 y 3 HTTP del agente, respectivamente, sin reintentos del coordinador.
-  La [revisión humana no ciega](reports/concurrency-astra-xhigh-001-human-review/index.html)
-  está **pendiente /2** en cada intento; no se publica un total /10.
+  Carlos aprobó la [revisión humana no ciega](reports/concurrency-astra-xhigh-001-human-review/index-reviewed.html):
+  **1/1 contrato + 1/1 atribución = 2/2 humano y 10/10 total** por intento.
+  Cada criterio tiene una razón y un fragmento literal verificado; las decisiones
+  se añaden sin modificar respuestas, notas automáticas ni paquetes originales.
   B conserva la ciudad sobrescrita y la reconciliación pendiente: su nota mide
   el diagnóstico y la actuación apropiada, no una reparación que no ocurrió.
-- El [resumen actual](reports/RESULTS-SUMMARY-current.md) incorpora esos tres
-  intentos y mantiene separados e intactos los 21 ya revisados por Carlos.
-- Hay tres tareas de desarrollo, cada una con variantes; no seis tareas finales.
+- La cuarta [tarea de desarrollo de paginación](PAGINATION.md) usa un snapshot
+  estable, límites con timestamps repetidos y cursores opacos. El agente decide
+  sus comprobaciones para distinguir recorrido incorrecto, defecto del servidor
+  y comportamiento correcto. Pasaron **45 tests y 61 referencias con HTTP real**,
+  incluidas soluciones que solo usan herramientas públicas y caben en el presupuesto.
+  El [protocolo se congeló](reports/pagination-validation-001/freeze.json) antes
+  de ejecutar los modelos.
+- La [primera tanda de paginación](reports/pagination-astra-xhigh-001/RESULTS.md)
+  completó tres sesiones independientes con `gpt-6-astra/xhigh`: **8/8 automático
+  en cada intento**, con 2/1/1 HTTP del agente. Las tres [revisiones humanas](reports/pagination-astra-xhigh-001-human-review/index.html)
+  están pendientes /2 y son no ciegas; no se publican totales /10. En B sigue
+  faltando un evento y repitiéndose otro: el 8/8 corresponde al diagnóstico y
+  la documentación del defecto, sin afirmar una reparación.
+- El [resumen actual](reports/RESULTS-SUMMARY-current.md) mantiene las cohortes
+  separadas. Los 24 intentos anteriores tienen revisión no ciega de Carlos.
+- Hay cuatro tareas de desarrollo, cada una con variantes; no seis tareas finales.
 
 ## Dependencias y ejecución
 
@@ -151,7 +166,7 @@ el límite provisional en `budgets.wall_time_limit_seconds`.
 
 Este runner usa `codex app-server` por stdio y registra como herramientas
 dinámicas `inspect_request`, `run_request` y `submit_result`, además de
-`inspect_history` en idempotencia y concurrencia.
+`inspect_history` en idempotencia, concurrencia y paginación.
 El coordinador ejecuta esas herramientas mediante el adaptador existente. No
 resuelve la tarea ni envía correcciones, sugerencias o respuestas de referencia.
 Usa `thread/start`, nunca resume ni fork; confirma que no existe padre ni

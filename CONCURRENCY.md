@@ -111,4 +111,9 @@ La [auditoría de ejecución](reports/concurrency-astra-xhigh-001/audit.json) co
 identidad de modelo, aislamiento, entrada pública común, hashes, presupuesto y
 estados HTTP. El [informe para Carlos](reports/concurrency-astra-xhigh-001-human-review/index.html)
 conserva las explicaciones completas, contrato, peticiones y respuestas citadas.
-Las tres revisiones son no ciegas y permanecen pendientes /2, sin total /10.
+El informe inicial pendiente se conserva. Posteriormente Carlos aprobó las tres
+entregas: **1/1 aplicación del contrato + 1/1 atribución = 2/2 humano y 10/10 total**
+por intento, con revisión no ciega. El [informe revisado](reports/concurrency-astra-xhigh-001-human-review/index-reviewed.html)
+incluye razones y fragmentos literales verificados; las [decisiones añadidas](reports/concurrency-human-review-carlos.json)
+conservan hashes de los artefactos originales. En B sigue pendiente la reconciliación
+del recurso, pese a que diagnóstico y actuación fueron aprobados.

@@ -315,7 +315,11 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
             metadata["codex_thread_id"] = thread_id
             task = {k: v for k, v in runtime_task.items() if k != "tools"}
             write_json(output / "agent-input.json", task)
-            if task_name == "concurrency":
+            if task_name == "pagination":
+                from .pagination import PaginationSession, serve_pages
+                url = stack.enter_context(serve_pages(variant))
+                session = PaginationSession(variant, url, output / "session", task=runtime_task)
+            elif task_name == "concurrency":
                 from .concurrency import ShippingSession, serve_shipping
                 url = stack.enter_context(serve_shipping(variant))
                 session = ShippingSession(variant, url, output / "session", task=runtime_task)

@@ -26,7 +26,7 @@ def main():
     calibrate.add_argument("--repetitions", type=int, default=5)
     calibrate.add_argument("--time-limit", type=float, default=120)
     for command in (session, validate, codex, calibrate):
-        command.add_argument("--task", choices=["discount", "idempotency", "concurrency"], default="discount")
+        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination"], default="discount")
     review = sub.add_parser("review", help="Prepare a non-blind human review packet without assigning scores")
     review.add_argument("--batch", type=Path, required=True)
     review.add_argument("--output", type=Path, required=True)
@@ -50,7 +50,9 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
-        if args.task == "concurrency":
+        if args.task == "pagination":
+            from .pagination_validation import validate_references
+        elif args.task == "concurrency":
             from .concurrency_validation import validate_references
         elif args.task == "idempotency":
             from .idempotency_validation import validate_references
@@ -67,6 +69,9 @@ def main():
     elif args.task == "concurrency":
         from .concurrency import ShippingSession, serve_shipping
         session_type, server = ShippingSession, serve_shipping(args.variant)
+    elif args.task == "pagination":
+        from .pagination import PaginationSession, serve_pages
+        session_type, server = PaginationSession, serve_pages(args.variant)
     with server as url:
         runner = session_type(args.variant, url, args.output)
         print(json.dumps({"task": public_task(args.task)}, ensure_ascii=False), flush=True)
