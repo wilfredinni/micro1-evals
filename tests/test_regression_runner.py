@@ -44,7 +44,7 @@ class RegressionPlanTests(unittest.TestCase):
                 self.assertEqual(row['delivery_status'], 'not_accepted' if rejected else 'accepted')
                 self.assertEqual(row['semantic_evaluation_status'], 'not_evaluated' if rejected else 'evaluated')
                 self.assertEqual(row['budget_exhausted'], rejected)
-                self.assertEqual(row['protocol_version'], 'resume-regression-protocol-2')
+                self.assertEqual(row['protocol_version'], 'resume-regression-protocol-3')
                 self.assertEqual(row['human_review']['status'], 'pending')
 
     def test_fixed_implementation_is_not_an_agent_session_variant(self):

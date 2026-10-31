@@ -1,0 +1,16 @@
+name: verify_persisted
+method: GET
+url: http://127.0.0.1:49989/imports/$import_job
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+tests: |2-
+  test("verify_persisted:0",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("manifest_ids"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect([...new Set(a)].sort()).toEqual([...new Set(e)].sort());});
+  test("verify_persisted:1",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(new Set(a).size).toBe(a.length);});
+  test("verify_persisted:2",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("manifest_count"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("verify_persisted:3",()=>{const a=noodle.response.json()["imported_count"]; const e=noodle.run.get("manifest_count"); expect(a).toEqual(e);});
+  test("verify_persisted:4",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("resumed_ids"); expect(a).toEqual(e);});
+  test("verify_persisted:5",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("verify_persisted:6",()=>{const a=noodle.response.json()["id"]; const e=noodle.run.get("import_job"); expect(a).toEqual(e);});
+  test("verify_persisted:7",()=>{const a=noodle.response.json()["state"]; const e="completed"; expect(a).toEqual(e);});

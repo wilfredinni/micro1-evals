@@ -1,0 +1,19 @@
+name: null_leaf
+method: POST
+url: http://127.0.0.1:64604/quota
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{"successful_pages": null}'
+body_type: json
+tests: |2-
+  test("null_leaf:0",()=>{const a=noodle.response.json()["successful_pages"]; const e=null; expect(a).toEqual(e);});
+  test("null_leaf:1",()=>{const a=noodle.response.json()["successful_pages"]; const e=null; expect(a).not.toEqual(e);});
+  test("null_leaf:2",()=>{const a=noodle.response.json()["successful_pages"]; const e=0; expect(a).toBeGreaterThan(e);});
+  test("null_leaf:3",()=>{const a=noodle.response.json()["successful_pages"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("null_leaf:4",()=>{const a=noodle.response.json()["successful_pages"]; const e=noodle.run.get("inventory_ids"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect([...new Set(a)].sort()).toEqual([...new Set(e)].sort());});
+  test("null_leaf:5",()=>{const a=noodle.response.json()["successful_pages"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(new Set(a).size).toBe(a.length);});
+  test("null_leaf:6",()=>{const a=noodle.response.json()["successful_pages"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(a.length).toBeGreaterThan(0);});

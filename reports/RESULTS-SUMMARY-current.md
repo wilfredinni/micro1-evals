@@ -52,3 +52,13 @@ Las seis aprobaciones compuestas ya estaban registradas; se verificaron sus doce
 La [auditoría original](resume-regression-protocol-v2-001/RR-A-02-audit.md) identifica un esquema incompleto y unos 8,1–8,3 s disponibles tras el rechazo. El formato se corrigió y se validó antes de congelar v2. El segundo plan de v2 sí se ejecutó, pero sus assertions leían hijos de error cuando error era null; también falló en ambas implementaciones corregidas. Ese comportamiento se confirmó con la herramienta pública, sin modelos.
 
 [Informe v2 y comparación](resume-regression-protocol-v2-001/REPORT.md) · [Revisión humana v2 pendiente](resume-regression-astra-xhigh-002-human-review/index.html). La nueva versión cambió esquema/ejemplo/feedback y tiempo a la vez: **no permite atribuir una mejora causal a cada factor por separado**. Las tres sesiones terminaron antes de 120 s, pero esa observación tampoco aísla el efecto del presupuesto declarado. No se combinan puntuaciones entre capacidades o versiones del protocolo.
+
+## Confirmación de la tarea de regresiones: protocolo v3
+
+**53 intentos totales: 42 de diagnóstico aprobados y 11 de regresiones pendientes.** V1 conserva 8/0/8 y v2 conserva 8/4/8. El segundo intento v1 sigue semánticamente no evaluado.
+
+La auditoría reprodujo los ocho falsos positivos de RR-A-02 v2 en cada corregida, pero identificó una **omisión material de la regla pública de rutas ausentes/null**. El comportamiento era observable, pero no estaba definido inequívocamente. Se conserva el resultado histórico y se limita su interpretación; no se atribuye exclusivamente al modelo.
+
+Se preparó y congeló v3 con esa regla general, sin cambiar esquema, enunciado, ejecución ni rúbrica. Los cinco intentos fijados previamente completaron la tanda: **8, 8, 8, 8, 8 /8**, con 0 agotamientos y 0 incidencias de infraestructura. Se mantienen separados de los tres exploratorios v2.
+
+[Informe de cierre](resume-regression-confirmation-001/REPORT.md) · [Auditoría exacta de RR-A-02 v2](resume-regression-confirmation-001/RR-A-02-v2-audit.md) · [Cinco revisiones humanas pendientes](resume-regression-astra-xhigh-003-confirmation-human-review/index.html). La comparación no es una réplica exacta ni una estimación causal del efecto de la aclaración.

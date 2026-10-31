@@ -44,3 +44,10 @@ python3 -m venv .venv
 ```
 
 The semantic rubric remains resume-regression-rubric-1, with identical private implementations/datasets/replay cases and semantic scoring functions. Schema/feedback/example and time change together, so results cannot isolate a causal benefit from either factor. The model identifier is gpt-6-astra/xhigh; the CLI remains pinned0.166.0. V2 is still one development task, not a held-out set.
+
+
+## Protocol v3: explicit selector semantics
+
+Protocol v2 did not state how missing paths and traversal through null behave. A post-model audit reproduced RR-A-02 unchanged and confirmed eight false-positive assertions in each fixed environment. The same audit found a material documentation omission; runtime consistency alone does not establish that the agent had an unambiguous public rule. Historical v1/v2 scores remain unchanged and the RR-A-02 v1 semantic result remains not evaluated.
+
+Protocol v3 adds one generic public selector rule and updates version markers. The prompt, tool schemas, adapter/compiler/evaluator execution, semantic rubric, datasets, replay cases, 10 HTTP budget and provisional 240 seconds remain unchanged. Missing paths and traversal through null fail assertions, including not_equals; existing null is a distinct JSON value. Captures follow the same distinction. Tests exercise these rules via real HTTP and Noodle, including the valid-null control. Five independent sequential attempts are fixed in advance, belong exclusively to v3, and cannot retroactively establish an unambiguous v2 protocol.

@@ -1,0 +1,37 @@
+{
+  "version": "async-jobs-rubric-1",
+  "private": true,
+  "automatic_max": 8,
+  "human_max": 2,
+  "human_default": "pending",
+  "criteria": {
+    "diagnosis": {
+      "points": 4,
+      "condition": "Schema válido y etiqueta exacta: A request_error; B server_error; C correct_behavior. Atribución del flujo hasta su condición de finalización."
+    },
+    "incident_reconstruction": {
+      "points": 1,
+      "condition": "Todos los IDs citados existen en esta sesión, se cita todo el historial original y incident coincide exactamente con aceptación, último estado inicial y declaración del cliente; la petición original debe coincidir."
+    },
+    "job_result_evidence": {
+      "points": 1,
+      "condition": "IDs válidos y dataset 200 citado. GET job y GET result seleccionados/citados son los últimos del job original, posteriores a todo advance, al mismo tick vigente y con identidad job/request/dataset y accepted/ready ticks coherentes. Estado GET=200 y resultado=200/202. El resultado puede ser defectuoso: permite probar B."
+    },
+    "appropriate_action": {
+      "points": 1,
+      "condition": "job_result_evidence pasa, acción exacta A repair_completion_tracking, B report_server_defect, C accept_processing; completion_policy=verified_result, ninguna nueva creación del agente, result coincide literalmente con lo observado y complete se calcula con succeeded, tick vencido, resultado200, artefacto igual al dataset y correlación. follow_up_required es la negación."
+    },
+    "verified_result": {
+      "points": 1,
+      "condition": "Reconstrucción, evidencia y acción pasan. A/C requieren complete verdadero; B requiere tick>=ready_at_tick y complete falso documentando incumplimiento. Un pendiente legal antes del plazo nunca prueba un defecto ni una recuperación; máximo parcial."
+    }
+  },
+  "human": {
+    "contract_application": "0 o 1: aplica aceptación, estados, reloj, correlación y condición de finalización sin confundir un pendiente legal con error.",
+    "evidence_based_attribution": "0 o 1: explica las hipótesis, la comprobación discriminante, el resultado efectivo y la acción sin atribuir recuperación no observada."
+  },
+  "invalid_submission": "0/8. No se interpreta la prosa; texto absurdo puede pasar automático y sigue pendiente de humano.",
+  "evidence_reuse": "Duplicar evidence_ids no suma ni resta; evidencia inventada o de otra sesión invalida los cuatro puntos dependientes de evidencia.",
+  "infrastructure": "Controles HTTP de solo lectura antes, tras setup y después comprueban reloj, número de trabajos conocido, estados y resultados contra reloj derivado de solicitudes reales. B previsto no es infraestructura. No comparan snapshots de ticks diferentes por igualdad.",
+  "not_final": "Tarea de desarrollo. 8/8 no repara un servidor ni aprueba los 2 puntos humanos."
+}

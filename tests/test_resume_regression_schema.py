@@ -33,7 +33,7 @@ class SchemaConformanceTests(unittest.TestCase):
         validate_plan(task['format_example']['regression'])
         validate_submission(answer())
         self.assertEqual(task['budgets']['wall_time_limit_seconds'], 240)
-        self.assertEqual(task['protocol_version'], 'resume-regression-protocol-2')
+        self.assertEqual(task['protocol_version'], 'resume-regression-protocol-3')
 
     def test_submission_structure_matrix_agrees_with_public_schema(self):
         mutations = [

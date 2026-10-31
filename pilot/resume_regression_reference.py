@@ -39,7 +39,7 @@ def solve_alternative(tool, public_packet):
 
 
 def _solve(tool, packet, alternative):
-    assert packet["spec_version"] == "resume-regression-dev-2"
+    assert packet["spec_version"] == "resume-regression-dev-3"
     observed = []
 
     def call(method, path, **arguments):
