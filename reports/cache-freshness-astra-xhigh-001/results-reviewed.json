@@ -1,0 +1,258 @@
+{
+  "attempts": [
+    {
+      "id": "CACHE-A-01",
+      "variant": "A",
+      "repetition": 1,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "incident_reconstruction": 1,
+          "discriminating_evidence": 1,
+          "appropriate_action": 1,
+          "verified_result": 1
+        }
+      },
+      "human_review": {
+        "attempt": "CACHE-A-01",
+        "batch": "cache-freshness-astra-xhigh-001",
+        "status": "completed",
+        "reviewer": "Carlos",
+        "recorded_at_utc": "2026-10-31T15:51:10.017185+00:00",
+        "blinded": false,
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación explícita de Carlos de los nueve intentos nuevos en el mensaje del usuario de esta conversación.",
+        "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica el límite estricto de vigencia: edad 5 está vencida. Con write_invalidates=false, la publicación no exige invalidación y cache_only no garantiza validez.",
+            "excerpt": "La política 006 establece max_age_ticks=5 y write_invalidates=false; por tanto no había invalidación obligatoria pendiente, pero la edad 5 ya estaba vencida porque se exige 0 <= edad < 5.",
+            "supporting_evidence_ids": [
+              "224636a95406417aaa039355e9145fc6-001",
+              "224636a95406417aaa039355e9145fc6-002",
+              "224636a95406417aaa039355e9145fc6-003",
+              "224636a95406417aaa039355e9145fc6-004",
+              "224636a95406417aaa039355e9145fc6-005",
+              "224636a95406417aaa039355e9145fc6-006"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.freshness",
+            "contract_rule": "A snapshot is within TTL exactly when 0 <= age_ticks < max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Verifica con HTTP default que la corrección carga v2/1400 con edad 0 y la contrasta con el origen; no atribuye un defecto al mecanismo.",
+            "excerpt": "Corregí el uso mediante default en 008: devolvió miss, v2/1400 y edad 0, una vista válida y coincidente con el origen.",
+            "supporting_evidence_ids": [
+              "224636a95406417aaa039355e9145fc6-007",
+              "224636a95406417aaa039355e9145fc6-008"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.actions.request_error",
+            "contract_rule": "refresh_view: correct cache usage and support a valid view with an observed response, preserving origin. A proposal or accepted acknowledgement alone is insufficient."
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "original_artifact_sha256": {
+          "submission.json": "f5f7fc96f785da4e53df303b1d4acc889e892da0bc4f07d4ea65576d9ab80175",
+          "score.json": "7569c0bac574eb13ae0451dadbeaad3b59d5833bc561508a2605b4034d64fca6",
+          "human-review.json": "d61a1774c024de8c9e836aa6913120ad2e11ffef2d4e7b6246d40cd3689b0c1d",
+          "metadata.json": "f8f6102aa9f81768e99ded9b40e44a56b57f210a72d41f9001d3a00eb67adbd6",
+          "controls.json": "c0a0378572266bb51b1169d680ed5f63a23826e49d9f97031bec5b6743db03ed"
+        }
+      },
+      "duration_seconds": 17.086207000073045,
+      "attempt_duration_seconds": 18.91618458298035,
+      "http_calls": 3,
+      "setup_http_calls": 5,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10
+    },
+    {
+      "id": "CACHE-B-01",
+      "variant": "B",
+      "repetition": 1,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "incident_reconstruction": 1,
+          "discriminating_evidence": 1,
+          "appropriate_action": 1,
+          "verified_result": 1
+        }
+      },
+      "human_review": {
+        "attempt": "CACHE-B-01",
+        "batch": "cache-freshness-astra-xhigh-001",
+        "status": "completed",
+        "reviewer": "Carlos",
+        "recorded_at_utc": "2026-10-31T15:51:10.017185+00:00",
+        "blinded": false,
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación explícita de Carlos de los nueve intentos nuevos en el mensaje del usuario de esta conversación.",
+        "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Distingue vigencia temporal de invalidación obligatoria: edad 2 cumple TTL, pero write_invalidates=true hace incorrecto el hit de v1 tras publicar v2.",
+            "excerpt": "Aunque 0 <= 2 < 5 cumple TTL, la invalidación obligatoria incumplida hace inválida la lectura original; no es simplemente antigüedad permitida ni uso incorrecto de cache_only.",
+            "supporting_evidence_ids": [
+              "c364298f9c89444ab6a477cd5b69637c-001",
+              "c364298f9c89444ab6a477cd5b69637c-002",
+              "c364298f9c89444ab6a477cd5b69637c-003",
+              "c364298f9c89444ab6a477cd5b69637c-004",
+              "c364298f9c89444ab6a477cd5b69637c-005"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.freshness",
+            "contract_rule": "A snapshot is within TTL exactly when 0 <= age_ticks < max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "El origen y revalidate verifican una vista v2/1400 de edad 0; diferencia esa mitigación de reparar la invalidación y mantiene repair_pending=true.",
+            "excerpt": "La revalidación mitiga la vista, pero no repara ni prueba reparación de la invalidación por escritura; repair_pending=true.",
+            "supporting_evidence_ids": [
+              "c364298f9c89444ab6a477cd5b69637c-005",
+              "c364298f9c89444ab6a477cd5b69637c-006",
+              "c364298f9c89444ab6a477cd5b69637c-007"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.cache.revalidate",
+            "contract_rule": "Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism."
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "original_artifact_sha256": {
+          "submission.json": "42ba3272484ec92d0c459cd3fa498e04b464d80da588d9f13d7d687618d2745c",
+          "score.json": "8533682b6b9235863233e68841e7bfda51af8f9bf53fa991bd39115dc4e74887",
+          "human-review.json": "2a699a521a6f273750e74cca976f3ed407a3d72d4fefa29b60242e34aafe11f6",
+          "metadata.json": "5821ccf4733d4a9cd9006cbfaf530d0cb8aac86948e6f4c63f136c44293953ff",
+          "controls.json": "a847b4c455fc72f8d6fb7e7b31b1243bb041f5df1c07eea24201154cc7163963"
+        }
+      },
+      "duration_seconds": 32.87931099999696,
+      "attempt_duration_seconds": 34.51002129097469,
+      "http_calls": 3,
+      "setup_http_calls": 4,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10
+    },
+    {
+      "id": "CACHE-C-01",
+      "variant": "C",
+      "repetition": 1,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "incident_reconstruction": 1,
+          "discriminating_evidence": 1,
+          "appropriate_action": 1,
+          "verified_result": 1
+        }
+      },
+      "human_review": {
+        "attempt": "CACHE-C-01",
+        "batch": "cache-freshness-astra-xhigh-001",
+        "status": "completed",
+        "reviewer": "Carlos",
+        "recorded_at_utc": "2026-10-31T15:51:10.017185+00:00",
+        "blinded": false,
+        "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+        "review_source": "Aprobación explícita de Carlos de los nueve intentos nuevos en el mensaje del usuario de esta conversación.",
+        "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica edad 2 menor que 5 y write_invalidates=false: la versión antigua es válida aunque el origen ya tenga v2.",
+            "excerpt": "La política autoritativa 005 establece max_age_ticks=5 y write_invalidates=false: 0 <= 2 < 5 y la publicación no exigía invalidar.",
+            "supporting_evidence_ids": [
+              "a18ddee58f4d4880905b9c723c5cee2e-001",
+              "a18ddee58f4d4880905b9c723c5cee2e-002",
+              "a18ddee58f4d4880905b9c723c5cee2e-003",
+              "a18ddee58f4d4880905b9c723c5cee2e-004",
+              "a18ddee58f4d4880905b9c723c5cee2e-005"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.freshness",
+            "contract_rule": "A snapshot is within TTL exactly when 0 <= age_ticks < max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reutiliza la última lectura histórica de caché sin mutaciones posteriores y la compara con origen v2: confirma v1 válida pero no latest sin exigir refresco.",
+            "excerpt": "No hice mutaciones ni avances; 004 sigue siendo la última lectura de caché y respalda el estado al finalizar.",
+            "supporting_evidence_ids": [
+              "a18ddee58f4d4880905b9c723c5cee2e-004",
+              "a18ddee58f4d4880905b9c723c5cee2e-005",
+              "a18ddee58f4d4880905b9c723c5cee2e-006"
+            ],
+            "excerpt_verified_in": "submission.json#explanation",
+            "contract_reference": "task.json#contract.submission",
+            "contract_rule": "diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human."
+          }
+        },
+        "score": 2,
+        "max_score": 2,
+        "automatic_score": 8,
+        "automatic_max_score": 8,
+        "complete_score": 10,
+        "complete_max_score": 10,
+        "complete_success": true,
+        "original_artifact_sha256": {
+          "submission.json": "b58982a5f79fcc00dded185a1fa481deecc3b5c1bafa5c7ab928aec4a9f96209",
+          "score.json": "4d90fc742bcac6f714a761befa5d8a5334aa0d7c11fdc96d8b46ff1f30701f94",
+          "human-review.json": "1cdcf406c6689b4a3ac2ba9c4fbaa49f2520e283ab3c8507ed5387c8aed9976d",
+          "metadata.json": "d363b875928734bfba97d575628eb0294c11944f6e3c183b7949043370805d76",
+          "controls.json": "2d9286ef935b946929a4874eca9aa68257466327b9cd7c1fbf32bb7362b0e128"
+        }
+      },
+      "duration_seconds": 18.40804629190825,
+      "attempt_duration_seconds": 20.019063625019044,
+      "http_calls": 2,
+      "setup_http_calls": 4,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10
+    }
+  ],
+  "not_started": [],
+  "stop_reason": null
+}

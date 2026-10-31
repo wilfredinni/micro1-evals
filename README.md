@@ -97,12 +97,14 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   [protocolo congelado](reports/concurrent-development-001/freeze.json) conserva
   código, contratos, rúbricas, tests y dependencias. Las sesiones evaluadas son
   secuenciales; cada nueva revisión humana empieza pendiente.
-- Las [nueve ejecuciones nuevas](reports/concurrent-development-001/REPORT.md)
+- Las [nueve ejecuciones nuevas](reports/concurrent-development-001/REPORT-reviewed.md)
   con `gpt-6-astra/xhigh` terminaron con **8/8 automático** cada una, sin reintentos:
   37 HTTP del agente y 251,862 s de turnos en total. Se conservan respuestas
-  completas, evidencia y paquetes para revisión no ciega. **Las nueve notas
-  humanas /2 y los totales /10 siguen pendientes.** El resumen actual contiene
-  36 intentos: 27 aprobados por Carlos y nueve pendientes.
+  completas y evidencia. Carlos aprobó las [nueve revisiones no ciegas](reports/human-review-carlos-9.json):
+  **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** por intento.
+  Cada criterio tiene una razón y un fragmento literal verificado contra la entrega
+  y sus registros. El resumen actual contiene **36 intentos aprobados por Carlos,
+  sin revisiones humanas pendientes**. Los originales se conservan intactos.
 - Hay siete tareas de desarrollo, cada una con variantes; no un conjunto final reservado.
 
 ## Dependencias y ejecución

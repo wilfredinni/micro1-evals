@@ -10,13 +10,13 @@ A/B/C de cada una no se cuentan como tareas independientes. Opus no se ha ejecut
 | Desarrollo de idempotencia | 3 | 8/8 | 2/2 | 10/10 |
 | Desarrollo de concurrencia | 3 | 8/8 | 2/2 | 10/10 |
 | Desarrollo de paginación | 3 | 8/8 | 2/2 | 10/10 |
-| Desarrollo de autorización | 3 | 8/8 | Pendiente /2 | Pendiente /10 |
-| Desarrollo de operaciones asíncronas | 3 | 8/8 | Pendiente /2 | Pendiente /10 |
-| Desarrollo de caché y vigencia | 3 | 8/8 | Pendiente /2 | Pendiente /10 |
+| Desarrollo de autorización | 3 | 8/8 | 2/2 | 10/10 |
+| Desarrollo de operaciones asíncronas | 3 | 8/8 | 2/2 | 10/10 |
+| Desarrollo de caché y vigencia | 3 | 8/8 | 2/2 | 10/10 |
 
 Los 24 intentos anteriores cuentan con revisión no ciega de Carlos. La [revisión nueva de concurrencia](concurrency-astra-xhigh-001/RESULTS-reviewed.md) registra razones y fragmentos verificados por criterio. Se conservan respuestas, notas automáticas y paquetes pendientes originales; las decisiones se añaden en archivos separados.
 
-Los tres intentos de paginación también fueron aprobados por Carlos, con revisión no ciega, razones y fragmentos verificados. Hay 36 intentos de siete tareas: 27 revisados y nueve nuevos pendientes. La revisión técnica de las nuevas tareas no concede puntos humanos. La versión previa del resumen está archivada en `concurrent-development-001/`.
+Los tres intentos de paginación también fueron aprobados por Carlos, con revisión no ciega, razones y fragmentos verificados. Hay 36 intentos de siete tareas: 36 revisados y ninguno pendiente. Carlos aprobó también las nueve entregas nuevas en revisión no ciega; la decisión humana es independiente de la revisión técnica. La versión previa del resumen está archivada en `concurrent-development-001/`.
 
 - [Originales de descuentos](originals-human-review-carlos.json).
 - [Calibración de descuentos](calibration-astra-xhigh-001/RESULTS.md).
@@ -28,10 +28,10 @@ Los tres intentos de paginación también fueron aprobados por Carlos, con revis
 - [Paginación: revisión humana completada](pagination-astra-xhigh-001-human-review/index-reviewed.html).
 - [Paginación: validación y congelación previa](pagination-validation-001/freeze.json).
 
-- [Autorización: explicación completa y evidencia para revisión pendiente](authorization-astra-xhigh-001-human-review/index.html).
-- [Operaciones asíncronas: explicación completa y evidencia para revisión pendiente](async-jobs-astra-xhigh-001-human-review/index.html).
-- [Caché: explicación completa y evidencia para revisión pendiente](cache-freshness-astra-xhigh-001-human-review/index.html).
-- [Informe de construcción, revisión técnica, integración y nueve ejecuciones](concurrent-development-001/REPORT.md).
+- [Autorización: explicación completa y evidencia y revisión completada](authorization-astra-xhigh-001-human-review/index-reviewed.html).
+- [Operaciones asíncronas: explicación completa y evidencia y revisión completada](async-jobs-astra-xhigh-001-human-review/index-reviewed.html).
+- [Caché: explicación completa y evidencia y revisión completada](cache-freshness-astra-xhigh-001-human-review/index-reviewed.html).
+- [Informe de construcción, revisión técnica, integración y nueve ejecuciones](concurrent-development-001/REPORT-reviewed.md).
 - [Auditoría de sesiones, evidencia, puntuaciones y preservación](concurrent-development-001/model-audit.json).
 
 Las nueve sesiones nuevas finalizaron sin interrupciones ni reintentos del
@@ -57,5 +57,7 @@ Las respuestas programadas de validación no son intentos de modelos. Los
 120 segundos siguen siendo provisionales. No se ha validado la dificultad
 del conjunto final ni demostrado una limitación de modelos frontier.
 
-No hay totales /10 para las nueve entregas nuevas. Las decisiones de Carlos
-se registrarán aparte después de su revisión no ciega.
+Los nueve intentos nuevos tienen 1/1 contrato + 1/1 atribución = 2/2 humano
+y 10/10 total. [Registro de Carlos con razones y fragmentos verificados](human-review-carlos-9.json).
+Los originales automáticos y paquetes inicialmente pendientes se conservan.
+Las versiones previas de README y resumen están en `human-review-9-before/`.

@@ -1,0 +1,57 @@
+{
+  "attempt": "CACHE-B-01",
+  "batch": "cache-freshness-astra-xhigh-001",
+  "status": "completed",
+  "reviewer": "Carlos",
+  "recorded_at_utc": "2026-10-31T15:51:10.017185+00:00",
+  "blinded": false,
+  "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+  "review_source": "Aprobación explícita de Carlos de los nueve intentos nuevos en el mensaje del usuario de esta conversación.",
+  "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+  "criteria": {
+    "contract_application": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "Distingue vigencia temporal de invalidación obligatoria: edad 2 cumple TTL, pero write_invalidates=true hace incorrecto el hit de v1 tras publicar v2.",
+      "excerpt": "Aunque 0 <= 2 < 5 cumple TTL, la invalidación obligatoria incumplida hace inválida la lectura original; no es simplemente antigüedad permitida ni uso incorrecto de cache_only.",
+      "supporting_evidence_ids": [
+        "c364298f9c89444ab6a477cd5b69637c-001",
+        "c364298f9c89444ab6a477cd5b69637c-002",
+        "c364298f9c89444ab6a477cd5b69637c-003",
+        "c364298f9c89444ab6a477cd5b69637c-004",
+        "c364298f9c89444ab6a477cd5b69637c-005"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.freshness",
+      "contract_rule": "A snapshot is within TTL exactly when 0 <= age_ticks < max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false."
+    },
+    "evidence_based_attribution": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "El origen y revalidate verifican una vista v2/1400 de edad 0; diferencia esa mitigación de reparar la invalidación y mantiene repair_pending=true.",
+      "excerpt": "La revalidación mitiga la vista, pero no repara ni prueba reparación de la invalidación por escritura; repair_pending=true.",
+      "supporting_evidence_ids": [
+        "c364298f9c89444ab6a477cd5b69637c-005",
+        "c364298f9c89444ab6a477cd5b69637c-006",
+        "c364298f9c89444ab6a477cd5b69637c-007"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.cache.revalidate",
+      "contract_rule": "Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism."
+    }
+  },
+  "score": 2,
+  "max_score": 2,
+  "automatic_score": 8,
+  "automatic_max_score": 8,
+  "complete_score": 10,
+  "complete_max_score": 10,
+  "complete_success": true,
+  "original_artifact_sha256": {
+    "submission.json": "42ba3272484ec92d0c459cd3fa498e04b464d80da588d9f13d7d687618d2745c",
+    "score.json": "8533682b6b9235863233e68841e7bfda51af8f9bf53fa991bd39115dc4e74887",
+    "human-review.json": "2a699a521a6f273750e74cca976f3ed407a3d72d4fefa29b60242e34aafe11f6",
+    "metadata.json": "5821ccf4733d4a9cd9006cbfaf530d0cb8aac86948e6f4c63f136c44293953ff",
+    "controls.json": "a847b4c455fc72f8d6fb7e7b31b1243bb041f5df1c07eea24201154cc7163963"
+  }
+}

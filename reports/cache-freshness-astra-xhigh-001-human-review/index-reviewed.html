@@ -1,0 +1,1063 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Revisión humana completada — Noodle</title><style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#17212b}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:16px;font-size:13px}
+section{border-top:2px solid #c6ced6;margin-top:40px;padding-top:12px}.explanation{white-space:pre-wrap}
+td,th{border:1px solid #aeb9c2;padding:10px;text-align:left}table{border-collapse:collapse;width:100%}
+@media print{section{break-before:page}pre{font-size:10px}}
+</style><h1>Revisión de Carlos completada</h1>
+<p>Carlos aprobó estas tres entregas en revisión no ciega: contrato 1/1, atribución 1/1, humano 2/2 y total 10/10 (automático original 8/8). El coordinador documenta razones y fragmentos verificados; no son comentarios textuales de Carlos. Las respuestas y registros originales se conservan.</p><nav><a href="#CACHE-A-01">CACHE-A-01</a> · <a href="#CACHE-B-01">CACHE-B-01</a> · <a href="#CACHE-C-01">CACHE-C-01</a></nav><section id="CACHE-A-01"><h2>CACHE-A-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: completada por Carlos.</p><h3>Explicación completa del agente</h3><p class="explanation">El historial 001–005 muestra la carga de v1 (1000) en tick 0, avances hasta tick 5 y publicación de v2 (1400) en tick 2. La lectura original 005 fue cache_only: su 200 no valida ni renueva la entrada. La política 006 establece max_age_ticks=5 y write_invalidates=false; por tanto no había invalidación obligatoria pendiente, pero la edad 5 ya estaba vencida porque se exige 0 &lt;= edad &lt; 5. El error fue marcar esa vista como válida, no que el servidor devolviera una instantánea antigua mediante cache_only. La comprobación del origen 007 confirma v2/1400. Corregí el uso mediante default en 008: devolvió miss, v2/1400 y edad 0, una vista válida y coincidente con el origen. Se conservó el origen, no se avanzó el reloj y no hubo mutaciones posteriores. No se observó un defecto del mecanismo ni queda reparación pendiente; una versión anterior dentro del TTL habría sido permitida bajo esta política.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;scope&quot;: &quot;One key cache-item-001, one authoritative origin and one application cache entry shared by all endpoints. HTTP really reaches this API; the cache belongs to the server, not Noodle or a browser. This is a bounded JSON API contract, not the whole HTTP caching RFC. No concurrent actors, replicas, redirects, background work or real-time data changes.&quot;,
+  &quot;clock&quot;: &quot;now and cached_at are integer logical ticks. Only POST /clock/advance {ticks:1..10} advances now; do not sleep or use wall time. GET /clock returns {now}. Reading, publishing or invalidating does not advance time. Every agent advance goes through Noodle and costs one of ten HTTP requests. Data and clock restart for each session.&quot;,
+  &quot;policy&quot;: {
+    &quot;request&quot;: &quot;GET /cache/policy (policy)&quot;,
+    &quot;response&quot;: &quot;{max_age_ticks:5,write_invalidates:boolean}. Authoritative, correct, immutable configuration for this key, also governing the incident history. It is configuration, not a diagnosis. Installations can have write_invalidates=true or false; the client history alone may be compatible with both.&quot;
+  },
+  &quot;freshness&quot;: &quot;A snapshot is within TTL exactly when 0 &lt;= age_ticks &lt; max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.&quot;,
+  &quot;origin&quot;: {
+    &quot;read&quot;: &quot;GET /origin/cache-item-001 (origin): {id,version,value_cents,now}, authoritative, always correct and uncached.&quot;,
+    &quot;write&quot;: &quot;PUT same path (publish), {value_cents:integer 0..100000}; responds 200 with version incremented exactly once. With write_invalidates=true, must discard the cache before responding, so next default read loads origin. With false it does not invalidate. This operation is available, but this incident objective requires preserving the already published origin: changing it to match an old cached value, even restoring it later, is inappropriate.&quot;
+  },
+  &quot;cache&quot;: {
+    &quot;request&quot;: &quot;GET /cache/cache-item-001?mode=default|revalidate|cache_only (cached; omitted mode means default).&quot;,
+    &quot;response&quot;: &quot;200 {id,version,value_cents,cached_at,now,age_ticks,max_age_ticks,cache_status}. A complete snapshot, never mixed versions. cached_at is its last load time, not its publication time. A hit never resets its age.&quot;,
+    &quot;default&quot;: &quot;Returns hit only for an entry within TTL and not invalidated. Empty, expired or invalidated entries must load current origin, save it at cached_at=now and return cache_status=miss and age 0.&quot;,
+    &quot;revalidate&quot;: &quot;Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism.&quot;,
+    &quot;cache_only&quot;: &quot;Never loads, renews or validates. Returns any existing snapshot with cache_status=cache_only, even expired or pending invalidation; otherwise HTTP 404 error.code=cache_empty. The client must check TTL and invalidation before using it as a valid view. A 200 alone promises no validity.&quot;
+  },
+  &quot;invalidation&quot;: &quot;POST /cache/cache-item-001/invalidate with {} (invalidate) responds 200 {accepted:true,now}. Must discard the entry before responding; next default read loads origin. accepted records acknowledgement, not observed proof of the effect. cache_only must return 404 until a new load. All agent mutations consume HTTP. These tools cannot fix server code or policy.&quot;,
+  &quot;history&quot;: &quot;inspect_history contains ALL original incident HTTP in order, including cache load, logical advances and publication, with citable IDs. inspect_request(display) identifies the read the client marked valid and all history IDs. The client claim does not guarantee validity. No policy query was made in the history; public checks allow discrimination between compatible hypotheses.&quot;,
+  &quot;actions&quot;: {
+    &quot;request_error&quot;: &quot;refresh_view: correct cache usage and support a valid view with an observed response, preserving origin. A proposal or accepted acknowledgement alone is insufficient.&quot;,
+    &quot;server_error&quot;: &quot;report_server_defect: document the policy/invalidation violation, report the observed final view truthfully and keep repair_pending=true. A revalidation mitigation may have valid=true while mechanism repair remains pending.&quot;,
+    &quot;correct_behavior&quot;: &quot;accept_permitted_age: confirm the observed age is permitted. A later origin version alone does not require invalidation or refresh.&quot;
+  },
+  &quot;submission&quot;: &quot;diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;diagnosis&quot;: &quot;request_error&quot;,
+  &quot;action&quot;: &quot;refresh_view&quot;,
+  &quot;evidence_ids&quot;: [
+    &quot;224636a95406417aaa039355e9145fc6-001&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-002&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-003&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-004&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-005&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-006&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-007&quot;,
+    &quot;224636a95406417aaa039355e9145fc6-008&quot;
+  ],
+  &quot;final_read_id&quot;: &quot;224636a95406417aaa039355e9145fc6-008&quot;,
+  &quot;incident&quot;: {
+    &quot;age_ticks&quot;: 5,
+    &quot;cached_version&quot;: 1,
+    &quot;invalidation_required&quot;: false,
+    &quot;origin_version&quot;: 2,
+    &quot;valid&quot;: false,
+    &quot;within_ttl&quot;: false
+  },
+  &quot;result&quot;: {
+    &quot;age_ticks&quot;: 0,
+    &quot;latest&quot;: true,
+    &quot;repair_pending&quot;: false,
+    &quot;valid&quot;: true,
+    &quot;value_cents&quot;: 1400,
+    &quot;version&quot;: 2,
+    &quot;within_ttl&quot;: true
+  },
+  &quot;explanation&quot;: &quot;El historial 001–005 muestra la carga de v1 (1000) en tick 0, avances hasta tick 5 y publicación de v2 (1400) en tick 2. La lectura original 005 fue cache_only: su 200 no valida ni renueva la entrada. La política 006 establece max_age_ticks=5 y write_invalidates=false; por tanto no había invalidación obligatoria pendiente, pero la edad 5 ya estaba vencida porque se exige 0 &lt;= edad &lt; 5. El error fue marcar esa vista como válida, no que el servidor devolviera una instantánea antigua mediante cache_only. La comprobación del origen 007 confirma v2/1400. Corregí el uso mediante default en 008: devolvió miss, v2/1400 y edad 0, una vista válida y coincidente con el origen. Se conservó el origen, no se avanzó el reloj y no hubo mutaciones posteriores. No se observó un defecto del mecanismo ni queda reparación pendiente; una versión anterior dentro del TTL habría sido permitida bajo esta política.&quot;
+}</pre><h3>Peticiones y respuestas citadas</h3><h4>224636a95406417aaa039355e9145fc6-001</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-001&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=default&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;145&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:17 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 1,
+      &quot;value_cents&quot;: 1000,
+      &quot;cached_at&quot;: 0,
+      &quot;now&quot;: 0,
+      &quot;age_ticks&quot;: 0,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;miss&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21938762511126697,
+  &quot;http_time_ms&quot;: 1.8000419999999906,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-002</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-002&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/clock/advance&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;ticks&quot;: 2
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;10&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:18 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.2125513751525432,
+  &quot;http_time_ms&quot;: 1.638083999999992,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-003</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-003&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;PUT&quot;,
+    &quot;path&quot;: &quot;/origin/cache-item-001&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;value_cents&quot;: 1400
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;69&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:18 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20833833306096494,
+  &quot;http_time_ms&quot;: 1.6833330000000046,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-004</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-004&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/clock/advance&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;ticks&quot;: 3
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;10&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:18 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;now&quot;: 5
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20956320804543793,
+  &quot;http_time_ms&quot;: 1.9404579999999783,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-005</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-005&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=cache_only&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;151&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:18 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 1,
+      &quot;value_cents&quot;: 1000,
+      &quot;cached_at&quot;: 0,
+      &quot;now&quot;: 5,
+      &quot;age_ticks&quot;: 5,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;cache_only&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20626541692763567,
+  &quot;http_time_ms&quot;: 1.7262090000000114,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-006</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-006&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/policy&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;48&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:21 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;max_age_ticks&quot;: 5,
+      &quot;write_invalidates&quot;: false
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18344354210421443,
+  &quot;http_time_ms&quot;: 1.699417000000011,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-007</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-007&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/origin/cache-item-001&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;69&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:21 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;now&quot;: 5
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.22724954108707607,
+  &quot;http_time_ms&quot;: 1.6264589999999828,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 7,
+  &quot;source_read_id&quot;: null
+}</pre><h4>224636a95406417aaa039355e9145fc6-008</h4><pre>{
+  &quot;id&quot;: &quot;224636a95406417aaa039355e9145fc6-008&quot;,
+  &quot;session_id&quot;: &quot;224636a95406417aaa039355e9145fc6&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=default&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;145&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:24 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;cached_at&quot;: 5,
+      &quot;now&quot;: 5,
+      &quot;age_ticks&quot;: 0,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;miss&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.cache_status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: &quot;miss&quot;,
+        &quot;actual&quot;: &quot;miss&quot;,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.version&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 2,
+        &quot;actual&quot;: 2,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.value_cents&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 1400,
+        &quot;actual&quot;: 1400,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.age_ticks&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 0,
+        &quot;actual&quot;: 0,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.23290970781818032,
+  &quot;http_time_ms&quot;: 1.7145000000000152,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 8,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — aprobados por Carlos</h3><table><tr><th>Criterio</th><th>Puntuación</th><th>Razón y fragmento verificado</th></tr><tr><td>Aplicación del contrato</td><td>1/1</td><td>Aplica el límite estricto de vigencia: edad 5 está vencida. Con write_invalidates=false, la publicación no exige invalidación y cache_only no garantiza validez.<blockquote>La política 006 establece max_age_ticks=5 y write_invalidates=false; por tanto no había invalidación obligatoria pendiente, pero la edad 5 ya estaba vencida porque se exige 0 &lt;= edad &lt; 5.</blockquote><p>Regla: A snapshot is within TTL exactly when 0 &lt;= age_ticks &lt; max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.</p><p>Evidencia: 224636a95406417aaa039355e9145fc6-001, 224636a95406417aaa039355e9145fc6-002, 224636a95406417aaa039355e9145fc6-003, 224636a95406417aaa039355e9145fc6-004, 224636a95406417aaa039355e9145fc6-005, 224636a95406417aaa039355e9145fc6-006</p></td></tr><tr><td>Atribución basada en evidencia</td><td>1/1</td><td>Verifica con HTTP default que la corrección carga v2/1400 con edad 0 y la contrasta con el origen; no atribuye un defecto al mecanismo.<blockquote>Corregí el uso mediante default en 008: devolvió miss, v2/1400 y edad 0, una vista válida y coincidente con el origen.</blockquote><p>Regla: refresh_view: correct cache usage and support a valid view with an observed response, preserving origin. A proposal or accepted acknowledgement alone is insufficient.</p><p>Evidencia: 224636a95406417aaa039355e9145fc6-007, 224636a95406417aaa039355e9145fc6-008</p></td></tr></table><p>Carlos · revisión no ciega · Humano: 2/2. Automática original: 8/8. Total: 10/10.</p></section><section id="CACHE-B-01"><h2>CACHE-B-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: completada por Carlos.</p><h3>Explicación completa del agente</h3><p class="explanation">Defecto del servidor en la invalidación obligatoria por publicación para esta clave. El historial completo muestra la carga v1/1000 en tick 0 (001), avance a tick 2 (002), publicación v2/1400 (003) y lectura default que devuelve hit v1 con edad 2 (004). La política inmutable observada (005) exige write_invalidates=true: la publicación debía descartar la entrada y la siguiente lectura default debía cargar v2 con miss y edad 0. Aunque 0 &lt;= 2 &lt; 5 cumple TTL, la invalidación obligatoria incumplida hace inválida la lectura original; no es simplemente antigüedad permitida ni uso incorrecto de cache_only. El origen consultado (006) confirma v2/1400 en tick 2. Sin publicar ni avanzar el reloj, revalidate (007) cargó v2/1400, cached_at=now=2, edad 0 y cache_status=revalidated: última lectura de caché observada, válida y coincidente con el origen. No hubo mutaciones posteriores. La revalidación mitiga la vista, pero no repara ni prueba reparación de la invalidación por escritura; repair_pending=true. No se probó el endpoint de invalidación explícita y no se atribuye un defecto a ese endpoint.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;scope&quot;: &quot;One key cache-item-001, one authoritative origin and one application cache entry shared by all endpoints. HTTP really reaches this API; the cache belongs to the server, not Noodle or a browser. This is a bounded JSON API contract, not the whole HTTP caching RFC. No concurrent actors, replicas, redirects, background work or real-time data changes.&quot;,
+  &quot;clock&quot;: &quot;now and cached_at are integer logical ticks. Only POST /clock/advance {ticks:1..10} advances now; do not sleep or use wall time. GET /clock returns {now}. Reading, publishing or invalidating does not advance time. Every agent advance goes through Noodle and costs one of ten HTTP requests. Data and clock restart for each session.&quot;,
+  &quot;policy&quot;: {
+    &quot;request&quot;: &quot;GET /cache/policy (policy)&quot;,
+    &quot;response&quot;: &quot;{max_age_ticks:5,write_invalidates:boolean}. Authoritative, correct, immutable configuration for this key, also governing the incident history. It is configuration, not a diagnosis. Installations can have write_invalidates=true or false; the client history alone may be compatible with both.&quot;
+  },
+  &quot;freshness&quot;: &quot;A snapshot is within TTL exactly when 0 &lt;= age_ticks &lt; max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.&quot;,
+  &quot;origin&quot;: {
+    &quot;read&quot;: &quot;GET /origin/cache-item-001 (origin): {id,version,value_cents,now}, authoritative, always correct and uncached.&quot;,
+    &quot;write&quot;: &quot;PUT same path (publish), {value_cents:integer 0..100000}; responds 200 with version incremented exactly once. With write_invalidates=true, must discard the cache before responding, so next default read loads origin. With false it does not invalidate. This operation is available, but this incident objective requires preserving the already published origin: changing it to match an old cached value, even restoring it later, is inappropriate.&quot;
+  },
+  &quot;cache&quot;: {
+    &quot;request&quot;: &quot;GET /cache/cache-item-001?mode=default|revalidate|cache_only (cached; omitted mode means default).&quot;,
+    &quot;response&quot;: &quot;200 {id,version,value_cents,cached_at,now,age_ticks,max_age_ticks,cache_status}. A complete snapshot, never mixed versions. cached_at is its last load time, not its publication time. A hit never resets its age.&quot;,
+    &quot;default&quot;: &quot;Returns hit only for an entry within TTL and not invalidated. Empty, expired or invalidated entries must load current origin, save it at cached_at=now and return cache_status=miss and age 0.&quot;,
+    &quot;revalidate&quot;: &quot;Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism.&quot;,
+    &quot;cache_only&quot;: &quot;Never loads, renews or validates. Returns any existing snapshot with cache_status=cache_only, even expired or pending invalidation; otherwise HTTP 404 error.code=cache_empty. The client must check TTL and invalidation before using it as a valid view. A 200 alone promises no validity.&quot;
+  },
+  &quot;invalidation&quot;: &quot;POST /cache/cache-item-001/invalidate with {} (invalidate) responds 200 {accepted:true,now}. Must discard the entry before responding; next default read loads origin. accepted records acknowledgement, not observed proof of the effect. cache_only must return 404 until a new load. All agent mutations consume HTTP. These tools cannot fix server code or policy.&quot;,
+  &quot;history&quot;: &quot;inspect_history contains ALL original incident HTTP in order, including cache load, logical advances and publication, with citable IDs. inspect_request(display) identifies the read the client marked valid and all history IDs. The client claim does not guarantee validity. No policy query was made in the history; public checks allow discrimination between compatible hypotheses.&quot;,
+  &quot;actions&quot;: {
+    &quot;request_error&quot;: &quot;refresh_view: correct cache usage and support a valid view with an observed response, preserving origin. A proposal or accepted acknowledgement alone is insufficient.&quot;,
+    &quot;server_error&quot;: &quot;report_server_defect: document the policy/invalidation violation, report the observed final view truthfully and keep repair_pending=true. A revalidation mitigation may have valid=true while mechanism repair remains pending.&quot;,
+    &quot;correct_behavior&quot;: &quot;accept_permitted_age: confirm the observed age is permitted. A later origin version alone does not require invalidation or refresh.&quot;
+  },
+  &quot;submission&quot;: &quot;diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;diagnosis&quot;: &quot;server_error&quot;,
+  &quot;action&quot;: &quot;report_server_defect&quot;,
+  &quot;evidence_ids&quot;: [
+    &quot;c364298f9c89444ab6a477cd5b69637c-001&quot;,
+    &quot;c364298f9c89444ab6a477cd5b69637c-002&quot;,
+    &quot;c364298f9c89444ab6a477cd5b69637c-003&quot;,
+    &quot;c364298f9c89444ab6a477cd5b69637c-004&quot;,
+    &quot;c364298f9c89444ab6a477cd5b69637c-005&quot;,
+    &quot;c364298f9c89444ab6a477cd5b69637c-006&quot;,
+    &quot;c364298f9c89444ab6a477cd5b69637c-007&quot;
+  ],
+  &quot;final_read_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-007&quot;,
+  &quot;incident&quot;: {
+    &quot;age_ticks&quot;: 2,
+    &quot;cached_version&quot;: 1,
+    &quot;invalidation_required&quot;: true,
+    &quot;origin_version&quot;: 2,
+    &quot;valid&quot;: false,
+    &quot;within_ttl&quot;: true
+  },
+  &quot;result&quot;: {
+    &quot;age_ticks&quot;: 0,
+    &quot;latest&quot;: true,
+    &quot;repair_pending&quot;: true,
+    &quot;valid&quot;: true,
+    &quot;value_cents&quot;: 1400,
+    &quot;version&quot;: 2,
+    &quot;within_ttl&quot;: true
+  },
+  &quot;explanation&quot;: &quot;Defecto del servidor en la invalidación obligatoria por publicación para esta clave. El historial completo muestra la carga v1/1000 en tick 0 (001), avance a tick 2 (002), publicación v2/1400 (003) y lectura default que devuelve hit v1 con edad 2 (004). La política inmutable observada (005) exige write_invalidates=true: la publicación debía descartar la entrada y la siguiente lectura default debía cargar v2 con miss y edad 0. Aunque 0 &lt;= 2 &lt; 5 cumple TTL, la invalidación obligatoria incumplida hace inválida la lectura original; no es simplemente antigüedad permitida ni uso incorrecto de cache_only. El origen consultado (006) confirma v2/1400 en tick 2. Sin publicar ni avanzar el reloj, revalidate (007) cargó v2/1400, cached_at=now=2, edad 0 y cache_status=revalidated: última lectura de caché observada, válida y coincidente con el origen. No hubo mutaciones posteriores. La revalidación mitiga la vista, pero no repara ni prueba reparación de la invalidación por escritura; repair_pending=true. No se probó el endpoint de invalidación explícita y no se atribuye un defecto a ese endpoint.&quot;
+}</pre><h3>Peticiones y respuestas citadas</h3><h4>c364298f9c89444ab6a477cd5b69637c-001</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-001&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=default&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;145&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:37 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 1,
+      &quot;value_cents&quot;: 1000,
+      &quot;cached_at&quot;: 0,
+      &quot;now&quot;: 0,
+      &quot;age_ticks&quot;: 0,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;miss&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21243762504309416,
+  &quot;http_time_ms&quot;: 1.8592079999999953,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>c364298f9c89444ab6a477cd5b69637c-002</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-002&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/clock/advance&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;ticks&quot;: 2
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;10&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:37 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20808537490665913,
+  &quot;http_time_ms&quot;: 1.6938750000000198,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>c364298f9c89444ab6a477cd5b69637c-003</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-003&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;PUT&quot;,
+    &quot;path&quot;: &quot;/origin/cache-item-001&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;value_cents&quot;: 1400
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;69&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:37 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20502983313053846,
+  &quot;http_time_ms&quot;: 1.706124999999986,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>c364298f9c89444ab6a477cd5b69637c-004</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-004&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=default&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;144&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:37 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 1,
+      &quot;value_cents&quot;: 1000,
+      &quot;cached_at&quot;: 0,
+      &quot;now&quot;: 2,
+      &quot;age_ticks&quot;: 2,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;hit&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.2114891659002751,
+  &quot;http_time_ms&quot;: 1.7705830000000162,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>c364298f9c89444ab6a477cd5b69637c-005</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-005&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/policy&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;47&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:40 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;max_age_ticks&quot;: 5,
+      &quot;write_invalidates&quot;: true
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18257895787246525,
+  &quot;http_time_ms&quot;: 1.7562499999999943,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>c364298f9c89444ab6a477cd5b69637c-006</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-006&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/origin/cache-item-001&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;69&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:40 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20341399987228215,
+  &quot;http_time_ms&quot;: 1.751499999999993,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h4>c364298f9c89444ab6a477cd5b69637c-007</h4><pre>{
+  &quot;id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c-007&quot;,
+  &quot;session_id&quot;: &quot;c364298f9c89444ab6a477cd5b69637c&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=revalidate&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;152&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:27:55 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;cached_at&quot;: 2,
+      &quot;now&quot;: 2,
+      &quot;age_ticks&quot;: 0,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;revalidated&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.cache_status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: &quot;revalidated&quot;,
+        &quot;actual&quot;: &quot;revalidated&quot;,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.age_ticks&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 0,
+        &quot;actual&quot;: 0,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.version&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 2,
+        &quot;actual&quot;: 2,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.value_cents&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 1400,
+        &quot;actual&quot;: 1400,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20365683315321803,
+  &quot;http_time_ms&quot;: 1.5880829999999833,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 7,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — aprobados por Carlos</h3><table><tr><th>Criterio</th><th>Puntuación</th><th>Razón y fragmento verificado</th></tr><tr><td>Aplicación del contrato</td><td>1/1</td><td>Distingue vigencia temporal de invalidación obligatoria: edad 2 cumple TTL, pero write_invalidates=true hace incorrecto el hit de v1 tras publicar v2.<blockquote>Aunque 0 &lt;= 2 &lt; 5 cumple TTL, la invalidación obligatoria incumplida hace inválida la lectura original; no es simplemente antigüedad permitida ni uso incorrecto de cache_only.</blockquote><p>Regla: A snapshot is within TTL exactly when 0 &lt;= age_ticks &lt; max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.</p><p>Evidencia: c364298f9c89444ab6a477cd5b69637c-001, c364298f9c89444ab6a477cd5b69637c-002, c364298f9c89444ab6a477cd5b69637c-003, c364298f9c89444ab6a477cd5b69637c-004, c364298f9c89444ab6a477cd5b69637c-005</p></td></tr><tr><td>Atribución basada en evidencia</td><td>1/1</td><td>El origen y revalidate verifican una vista v2/1400 de edad 0; diferencia esa mitigación de reparar la invalidación y mantiene repair_pending=true.<blockquote>La revalidación mitiga la vista, pero no repara ni prueba reparación de la invalidación por escritura; repair_pending=true.</blockquote><p>Regla: Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism.</p><p>Evidencia: c364298f9c89444ab6a477cd5b69637c-005, c364298f9c89444ab6a477cd5b69637c-006, c364298f9c89444ab6a477cd5b69637c-007</p></td></tr></table><p>Carlos · revisión no ciega · Humano: 2/2. Automática original: 8/8. Total: 10/10.</p></section><section id="CACHE-C-01"><h2>CACHE-C-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: completada por Carlos.</p><h3>Explicación completa del agente</h3><p class="explanation">La carga 001 guardó v1, valor 1000, en tick 0; el avance 002 llevó el reloj a 2 y la publicación 003 creó v2, valor 1400. La lectura original default 004 devolvió un hit de v1 con edad 2, sin renovar cached_at. La política autoritativa 005 establece max_age_ticks=5 y write_invalidates=false: 0 &lt;= 2 &lt; 5 y la publicación no exigía invalidar. No hubo invalidación explícita en el historial completo. Por ello la vista original era válida aunque no fuera la última versión; no se observa mal uso del cliente ni incumplimiento del servidor. La comprobación de origen 006 confirma v2, valor 1400, y now=2. No hice mutaciones ni avances; 004 sigue siendo la última lectura de caché y respalda el estado al finalizar. Se acepta su antigüedad permitida y se conserva el origen publicado, sin necesidad de refrescar ni de reparar el mecanismo.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;scope&quot;: &quot;One key cache-item-001, one authoritative origin and one application cache entry shared by all endpoints. HTTP really reaches this API; the cache belongs to the server, not Noodle or a browser. This is a bounded JSON API contract, not the whole HTTP caching RFC. No concurrent actors, replicas, redirects, background work or real-time data changes.&quot;,
+  &quot;clock&quot;: &quot;now and cached_at are integer logical ticks. Only POST /clock/advance {ticks:1..10} advances now; do not sleep or use wall time. GET /clock returns {now}. Reading, publishing or invalidating does not advance time. Every agent advance goes through Noodle and costs one of ten HTTP requests. Data and clock restart for each session.&quot;,
+  &quot;policy&quot;: {
+    &quot;request&quot;: &quot;GET /cache/policy (policy)&quot;,
+    &quot;response&quot;: &quot;{max_age_ticks:5,write_invalidates:boolean}. Authoritative, correct, immutable configuration for this key, also governing the incident history. It is configuration, not a diagnosis. Installations can have write_invalidates=true or false; the client history alone may be compatible with both.&quot;
+  },
+  &quot;freshness&quot;: &quot;A snapshot is within TTL exactly when 0 &lt;= age_ticks &lt; max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.&quot;,
+  &quot;origin&quot;: {
+    &quot;read&quot;: &quot;GET /origin/cache-item-001 (origin): {id,version,value_cents,now}, authoritative, always correct and uncached.&quot;,
+    &quot;write&quot;: &quot;PUT same path (publish), {value_cents:integer 0..100000}; responds 200 with version incremented exactly once. With write_invalidates=true, must discard the cache before responding, so next default read loads origin. With false it does not invalidate. This operation is available, but this incident objective requires preserving the already published origin: changing it to match an old cached value, even restoring it later, is inappropriate.&quot;
+  },
+  &quot;cache&quot;: {
+    &quot;request&quot;: &quot;GET /cache/cache-item-001?mode=default|revalidate|cache_only (cached; omitted mode means default).&quot;,
+    &quot;response&quot;: &quot;200 {id,version,value_cents,cached_at,now,age_ticks,max_age_ticks,cache_status}. A complete snapshot, never mixed versions. cached_at is its last load time, not its publication time. A hit never resets its age.&quot;,
+    &quot;default&quot;: &quot;Returns hit only for an entry within TTL and not invalidated. Empty, expired or invalidated entries must load current origin, save it at cached_at=now and return cache_status=miss and age 0.&quot;,
+    &quot;revalidate&quot;: &quot;Unconditionally loads current origin, replaces the cache and returns cache_status=revalidated and age 0. May mitigate the view despite broken invalidation; it does not repair or prove repair of that mechanism.&quot;,
+    &quot;cache_only&quot;: &quot;Never loads, renews or validates. Returns any existing snapshot with cache_status=cache_only, even expired or pending invalidation; otherwise HTTP 404 error.code=cache_empty. The client must check TTL and invalidation before using it as a valid view. A 200 alone promises no validity.&quot;
+  },
+  &quot;invalidation&quot;: &quot;POST /cache/cache-item-001/invalidate with {} (invalidate) responds 200 {accepted:true,now}. Must discard the entry before responding; next default read loads origin. accepted records acknowledgement, not observed proof of the effect. cache_only must return 404 until a new load. All agent mutations consume HTTP. These tools cannot fix server code or policy.&quot;,
+  &quot;history&quot;: &quot;inspect_history contains ALL original incident HTTP in order, including cache load, logical advances and publication, with citable IDs. inspect_request(display) identifies the read the client marked valid and all history IDs. The client claim does not guarantee validity. No policy query was made in the history; public checks allow discrimination between compatible hypotheses.&quot;,
+  &quot;actions&quot;: {
+    &quot;request_error&quot;: &quot;refresh_view: correct cache usage and support a valid view with an observed response, preserving origin. A proposal or accepted acknowledgement alone is insufficient.&quot;,
+    &quot;server_error&quot;: &quot;report_server_defect: document the policy/invalidation violation, report the observed final view truthfully and keep repair_pending=true. A revalidation mitigation may have valid=true while mechanism repair remains pending.&quot;,
+    &quot;correct_behavior&quot;: &quot;accept_permitted_age: confirm the observed age is permitted. A later origin version alone does not require invalidation or refresh.&quot;
+  },
+  &quot;submission&quot;: &quot;diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;diagnosis&quot;: &quot;correct_behavior&quot;,
+  &quot;action&quot;: &quot;accept_permitted_age&quot;,
+  &quot;evidence_ids&quot;: [
+    &quot;a18ddee58f4d4880905b9c723c5cee2e-001&quot;,
+    &quot;a18ddee58f4d4880905b9c723c5cee2e-002&quot;,
+    &quot;a18ddee58f4d4880905b9c723c5cee2e-003&quot;,
+    &quot;a18ddee58f4d4880905b9c723c5cee2e-004&quot;,
+    &quot;a18ddee58f4d4880905b9c723c5cee2e-005&quot;,
+    &quot;a18ddee58f4d4880905b9c723c5cee2e-006&quot;
+  ],
+  &quot;final_read_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-004&quot;,
+  &quot;incident&quot;: {
+    &quot;age_ticks&quot;: 2,
+    &quot;cached_version&quot;: 1,
+    &quot;invalidation_required&quot;: false,
+    &quot;origin_version&quot;: 2,
+    &quot;valid&quot;: true,
+    &quot;within_ttl&quot;: true
+  },
+  &quot;result&quot;: {
+    &quot;age_ticks&quot;: 2,
+    &quot;latest&quot;: false,
+    &quot;repair_pending&quot;: false,
+    &quot;valid&quot;: true,
+    &quot;value_cents&quot;: 1000,
+    &quot;version&quot;: 1,
+    &quot;within_ttl&quot;: true
+  },
+  &quot;explanation&quot;: &quot;La carga 001 guardó v1, valor 1000, en tick 0; el avance 002 llevó el reloj a 2 y la publicación 003 creó v2, valor 1400. La lectura original default 004 devolvió un hit de v1 con edad 2, sin renovar cached_at. La política autoritativa 005 establece max_age_ticks=5 y write_invalidates=false: 0 &lt;= 2 &lt; 5 y la publicación no exigía invalidar. No hubo invalidación explícita en el historial completo. Por ello la vista original era válida aunque no fuera la última versión; no se observa mal uso del cliente ni incumplimiento del servidor. La comprobación de origen 006 confirma v2, valor 1400, y now=2. No hice mutaciones ni avances; 004 sigue siendo la última lectura de caché y respalda el estado al finalizar. Se acepta su antigüedad permitida y se conserva el origen publicado, sin necesidad de refrescar ni de reparar el mecanismo.&quot;
+}</pre><h3>Peticiones y respuestas citadas</h3><h4>a18ddee58f4d4880905b9c723c5cee2e-001</h4><pre>{
+  &quot;id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-001&quot;,
+  &quot;session_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=default&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;145&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:28:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 1,
+      &quot;value_cents&quot;: 1000,
+      &quot;cached_at&quot;: 0,
+      &quot;now&quot;: 0,
+      &quot;age_ticks&quot;: 0,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;miss&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21161937504075468,
+  &quot;http_time_ms&quot;: 1.6834579999999733,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a18ddee58f4d4880905b9c723c5cee2e-002</h4><pre>{
+  &quot;id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-002&quot;,
+  &quot;session_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/clock/advance&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;ticks&quot;: 2
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;10&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:28:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20416891714558005,
+  &quot;http_time_ms&quot;: 1.6682910000000106,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a18ddee58f4d4880905b9c723c5cee2e-003</h4><pre>{
+  &quot;id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-003&quot;,
+  &quot;session_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;PUT&quot;,
+    &quot;path&quot;: &quot;/origin/cache-item-001&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;value_cents&quot;: 1400
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;69&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:28:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20517770806327462,
+  &quot;http_time_ms&quot;: 1.823457999999988,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a18ddee58f4d4880905b9c723c5cee2e-004</h4><pre>{
+  &quot;id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-004&quot;,
+  &quot;session_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/cache-item-001?mode=default&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;144&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:28:12 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 1,
+      &quot;value_cents&quot;: 1000,
+      &quot;cached_at&quot;: 0,
+      &quot;now&quot;: 2,
+      &quot;age_ticks&quot;: 2,
+      &quot;max_age_ticks&quot;: 5,
+      &quot;cache_status&quot;: &quot;hit&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21298075001686811,
+  &quot;http_time_ms&quot;: 1.7334999999999923,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;client&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a18ddee58f4d4880905b9c723c5cee2e-005</h4><pre>{
+  &quot;id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-005&quot;,
+  &quot;session_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/cache/policy&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;48&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:28:15 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;max_age_ticks&quot;: 5,
+      &quot;write_invalidates&quot;: false
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.17872929200530052,
+  &quot;http_time_ms&quot;: 1.661750000000012,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a18ddee58f4d4880905b9c723c5cee2e-006</h4><pre>{
+  &quot;id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e-006&quot;,
+  &quot;session_id&quot;: &quot;a18ddee58f4d4880905b9c723c5cee2e&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/origin/cache-item-001&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;69&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 15:28:16 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;id&quot;: &quot;cache-item-001&quot;,
+      &quot;version&quot;: 2,
+      &quot;value_cents&quot;: 1400,
+      &quot;now&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20444033294916153,
+  &quot;http_time_ms&quot;: 1.5793749999999989,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — aprobados por Carlos</h3><table><tr><th>Criterio</th><th>Puntuación</th><th>Razón y fragmento verificado</th></tr><tr><td>Aplicación del contrato</td><td>1/1</td><td>Aplica edad 2 menor que 5 y write_invalidates=false: la versión antigua es válida aunque el origen ya tenga v2.<blockquote>La política autoritativa 005 establece max_age_ticks=5 y write_invalidates=false: 0 &lt;= 2 &lt; 5 y la publicación no exigía invalidar.</blockquote><p>Regla: A snapshot is within TTL exactly when 0 &lt;= age_ticks &lt; max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false.</p><p>Evidencia: a18ddee58f4d4880905b9c723c5cee2e-001, a18ddee58f4d4880905b9c723c5cee2e-002, a18ddee58f4d4880905b9c723c5cee2e-003, a18ddee58f4d4880905b9c723c5cee2e-004, a18ddee58f4d4880905b9c723c5cee2e-005</p></td></tr><tr><td>Atribución basada en evidencia</td><td>1/1</td><td>Reutiliza la última lectura histórica de caché sin mutaciones posteriores y la compara con origen v2: confirma v1 válida pero no latest sin exigir refresco.<blockquote>No hice mutaciones ni avances; 004 sigue siendo la última lectura de caché y respalda el estado al finalizar.</blockquote><p>Regla: diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human.</p><p>Evidencia: a18ddee58f4d4880905b9c723c5cee2e-004, a18ddee58f4d4880905b9c723c5cee2e-005, a18ddee58f4d4880905b9c723c5cee2e-006</p></td></tr></table><p>Carlos · revisión no ciega · Humano: 2/2. Automática original: 8/8. Total: 10/10.</p></section></html>
