@@ -1,0 +1,25 @@
+name: s03_catalog_empty
+method: GET
+url: http://127.0.0.1:58220/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/catalog/{scope}";
+    path=path.replace("{scope}",encodeURIComponent(String("empty")));
+    noodle.request.url="http://127.0.0.1:58220"+path;
+capture:
+  c_empty_ids:
+    value: body.ids
+  c_empty_first:
+    value: body.first_cursor
+tests: |2-
+  test("s03_catalog_empty:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("s03_catalog_empty:1",()=>{const a=noodle.response.json()["scope"]; const e="empty"; expect(a).toEqual(e);});
+  test("s03_catalog_empty:2",()=>{const a=noodle.response.json()["total_count"]; const e=0; expect(a).toEqual(e);});
+  test("s03_catalog_empty:3",()=>{const a=noodle.response.json()["page_size"]; const e=noodle.run.get("c_page_size"); expect(a).toEqual(e);});
+  test("s03_catalog_empty:4",()=>{const a=noodle.response.json()["ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("s03_catalog_empty:5",()=>{const a=noodle.response.json()["first_cursor"]; const e=null; expect(a).not.toEqual(e);});
+  test("s03_catalog_empty:6",()=>{const a=noodle.response.json()["first_cursor"]; const e=noodle.run.get("c_main_first"); expect(a).not.toEqual(e);});

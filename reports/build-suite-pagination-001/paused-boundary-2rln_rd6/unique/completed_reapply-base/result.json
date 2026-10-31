@@ -1,0 +1,257 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "step": {
+        "id": "quota",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 2
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 2
+        }
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 2
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 21:28:56 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 57.73,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_quota",
+              "path": "00_quota.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "create",
+        "request": {
+          "method": "POST",
+          "path": "/imports",
+          "body": {
+            "scope": "main"
+          }
+        },
+        "capture": {
+          "job": "body.id"
+        },
+        "assertions": []
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "main"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "job-75df73e1849e4c88b5e1965740dbea22",
+        "scope": "main",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "144",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 21:28:57 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "job",
+            "expression": "body.id",
+            "success": true,
+            "type": "string",
+            "value": "job-75df73e1849e4c88b5e1965740dbea22"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 25.63,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_create",
+              "path": "01_create.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "pause",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "params": {
+            "job_id": {
+              "ref": "job"
+            }
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "job"
+          }
+        },
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "id": "job-75df73e1849e4c88b5e1965740dbea22",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "entry-a0",
+          "entry-b9",
+          "entry-f2",
+          "entry-h4"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/b88f7453143a46f8ac1f6df85946f5c7",
+            "status": 200,
+            "accepted_ids": [
+              "entry-a0",
+              "entry-b9"
+            ],
+            "next_cursor": "c94668af6bbd43e2b3b24cce98e422c5"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/c94668af6bbd43e2b3b24cce98e422c5",
+            "status": 200,
+            "accepted_ids": [
+              "entry-f2",
+              "entry-h4"
+            ],
+            "next_cursor": "d54b4f7b22ac4fdf8f1bccc71459231b"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/d54b4f7b22ac4fdf8f1bccc71459231b",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 4
+      },
+      "headers": {
+        "content-length": "718",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 21:28:57 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "pause:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_pause",
+              "path": "02_pause.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.75,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_pause",
+              "path": "02_pause.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    }
+  ],
+  "http_calls": 3,
+  "duration_seconds": 0.5853761250618845
+}

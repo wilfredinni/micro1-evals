@@ -1,0 +1,16 @@
+name: completed
+method: GET
+url: http://127.0.0.1:52832/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job"))));
+    noodle.request.url="http://127.0.0.1:52832"+path;
+tests: |2-
+  test("completed:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("completed:1",()=>{const a=noodle.response.json()["state"]; const e="succeeded"; expect(a).toEqual(e);});
+  test("completed:2",()=>{const a=noodle.response.json()["remaining_ticks"]; const e=0; expect(a).toEqual(e);});

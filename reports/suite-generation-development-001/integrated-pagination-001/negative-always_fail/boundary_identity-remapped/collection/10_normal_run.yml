@@ -1,0 +1,27 @@
+name: normal_run
+method: POST
+url: http://127.0.0.1:51195/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("normal_job"))));
+    noodle.request.url="http://127.0.0.1:51195"+path;
+    noodle.request.body.setJson({});
+capture:
+  completed_ids:
+    value: body.ids
+tests: |2-
+  test("normal_run:0",()=>{const a=noodle.response.json()["state"]; const e="completed"; expect(a).toEqual(e);});
+  test("normal_run:1",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("expected_ids"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("normal_run:2",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("normal_run:3",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("expected_count"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("normal_run:4",()=>{const a=noodle.response.json()["imported_count"]; const e=noodle.run.get("expected_count"); expect(a).toEqual(e);});
+  test("normal_run:5",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});

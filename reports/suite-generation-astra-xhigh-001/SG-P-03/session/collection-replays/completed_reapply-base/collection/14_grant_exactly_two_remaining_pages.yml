@@ -1,0 +1,19 @@
+name: grant_exactly_two_remaining_pages
+method: POST
+url: http://127.0.0.1:59315/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/quota";
+    noodle.request.url="http://127.0.0.1:59315"+path;
+    noodle.request.body.setJson({"successful_pages":2});
+tests: |2-
+  test("grant_exactly_two_remaining_pages:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("grant_exactly_two_remaining_pages:1",()=>{const a=noodle.response.json()["successful_pages"]; const e=2; expect(a).toEqual(e);});

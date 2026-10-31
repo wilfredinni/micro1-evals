@@ -1,0 +1,170 @@
+{
+  "family": "suite_pagination",
+  "revision": "independent-review-pre-model-003",
+  "created_utc": "2026-10-31T21:38:00.067479+00:00",
+  "changes": [
+    "Credit tied-boundary identity violations in paused as well as completed progress.",
+    "Credit successful cursor rereads after a nonempty pause, even if still paused with count equal to catalog.",
+    "Permit all assertion operators on affected public IDs/count/requests/state/error; still require actual failure, a real witness, valid execution and paired correct pass.",
+    "State exact two-record nonfinal page guarantee publicly."
+  ],
+  "unit_tests": {
+    "passed": 4,
+    "seconds": 50.427,
+    "log": "reports/build-suite-pagination-001/attribution-tests-003.log"
+  },
+  "public_adversarial_examples": {
+    "paused_unique": {
+      "evidence": "reports/build-suite-pagination-001/paused-boundary-1a3h12xr/unique/evaluation.json",
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [
+        "boundary_identity"
+      ],
+      "defects_missed": [
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "http_calls": 24
+    },
+    "irrelevant_status": {
+      "evidence": "reports/build-suite-pagination-001/paused-boundary-1a3h12xr/unrelated-status/evaluation.json",
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [],
+      "defects_missed": [
+        "boundary_identity",
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "http_calls": 24
+    },
+    "resumed_state_and_requests": {
+      "evidence": "reports/build-suite-pagination-001/resumed-progress-8bn26o9b/checks/evaluation.json",
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [
+        "boundary_identity",
+        "resume_restart"
+      ],
+      "defects_missed": [
+        "completed_reapply"
+      ],
+      "http_calls": 40
+    }
+  },
+  "reference_and_negative_revalidation": {
+    "reference": {
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [
+        "boundary_identity",
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "defects_missed": [],
+      "full_success": true,
+      "http_calls": 160,
+      "duration_seconds": 17.99280554195866
+    },
+    "count_only": {
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "defects_missed": [
+        "boundary_identity"
+      ],
+      "full_success": false,
+      "http_calls": 160,
+      "duration_seconds": 17.66525745904073
+    },
+    "unrelated_status": {
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [],
+      "defects_missed": [
+        "boundary_identity",
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "full_success": false,
+      "http_calls": 160,
+      "duration_seconds": 18.303728542057797
+    },
+    "always_fail": {
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": false,
+      "false_positive_cases": [
+        "correct-base",
+        "correct-remapped"
+      ],
+      "defects_detected": [
+        "boundary_identity",
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "defects_missed": [],
+      "full_success": false,
+      "http_calls": 160,
+      "duration_seconds": 18.531182666076347
+    },
+    "no_resume_or_completed_retry": {
+      "valid_collection": true,
+      "execution_valid": true,
+      "correct_controls_passed": true,
+      "false_positive_cases": [],
+      "defects_detected": [
+        "boundary_identity"
+      ],
+      "defects_missed": [
+        "completed_reapply",
+        "resume_restart"
+      ],
+      "full_success": false,
+      "http_calls": 88,
+      "duration_seconds": 16.07577474997379
+    }
+  },
+  "retained_original_evidence_sha256": {
+    "reports/build-suite-pagination-001/noodle-reference-001/evaluation.json": "7dc563f14a1ed45224bcdb72a5f1417821af7dbcebe0f209fcb0a980b6c2d708",
+    "reports/build-suite-pagination-001/negative-validation.json": "01ec8555e96ed2ad7ae5454f0e9b19de1cbf0716b785d20a47f6d9d3fb63e64d"
+  },
+  "preparation_incident": {
+    "log": "reports/build-suite-pagination-001/attribution-tests-002.log",
+    "reason": "New test initially passed an already-existing temporary directory to evaluate_suite; fixed by using a fresh checks child directory. No replay or model ran for that failed test. Original log retained."
+  },
+  "shared_core_owned_and_updated_by_coordinator": true,
+  "model_calls": 0,
+  "commits": 0,
+  "remaining_coordination": "Coordinator owns integrated public-adapter budget/isolated-session checks, independent review and final freeze.",
+  "sha256": {
+    "pilot/suite_pagination.py": "4bdd914787f5085e60415ca48276b65ac01c445956a3049169dbc73ea20d265a",
+    "pilot/suite_pagination_reference.py": "4c4d9eb2095fdd50d71c5f5b172825555f4fb593e785e92c8cec5af07b178fcd",
+    "public/suite_pagination.json": "29046bcc4f6d85fa1b15e0a755bb7315964c72e5f8d3c66d0a77ec4367e3b0d3",
+    "tests/test_suite_pagination.py": "361bed7094d32ed05e1d7a32878239b95f1f6decf2d53e1a6fc4f87518b3398b",
+    "pilot/suite_core.py": "d9a2651a5cf2faa388db82db2b523943baf2d2a1e35d7a3cd1bd16610fbb8537",
+    "reports/build-suite-pagination-001/DESIGN.md": "0bd3c36aebf6843db53009339733df58b3f0f33ccedeedefcd11bf7e2ea7ee99",
+    "reports/build-suite-pagination-001/attribution-tests-003.log": "8243435512bd14e9e69b496870acb2fd95e7d4975674107595a8d4b04c7aee1d",
+    "reports/build-suite-pagination-001/review-revalidation-003.json": "f7cce8add63030935952647ecb7d33e8f9c3a1f361e0c0ee83d1def8f2908bab",
+    "reports/build-suite-pagination-001/noodle-reference-003/evaluation.json": "5207955039b1e46a16031531e8e4f08ad6c109c77844dc0fa7bf4ce0a3a2bc79",
+    "reports/build-suite-pagination-001/paused-boundary-1a3h12xr/unique/evaluation.json": "164318fde0c5ba8e4ef2ac2fa2291ce98fb564dd7f6993a0085e6f38618ff356",
+    "reports/build-suite-pagination-001/paused-boundary-1a3h12xr/unrelated-status/evaluation.json": "95256935a035848fd03e354cb5e6a8f6742ff44fa9ba89e19f1eff95ac9cd101",
+    "reports/build-suite-pagination-001/resumed-progress-8bn26o9b/checks/evaluation.json": "d7e5ecf65028989190f7073c819fb23edb949f35cc63ad86c20341c44deb6b59"
+  }
+}

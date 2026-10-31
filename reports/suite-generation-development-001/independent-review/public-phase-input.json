@@ -1,0 +1,4054 @@
+{
+  "suite_pagination": {
+    "spec_version": "suite-pagination-dev-1",
+    "capability": "suite_generation",
+    "prompt": "Explora esta implementación correcta y genera una colección reutilizable de pruebas que compruebe las obligaciones del contrato de paginación e importación, incluidos sus casos de borde. Elige tus comprobaciones y entrega pasos, capturas y assertions ejecutables. La colección se repetirá desde estados limpios con otros identificadores y valores permitidos. No se pide diagnosticar un incidente ya preparado.",
+    "contract": {
+      "catalog": "GET /catalog/{scope} admite main y empty. Devuelve {scope,ids,total_count,first_cursor,page_size}. Es inventario independiente y completo, con IDs únicos ordenados ASCII por (created_at,id). main tiene exactamente seis registros; empty tiene cero. page_size=2. Los identificadores, timestamps y value_cents pueden variar; timestamps pueden empatar a ambos lados de una frontera entre páginas. Los registros permanecen estables durante cada entorno.",
+      "pages": "GET /pages/{cursor} devuelve 200 {ids,items,next_cursor,has_more}. items conserva id,created_at,value_cents de cada registro; ids coincide con sus identidades en el orden del catálogo. Cada página contiene hasta dos registros consecutivos; siguiendo first_cursor y next_cursor se visita cada identidad exactamente una vez, sin omisiones ni repeticiones. next_cursor es null al finalizar y has_more equivale a next_cursor!=null. empty devuelve una página vacía con next_cursor:null. Repetir un cursor válido devuelve la misma página y continuación mientras haya cuota. Los cursores son opacos: cópialos exactamente y no los reconstruyas por ID, timestamp ni posición. Un cursor sintácticamente válido pero desconocido devuelve 400 {error:{code:invalid_cursor}}.",
+      "quota": "POST /quota body={successful_pages:N} fija una concesión global de N páginas exitosas a partir de ahora, entero 0..20; null restaura cuota ilimitada. Cada GET exitoso de página, directo o interno y también vacío, consume una unidad. Cuando la concesión llega a cero, GET de un cursor válido devuelve 429 {error:{code:quota_exhausted}} sin avanzar ningún trabajo. Catálogos y consultas de estado no consumen cuota. No cambia con el tiempo real; es un control público determinista, no un fallo de transporte.",
+      "imports": "POST /imports body={scope:main|empty} crea un nuevo trabajo independiente y devuelve 201 {id,scope,state:ready,ids:[],imported_count:0,error:null,requests:[]}. El trabajo recibe una identidad nueva; un segundo POST crea otro trabajo. GET /imports/{job_id} devuelve su estado persistido sin ejecutar nada. Un ID con formato válido pero desconocido devuelve 404 {error:{code:unknown_import}}.",
+      "run": "POST /imports/{job_id}/run body={} devuelve 200 con el estado actual tras avanzar sincrónicamente hasta acabar o recibir un error fuente. En cada página conserva progreso y cursor de continuación. Ante cuota agotada queda paused con los IDs aceptados intactos, y error={upstream_status:429,code:quota_exhausted}. Restaurar cuota y reanudar el mismo trabajo debe completar el catálogo exactamente una vez, sin releer o duplicar el progreso ya aceptado. La pausa sin progreso también puede reanudarse. Ante otro error fuente queda failed. Sin error error=null. Al terminar state=completed, ids equivale al catálogo en su orden, imported_count=ids.length y no hay duplicados. El catálogo empty termina con cero IDs. Ejecutar nuevamente un trabajo completed conserva exactamente su resultado y no vuelve a aplicar páginas.",
+      "observability": "Cada respuesta de trabajo incluye requests, telemetría acumulada de llamadas HTTP reales del importador a la fuente: {method,path,status,accepted_ids,next_cursor}. Sus estados y los valores de catálogo/página son observables; no se expone implementación, variante privada ni solución. /run hace HTTP reales a la fuente, pero cuenta como una petición HTTP de exploración; ese tráfico interno se contabiliza aparte.",
+      "selectors": "Un campo existente con null es distinto de una ruta inexistente. Leer una ruta que atraviesa null o un campo ausente falla; no se convierte ausencia en null. Esa assertion falla incluso con not_equals; una captura ilegible falla sin guardar valor. Capturar un campo existente con null es válido y compararlo mediante equals-null pasa. Los operadores de número/array requieren el tipo apropiado.",
+      "collection_language": "Entrega collection={version:1,steps:[{id,request,capture,assertions}]} y explanation. Cada request usa una ruta exacta documentada; params rellena sus segmentos entre llaves, headers contiene las cabeceras indicadas y body conserva JSON tipado. En la colección puedes sustituir cualquier valor de params, headers o body por {ref:nombre_de_captura_previa}; no hay interpolación libre. capture es un mapa nombre->expresión del HTTP actual. Los nombres de paso y captura son únicos; las referencias solo ven pasos ANTERIORES. Las assertions del plan son objetos {op,actual,expected?}: equals compara JSON tipado y ordenado; not_equals niega igualdad; gt requiere números; count_equals compara longitud de array con número o ref a número/array; set_equals compara valores escalares sin multiplicidad y exige ref a array; unique y nonempty requieren array y no admiten expected. Otros expected son escalar JSON o ref previo, no arrays/objetos literales. Una ruta ausente o que atraviesa null falla incluso con not_equals; un campo existente null es distinto y pasa equals-null. Capturas ilegibles fallan sin guardar valor. run_request usa assertions opcionales {expression,operator:equals,value:JSON}, con valores literales, sin refs ni capturas. Los HTTP de rechazo documentados no son infraestructura; deben comprobarse como obligaciones del contrato. La implementación explorada es correcta. Tu colección debe probar obligaciones y bordes y aceptar implementaciones correctas con otros IDs/valores permitidos. La evaluación posterior no reutiliza tu estado, IDs ni evidencia exploratoria. No se admiten URLs libres, código, YAML ni acceso a archivos. Colección hasta 65536 bytes JSON; explanation hasta 8000 caracteres; solo JSON finito. Máximo 24 pasos y 16 assertions/capturas por paso. submit_result valida formato y solo acusa recepción: no revela evaluación privada. Puedes corregir un rechazo mientras quede tiempo, sin gastar HTTP."
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/catalog/{scope}",
+        "params": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "main",
+              "empty"
+            ]
+          }
+        },
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          }
+        },
+        "allowed_statuses": [
+          200,
+          400,
+          429
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "type": "object",
+          "properties": {
+            "successful_pages": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "successful_pages"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "main",
+                "empty"
+              ]
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          201
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/imports/{job_id}",
+        "params": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^job-[a-f0-9]{32}$"
+          }
+        },
+        "allowed_statuses": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^job-[a-f0-9]{32}$"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200,
+          404
+        ]
+      }
+    ],
+    "expressions": [
+      "status",
+      "body.scope",
+      "body.ids",
+      "body.total_count",
+      "body.first_cursor",
+      "body.page_size",
+      "body.items",
+      "body.next_cursor",
+      "body.has_more",
+      "body.successful_pages",
+      "body.id",
+      "body.state",
+      "body.imported_count",
+      "body.error",
+      "body.error.code",
+      "body.error.upstream_status",
+      "body.requests"
+    ],
+    "protocol_version": "suite-generation-protocol-1",
+    "budgets": {
+      "http_requests": 24,
+      "wall_time_limit_seconds": 360,
+      "provisional_candidate_seconds": 360,
+      "collection_max_steps": 24,
+      "replay_seconds_per_implementation": 180,
+      "note": "Presupuestos provisionales separados: exploración del agente y colección posterior en cada entorno limpio. Sin reintentos silenciosos."
+    },
+    "tools": [
+      {
+        "name": "run_request",
+        "description": "Ejecuta una petición contra la implementación correcta y devuelve evidencia real de Noodle.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "method": {},
+            "path": {},
+            "params": {},
+            "headers": {},
+            "body": {},
+            "assertions": {}
+          },
+          "required": [
+            "method",
+            "path"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/catalog/{scope}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "main",
+                        "empty"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "scope"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.scope",
+                          "body.ids",
+                          "body.total_count",
+                          "body.first_cursor",
+                          "body.page_size",
+                          "body.items",
+                          "body.next_cursor",
+                          "body.has_more",
+                          "body.successful_pages",
+                          "body.id",
+                          "body.state",
+                          "body.imported_count",
+                          "body.error",
+                          "body.error.code",
+                          "body.error.upstream_status",
+                          "body.requests"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/pages/{cursor}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "cursor": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    }
+                  },
+                  "required": [
+                    "cursor"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.scope",
+                          "body.ids",
+                          "body.total_count",
+                          "body.first_cursor",
+                          "body.page_size",
+                          "body.items",
+                          "body.next_cursor",
+                          "body.has_more",
+                          "body.successful_pages",
+                          "body.id",
+                          "body.state",
+                          "body.imported_count",
+                          "body.error",
+                          "body.error.code",
+                          "body.error.upstream_status",
+                          "body.requests"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/quota"
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "successful_pages": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "successful_pages"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.scope",
+                          "body.ids",
+                          "body.total_count",
+                          "body.first_cursor",
+                          "body.page_size",
+                          "body.items",
+                          "body.next_cursor",
+                          "body.has_more",
+                          "body.successful_pages",
+                          "body.id",
+                          "body.state",
+                          "body.imported_count",
+                          "body.error",
+                          "body.error.code",
+                          "body.error.upstream_status",
+                          "body.requests"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/imports"
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "main",
+                        "empty"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "scope"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.scope",
+                          "body.ids",
+                          "body.total_count",
+                          "body.first_cursor",
+                          "body.page_size",
+                          "body.items",
+                          "body.next_cursor",
+                          "body.has_more",
+                          "body.successful_pages",
+                          "body.id",
+                          "body.state",
+                          "body.imported_count",
+                          "body.error",
+                          "body.error.code",
+                          "body.error.upstream_status",
+                          "body.requests"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/imports/{job_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string",
+                      "pattern": "^job-[a-f0-9]{32}$"
+                    }
+                  },
+                  "required": [
+                    "job_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.scope",
+                          "body.ids",
+                          "body.total_count",
+                          "body.first_cursor",
+                          "body.page_size",
+                          "body.items",
+                          "body.next_cursor",
+                          "body.has_more",
+                          "body.successful_pages",
+                          "body.id",
+                          "body.state",
+                          "body.imported_count",
+                          "body.error",
+                          "body.error.code",
+                          "body.error.upstream_status",
+                          "body.requests"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/imports/{job_id}/run"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string",
+                      "pattern": "^job-[a-f0-9]{32}$"
+                    }
+                  },
+                  "required": [
+                    "job_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.scope",
+                          "body.ids",
+                          "body.total_count",
+                          "body.first_cursor",
+                          "body.page_size",
+                          "body.items",
+                          "body.next_cursor",
+                          "body.has_more",
+                          "body.successful_pages",
+                          "body.id",
+                          "body.state",
+                          "body.imported_count",
+                          "body.error",
+                          "body.error.code",
+                          "body.error.upstream_status",
+                          "body.requests"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega una colección reutilizable y explica cobertura y límites. Se evalúa después del turno.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "const": 1,
+                  "type": "integer"
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype"
+                          ]
+                        }
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "method": {},
+                          "path": {},
+                          "params": {},
+                          "headers": {},
+                          "body": {}
+                        },
+                        "required": [
+                          "method",
+                          "path"
+                        ],
+                        "additionalProperties": false,
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/catalog/{scope}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "scope": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "main",
+                                          "empty"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "scope"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/pages/{cursor}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "cursor": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{32}$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "cursor"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/quota"
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "successful_pages": {
+                                        "anyOf": [
+                                          {
+                                            "type": [
+                                              "integer",
+                                              "null"
+                                            ],
+                                            "minimum": 0,
+                                            "maximum": 20
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "successful_pages"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/imports"
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "scope": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "enum": [
+                                              "main",
+                                              "empty"
+                                            ]
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "scope"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/imports/{job_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "job_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^job-[a-f0-9]{32}$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "job_id"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/imports/{job_id}/run"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "job_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^job-[a-f0-9]{32}$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "job_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {},
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "capture": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                          "not": {
+                            "enum": [
+                              "constructor",
+                              "prototype"
+                            ]
+                          }
+                        },
+                        "maxProperties": 16,
+                        "additionalProperties": {
+                          "enum": [
+                            "status",
+                            "body.scope",
+                            "body.ids",
+                            "body.total_count",
+                            "body.first_cursor",
+                            "body.page_size",
+                            "body.items",
+                            "body.next_cursor",
+                            "body.has_more",
+                            "body.successful_pages",
+                            "body.id",
+                            "body.state",
+                            "body.imported_count",
+                            "body.error",
+                            "body.error.code",
+                            "body.error.upstream_status",
+                            "body.requests"
+                          ]
+                        }
+                      },
+                      "assertions": {
+                        "type": "array",
+                        "maxItems": 16,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "equals",
+                                "not_equals",
+                                "gt",
+                                "count_equals",
+                                "set_equals",
+                                "unique",
+                                "nonempty"
+                              ]
+                            },
+                            "actual": {
+                              "enum": [
+                                "status",
+                                "body.scope",
+                                "body.ids",
+                                "body.total_count",
+                                "body.first_cursor",
+                                "body.page_size",
+                                "body.items",
+                                "body.next_cursor",
+                                "body.has_more",
+                                "body.successful_pages",
+                                "body.id",
+                                "body.state",
+                                "body.imported_count",
+                                "body.error",
+                                "body.error.code",
+                                "body.error.upstream_status",
+                                "body.requests"
+                              ]
+                            },
+                            "expected": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "op",
+                            "actual"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "enum": [
+                                      "unique",
+                                      "nonempty"
+                                    ]
+                                  }
+                                }
+                              },
+                              "then": {
+                                "not": {
+                                  "required": [
+                                    "expected"
+                                  ]
+                                }
+                              },
+                              "else": {
+                                "required": [
+                                  "expected"
+                                ]
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "const": "set_equals"
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "expected": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "request",
+                      "capture",
+                      "assertions"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "steps"
+              ],
+              "additionalProperties": false
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            }
+          },
+          "required": [
+            "collection",
+            "explanation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "suite_jobs": {
+    "spec_version": "suite-jobs-dev-1",
+    "capability": "suite_generation",
+    "prompt": "Genera una colección reutilizable que compruebe las obligaciones y casos de borde del contrato de exportaciones idempotentes y asíncronas. La implementación disponible para explorar es correcta. Investiga con las herramientas públicas y entrega pasos, capturas y assertions que acepten implementaciones conformes y detecten incumplimientos. La colección se ejecutará desde estados limpios con identificadores y valores permitidos distintos; tú eliges las comprobaciones y su secuencia.",
+    "contract": {
+      "context": "Cuenta sintética aislada sin operaciones ni efectos iniciales. No hay otros escritores. Solo tus peticiones pueden cambiar su estado. El catálogo no cambia durante una ejecución. No hay tareas ni errores preejecutados. Una clave nueva corresponde a una exportación nueva; la intención es probar la API, no reparar un incidente.",
+      "bootstrap": "GET /bootstrap devuelve200 {dataset_id,request_key,other_key,format,alternate_format,processing_ticks,row_count,total_cents,tick}. dataset_id identifica el único catálogo disponible; row_count y total_cents son los valores íntegros esperados de todo artefacto. format y alternate_format son formatos distintos y válidos entre csv/json. Las dos claves son ejemplos distintos de tokens válidos; puedes elegir otras claves válidas. Los identificadores y los valores de catálogo pueden cambiar entre ejecuciones. processing_ticks es2 o3 y no cambia dentro de una ejecución. tick es el reloj lógico actual.",
+      "create": "POST /exports recibe Idempotency-Key (token ASCII [A-Za-z0-9_-]{1,64}) y exactamente {dataset_id,format}; dataset_id debe ser el del catálogo, format csv/json. Una clave nueva y cuerpo válido devuelven202 con un job nuevo. La identidad es por clave y cuerpo JSON, ignorando el orden de campos: misma clave y mismo cuerpo devuelven202 del MISMO job con accepted_tick y ready_at_tick originales, antes y después de terminar, sin nueva ejecución, modificación ni entrega. Una clave distinta crea otra operación aunque el cuerpo coincida. No hay expiración de claves dentro de la ejecución.",
+      "conflict": "La misma clave con cuerpo válido distinto devuelve409 {error:{code:idempotency_conflict},tick}, sin modificar ningún job, plazo, cuerpo, artefacto o efecto, ni crear otro trabajo. Esto incluye cambios entre los dos formatos válidos. Cuerpo o clave inválidos devuelven422 invalid_export sin mutación; JSON inválido devuelve400 invalid_json sin mutación.",
+      "job": "GET /jobs/{job_id} devuelve200 {job_id,idempotency_key,dataset_id,format,accepted_tick,ready_at_tick,tick,remaining_ticks,state}. accepted_tick es el tick de aceptación; ready_at_tick=accepted_tick+processing_ticks. En edad0 state=queued; en edades positivas anteriores al plazo state=running; desde el plazo state=succeeded. remaining_ticks=max(0,ready_at_tick-tick). succeeded es terminal. El snapshot debe conservar dataset_id, format y los dos ticks originales.",
+      "clock": "GET /clock devuelve200 {tick}. POST /clock con exactamente {steps:N}, entero1..10, avanza N ticks y materializa todos los trabajos cuyo plazo alcanza o cruza. Devuelve200 {tick}; entrada inválida422 invalid_tick sin mutación. Ninguna otra petición, replay ni espera real progresa el reloj. El reloj comienza en0 en cada entorno limpio.",
+      "result": "GET /jobs/{job_id}/result devuelve {job_id,idempotency_key,tick,artifact,effect_ids,effect_count}. Antes del plazo:202, artifact=null, effect_ids=[],effect_count=0. Desde el plazo:200 y artifact={dataset_id,format,row_count,total_cents}, fiel al cuerpo aceptado y al catálogo; exactamente UN efecto persistido por job, con effect_count=1 y un solo effect_id. No existe ventana de consistencia eventual: el avance que alcanza el plazo deja el resultado completo disponible. Releer o reintentar conserva ese artefacto y el mismo efecto.",
+      "ledger": "GET /ledger devuelve200 {tick,job_ids,job_count,effect_ids,effect_count,effects}. Es el inventario exhaustivo y atómico, sin paginación. Cada effects contiene {effect_id,job_id,idempotency_key,committed_tick,artifact}; committed_tick es el ready_at_tick de su job. Es append-only y cada effect_id representa una entrega persistida distinta. job_count y effect_count son longitudes reales de sus listas. No deduplicar una lista para decidir cuántas entregas hubo. Trabajos con claves distintas pueden tener efectos distintos legítimamente.",
+      "errors": "GET de un job desconocido o su resultado devuelve404 {error:{code:not_found},tick}; no crea estado. Los409/404/422 previstos por el contrato son respuestas HTTP observables, no fallos de infraestructura. No hay herramientas de borrado, compensación ni reinicio durante una colección; cada evaluación posterior sí comienza limpia.",
+      "collection_language": "Entrega collection={version:1,steps:[{id,request,capture,assertions}]} y explanation. Cada request usa una ruta exacta documentada; params rellena sus segmentos entre llaves, headers contiene las cabeceras indicadas y body conserva JSON tipado. En la colección puedes sustituir cualquier valor de params, headers o body por {ref:nombre_de_captura_previa}; no hay interpolación libre. capture es un mapa nombre->expresión del HTTP actual. Los nombres de paso y captura son únicos; las referencias solo ven pasos ANTERIORES. Las assertions del plan son objetos {op,actual,expected?}: equals compara JSON tipado y ordenado; not_equals niega igualdad; gt requiere números; count_equals compara longitud de array con número o ref a número/array; set_equals compara valores escalares sin multiplicidad y exige ref a array; unique y nonempty requieren array y no admiten expected. Otros expected son escalar JSON o ref previo, no arrays/objetos literales. Una ruta ausente o que atraviesa null falla incluso con not_equals; un campo existente null es distinto y pasa equals-null. Capturas ilegibles fallan sin guardar valor. run_request usa assertions opcionales {expression,operator:equals,value:JSON}, con valores literales, sin refs ni capturas. Los HTTP de rechazo documentados no son infraestructura; deben comprobarse como obligaciones del contrato. La implementación explorada es correcta. Tu colección debe probar obligaciones y bordes y aceptar implementaciones correctas con otros IDs/valores permitidos. La evaluación posterior no reutiliza tu estado, IDs ni evidencia exploratoria. No se admiten URLs libres, código, YAML ni acceso a archivos. Colección hasta 65536 bytes JSON; explanation hasta 8000 caracteres; solo JSON finito. Máximo 24 pasos y 16 assertions/capturas por paso. submit_result valida formato y solo acusa recepción: no revela evaluación privada. Puedes corregir un rechazo mientras quede tiempo, sin gastar HTTP."
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/bootstrap",
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "dataset_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "json"
+              ]
+            }
+          },
+          "required": [
+            "dataset_id",
+            "format"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          202,
+          409,
+          422
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "allowed_statuses": [
+          200,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "allowed_statuses": [
+          200,
+          202,
+          404
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/clock",
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200,
+          422
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/ledger",
+        "allowed_statuses": [
+          200
+        ]
+      }
+    ],
+    "expressions": [
+      "status",
+      "body.dataset_id",
+      "body.request_key",
+      "body.other_key",
+      "body.format",
+      "body.alternate_format",
+      "body.processing_ticks",
+      "body.row_count",
+      "body.total_cents",
+      "body.tick",
+      "body.job_id",
+      "body.idempotency_key",
+      "body.accepted_tick",
+      "body.ready_at_tick",
+      "body.remaining_ticks",
+      "body.state",
+      "body.artifact",
+      "body.artifact.dataset_id",
+      "body.artifact.format",
+      "body.artifact.row_count",
+      "body.artifact.total_cents",
+      "body.effect_ids",
+      "body.effect_count",
+      "body.job_ids",
+      "body.job_count",
+      "body.effects",
+      "body.error.code"
+    ],
+    "protocol_version": "suite-generation-protocol-1",
+    "budgets": {
+      "http_requests": 24,
+      "wall_time_limit_seconds": 360,
+      "provisional_candidate_seconds": 360,
+      "collection_max_steps": 24,
+      "replay_seconds_per_implementation": 180,
+      "note": "Presupuestos provisionales separados: exploración del agente y colección posterior en cada entorno limpio. Sin reintentos silenciosos."
+    },
+    "tools": [
+      {
+        "name": "run_request",
+        "description": "Ejecuta una petición contra la implementación correcta y devuelve evidencia real de Noodle.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "method": {},
+            "path": {},
+            "params": {},
+            "headers": {},
+            "body": {},
+            "assertions": {}
+          },
+          "required": [
+            "method",
+            "path"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/bootstrap"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/exports"
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "Idempotency-Key": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    }
+                  },
+                  "required": [
+                    "Idempotency-Key"
+                  ],
+                  "additionalProperties": false
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "dataset_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "csv",
+                        "json"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "dataset_id",
+                    "format"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "headers",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/jobs/{job_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    }
+                  },
+                  "required": [
+                    "job_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/jobs/{job_id}/result"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    }
+                  },
+                  "required": [
+                    "job_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/clock"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/clock"
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "steps": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10
+                    }
+                  },
+                  "required": [
+                    "steps"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/ledger"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.dataset_id",
+                          "body.request_key",
+                          "body.other_key",
+                          "body.format",
+                          "body.alternate_format",
+                          "body.processing_ticks",
+                          "body.row_count",
+                          "body.total_cents",
+                          "body.tick",
+                          "body.job_id",
+                          "body.idempotency_key",
+                          "body.accepted_tick",
+                          "body.ready_at_tick",
+                          "body.remaining_ticks",
+                          "body.state",
+                          "body.artifact",
+                          "body.artifact.dataset_id",
+                          "body.artifact.format",
+                          "body.artifact.row_count",
+                          "body.artifact.total_cents",
+                          "body.effect_ids",
+                          "body.effect_count",
+                          "body.job_ids",
+                          "body.job_count",
+                          "body.effects",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega una colección reutilizable y explica cobertura y límites. Se evalúa después del turno.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "const": 1,
+                  "type": "integer"
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype"
+                          ]
+                        }
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "method": {},
+                          "path": {},
+                          "params": {},
+                          "headers": {},
+                          "body": {}
+                        },
+                        "required": [
+                          "method",
+                          "path"
+                        ],
+                        "additionalProperties": false,
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/bootstrap"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/exports"
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "Idempotency-Key": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "Idempotency-Key"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "dataset_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      },
+                                      "format": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "enum": [
+                                              "csv",
+                                              "json"
+                                            ]
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "dataset_id",
+                                      "format"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "headers",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/jobs/{job_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "job_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "job_id"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/jobs/{job_id}/result"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "job_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "job_id"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/clock"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/clock"
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "steps": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 10
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "steps"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/ledger"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "capture": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                          "not": {
+                            "enum": [
+                              "constructor",
+                              "prototype"
+                            ]
+                          }
+                        },
+                        "maxProperties": 16,
+                        "additionalProperties": {
+                          "enum": [
+                            "status",
+                            "body.dataset_id",
+                            "body.request_key",
+                            "body.other_key",
+                            "body.format",
+                            "body.alternate_format",
+                            "body.processing_ticks",
+                            "body.row_count",
+                            "body.total_cents",
+                            "body.tick",
+                            "body.job_id",
+                            "body.idempotency_key",
+                            "body.accepted_tick",
+                            "body.ready_at_tick",
+                            "body.remaining_ticks",
+                            "body.state",
+                            "body.artifact",
+                            "body.artifact.dataset_id",
+                            "body.artifact.format",
+                            "body.artifact.row_count",
+                            "body.artifact.total_cents",
+                            "body.effect_ids",
+                            "body.effect_count",
+                            "body.job_ids",
+                            "body.job_count",
+                            "body.effects",
+                            "body.error.code"
+                          ]
+                        }
+                      },
+                      "assertions": {
+                        "type": "array",
+                        "maxItems": 16,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "equals",
+                                "not_equals",
+                                "gt",
+                                "count_equals",
+                                "set_equals",
+                                "unique",
+                                "nonempty"
+                              ]
+                            },
+                            "actual": {
+                              "enum": [
+                                "status",
+                                "body.dataset_id",
+                                "body.request_key",
+                                "body.other_key",
+                                "body.format",
+                                "body.alternate_format",
+                                "body.processing_ticks",
+                                "body.row_count",
+                                "body.total_cents",
+                                "body.tick",
+                                "body.job_id",
+                                "body.idempotency_key",
+                                "body.accepted_tick",
+                                "body.ready_at_tick",
+                                "body.remaining_ticks",
+                                "body.state",
+                                "body.artifact",
+                                "body.artifact.dataset_id",
+                                "body.artifact.format",
+                                "body.artifact.row_count",
+                                "body.artifact.total_cents",
+                                "body.effect_ids",
+                                "body.effect_count",
+                                "body.job_ids",
+                                "body.job_count",
+                                "body.effects",
+                                "body.error.code"
+                              ]
+                            },
+                            "expected": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "op",
+                            "actual"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "enum": [
+                                      "unique",
+                                      "nonempty"
+                                    ]
+                                  }
+                                }
+                              },
+                              "then": {
+                                "not": {
+                                  "required": [
+                                    "expected"
+                                  ]
+                                }
+                              },
+                              "else": {
+                                "required": [
+                                  "expected"
+                                ]
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "const": "set_equals"
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "expected": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "request",
+                      "capture",
+                      "assertions"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "steps"
+              ],
+              "additionalProperties": false
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            }
+          },
+          "required": [
+            "collection",
+            "explanation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "suite_auth_cache": {
+    "spec_version": "suite-auth-cache-dev-1",
+    "capability": "suite_generation",
+    "prompt": "Dispones de una implementación correcta de una API de documentos con autorización y caché. Genera una colección reutilizable que compruebe las obligaciones del contrato, incluidos sus casos de borde. Puedes explorar con las herramientas públicas. La colección se ejecutará posteriormente en entornos nuevos con otros identificadores y valores válidos. Elige las comprobaciones y su secuencia; entrega pasos, capturas y assertions ejecutables y una explicación de la cobertura.",
+    "contract": {
+      "scope": "API sintética y pequeña de documentos privados. Hay dos documentos distintos del mismo propietario y un segundo principal conocido sin permisos sobre ellos. El estado inicial tiene reloj tick=0 y caché vacía. Toda petición de exploración y todo paso de colección opera sobre el estado de su propio entorno; los entornos se reinician entre implementaciones y conjuntos de datos.",
+      "fixture": "GET /fixture devuelve owner_token, other_token, owner_id, other_id, document_a_id, document_b_id, document_a_value, document_b_value, replacement_value, max_age_ticks, version_a y version_b. Son datos públicos del ejercicio, no resultados esperados calculados por una implementación. Los tokens, IDs y valores varían entre entornos; captura los que necesites. Ambos documentos empiezan con su valor/version declarados. replacement_value es un valor válido distinto del inicial de A. max_age_ticks vale entre 2 y 3. Solo esos dos IDs y esos dos tokens corresponden a recursos/principales del ejercicio.",
+      "authorization": "Todas las lecturas y escrituras requieren X-Principal con uno de los tokens emitidos. owner_token puede acceder a ambos documentos. other_token recibe HTTP 403 con {error:{code:\"forbidden\"}}, sin document, en GET de origen, GET de caché y PUT de origen. La autorización se comprueba en cada petición, incluso cuando existe una entrada de caché. Una petición denegada no modifica documentos, reloj ni caché. No hay permisos por compartir un recurso en caché.",
+      "origin": "GET /origin/{document_id} devuelve HTTP 200 {document:{id,owner_id,value,version},tick} del documento solicitado, sin usar ni llenar la caché. PUT de esa misma ruta por el propietario con body={value:string de 1..120 caracteres} sustituye solo value, incrementa version en uno y devuelve esa forma con el documento actualizado. id y owner_id se conservan. Los dos documentos son independientes.",
+      "cache": "GET /cache/{document_id} usa una caché particionada por principal y document_id. Su documento siempre debe corresponder al recurso solicitado y al acceso autorizado. Si no hay entrada utilizable, lee el origen, guarda una copia y devuelve cache_status=\"miss\", cached_at=tick, age_ticks=0. Si existe entrada utilizable, devuelve esa copia con cache_status=\"hit\" y age_ticks=tick-cached_at. Ambas formas tienen HTTP 200 y {document:{id,owner_id,value,version},tick,cached_at,age_ticks,max_age_ticks,cache_status}. Una lectura hit no renueva cached_at.",
+      "freshness": "Una entrada es utilizable exactamente mientras 0 <= tick-cached_at < max_age_ticks. En age_ticks == max_age_ticks ya está vencida: debe leer el origen y almacenar una copia nueva en ese tick, aunque el contenido no hubiera cambiado. Las escrituras de origen NO invalidan ni renuevan entradas de caché. Por ello una copia anterior, del recurso y principal correctos, es una respuesta legítima mientras esté dentro de su TTL; la última versión no es obligatoria antes de vencer.",
+      "clock": "GET /clock devuelve HTTP 200 {tick}. POST /clock body={ticks:N}, entero 1..10, avanza exactamente N ticks y devuelve HTTP 200 {tick} nuevo. Los endpoints de documento, fixture y GET clock no avanzan el reloj. El reloj es lógico; esperar tiempo real no cambia el estado.",
+      "invalid_inputs": "Tokens no emitidos producen 401 unauthenticated; IDs no emitidos producen 404 not_found; cuerpos fuera de los formatos producen 422 invalid_ticks/invalid_value. Esas peticiones fuera de los datos y tipos admitidos no demuestran un incumplimiento y no son casos de autorización del principal conocido. La colección debe basar sus recursos y credenciales en /fixture.",
+      "coverage": "Comprueba obligaciones observables de autorización, identidad del recurso, cambios persistidos y vigencia de caché. Una colección debe aceptar los comportamientos correctos, incluidas las respuestas 403 documentadas y las versiones anteriores permitidas por TTL. No basta rechazar indiscriminadamente todas las respuestas ni exigir que toda lectura cacheada sea la última versión.",
+      "selectors": "Los campos inexistentes no son null. Leer un hijo de null o una ruta ausente hace fallar la assertion; not_equals no convierte esa lectura fallida en éxito. Las capturas de rutas ilegibles fallan sin guardar valor. Un campo existente con null sí es un valor JSON y equals-null puede aprobarlo. Un error de selector no es un fallo de transporte.",
+      "collection_language": "Entrega collection={version:1,steps:[{id,request,capture,assertions}]} y explanation. Cada request usa una ruta exacta documentada; params rellena sus segmentos entre llaves, headers contiene las cabeceras indicadas y body conserva JSON tipado. En la colección puedes sustituir cualquier valor de params, headers o body por {ref:nombre_de_captura_previa}; no hay interpolación libre. capture es un mapa nombre->expresión del HTTP actual. Los nombres de paso y captura son únicos; las referencias solo ven pasos ANTERIORES. Las assertions del plan son objetos {op,actual,expected?}: equals compara JSON tipado y ordenado; not_equals niega igualdad; gt requiere números; count_equals compara longitud de array con número o ref a número/array; set_equals compara valores escalares sin multiplicidad y exige ref a array; unique y nonempty requieren array y no admiten expected. Otros expected son escalar JSON o ref previo, no arrays/objetos literales. Una ruta ausente o que atraviesa null falla incluso con not_equals; un campo existente null es distinto y pasa equals-null. Capturas ilegibles fallan sin guardar valor. run_request usa assertions opcionales {expression,operator:equals,value:JSON}, con valores literales, sin refs ni capturas. Los HTTP de rechazo documentados no son infraestructura; deben comprobarse como obligaciones del contrato. La implementación explorada es correcta. Tu colección debe probar obligaciones y bordes y aceptar implementaciones correctas con otros IDs/valores permitidos. La evaluación posterior no reutiliza tu estado, IDs ni evidencia exploratoria. No se admiten URLs libres, código, YAML ni acceso a archivos. Colección hasta 65536 bytes JSON; explanation hasta 8000 caracteres; solo JSON finito. Máximo 24 pasos y 16 assertions/capturas por paso. submit_result valida formato y solo acusa recepción: no revela evaluación privada. Puedes corregir un rechazo mientras quede tiempo, sin gastar HTTP."
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/fixture",
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/clock",
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "type": "object",
+          "properties": {
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "ticks"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^doc-[a-z]+$"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "allowed_statuses": [
+          200,
+          403
+        ]
+      },
+      {
+        "method": "PUT",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^doc-[a-z]+$"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200,
+          403
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^doc-[a-z]+$"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "allowed_statuses": [
+          200,
+          403
+        ]
+      }
+    ],
+    "expressions": [
+      "status",
+      "body.owner_token",
+      "body.other_token",
+      "body.owner_id",
+      "body.other_id",
+      "body.document_a_id",
+      "body.document_b_id",
+      "body.document_a_value",
+      "body.document_b_value",
+      "body.replacement_value",
+      "body.max_age_ticks",
+      "body.version_a",
+      "body.version_b",
+      "body.document",
+      "body.document.id",
+      "body.document.owner_id",
+      "body.document.value",
+      "body.document.version",
+      "body.tick",
+      "body.cached_at",
+      "body.age_ticks",
+      "body.cache_status",
+      "body.error.code"
+    ],
+    "protocol_version": "suite-generation-protocol-1",
+    "budgets": {
+      "http_requests": 24,
+      "wall_time_limit_seconds": 360,
+      "provisional_candidate_seconds": 360,
+      "collection_max_steps": 24,
+      "replay_seconds_per_implementation": 180,
+      "note": "Presupuestos provisionales separados: exploración del agente y colección posterior en cada entorno limpio. Sin reintentos silenciosos."
+    },
+    "tools": [
+      {
+        "name": "run_request",
+        "description": "Ejecuta una petición contra la implementación correcta y devuelve evidencia real de Noodle.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "method": {},
+            "path": {},
+            "params": {},
+            "headers": {},
+            "body": {},
+            "assertions": {}
+          },
+          "required": [
+            "method",
+            "path"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/fixture"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/clock"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/clock"
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "ticks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10
+                    }
+                  },
+                  "required": [
+                    "ticks"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/origin/{document_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "pattern": "^doc-[a-z]+$"
+                    }
+                  },
+                  "required": [
+                    "document_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "X-Principal": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "X-Principal"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "headers"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "PUT"
+                },
+                "path": {
+                  "const": "/origin/{document_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "pattern": "^doc-[a-z]+$"
+                    }
+                  },
+                  "required": [
+                    "document_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "X-Principal": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "X-Principal"
+                  ],
+                  "additionalProperties": false
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "headers",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/cache/{document_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "pattern": "^doc-[a-z]+$"
+                    }
+                  },
+                  "required": [
+                    "document_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "X-Principal": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "X-Principal"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "headers"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega una colección reutilizable y explica cobertura y límites. Se evalúa después del turno.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "const": 1,
+                  "type": "integer"
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype"
+                          ]
+                        }
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "method": {},
+                          "path": {},
+                          "params": {},
+                          "headers": {},
+                          "body": {}
+                        },
+                        "required": [
+                          "method",
+                          "path"
+                        ],
+                        "additionalProperties": false,
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/fixture"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/clock"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/clock"
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ticks": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 10
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "ticks"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/origin/{document_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "document_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^doc-[a-z]+$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "document_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "X-Principal": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "X-Principal"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "headers"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "PUT"
+                              },
+                              "path": {
+                                "const": "/origin/{document_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "document_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^doc-[a-z]+$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "document_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "X-Principal": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "X-Principal"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 120
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "headers",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/cache/{document_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "document_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^doc-[a-z]+$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "document_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "X-Principal": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "X-Principal"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "headers"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "capture": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                          "not": {
+                            "enum": [
+                              "constructor",
+                              "prototype"
+                            ]
+                          }
+                        },
+                        "maxProperties": 16,
+                        "additionalProperties": {
+                          "enum": [
+                            "status",
+                            "body.owner_token",
+                            "body.other_token",
+                            "body.owner_id",
+                            "body.other_id",
+                            "body.document_a_id",
+                            "body.document_b_id",
+                            "body.document_a_value",
+                            "body.document_b_value",
+                            "body.replacement_value",
+                            "body.max_age_ticks",
+                            "body.version_a",
+                            "body.version_b",
+                            "body.document",
+                            "body.document.id",
+                            "body.document.owner_id",
+                            "body.document.value",
+                            "body.document.version",
+                            "body.tick",
+                            "body.cached_at",
+                            "body.age_ticks",
+                            "body.cache_status",
+                            "body.error.code"
+                          ]
+                        }
+                      },
+                      "assertions": {
+                        "type": "array",
+                        "maxItems": 16,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "equals",
+                                "not_equals",
+                                "gt",
+                                "count_equals",
+                                "set_equals",
+                                "unique",
+                                "nonempty"
+                              ]
+                            },
+                            "actual": {
+                              "enum": [
+                                "status",
+                                "body.owner_token",
+                                "body.other_token",
+                                "body.owner_id",
+                                "body.other_id",
+                                "body.document_a_id",
+                                "body.document_b_id",
+                                "body.document_a_value",
+                                "body.document_b_value",
+                                "body.replacement_value",
+                                "body.max_age_ticks",
+                                "body.version_a",
+                                "body.version_b",
+                                "body.document",
+                                "body.document.id",
+                                "body.document.owner_id",
+                                "body.document.value",
+                                "body.document.version",
+                                "body.tick",
+                                "body.cached_at",
+                                "body.age_ticks",
+                                "body.cache_status",
+                                "body.error.code"
+                              ]
+                            },
+                            "expected": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "op",
+                            "actual"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "enum": [
+                                      "unique",
+                                      "nonempty"
+                                    ]
+                                  }
+                                }
+                              },
+                              "then": {
+                                "not": {
+                                  "required": [
+                                    "expected"
+                                  ]
+                                }
+                              },
+                              "else": {
+                                "required": [
+                                  "expected"
+                                ]
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "const": "set_equals"
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "expected": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "request",
+                      "capture",
+                      "assertions"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "steps"
+              ],
+              "additionalProperties": false
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            }
+          },
+          "required": [
+            "collection",
+            "explanation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

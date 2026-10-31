@@ -1,0 +1,24 @@
+name: s16_jump_across_pending_deadlines
+method: POST
+url: http://127.0.0.1:57359/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/clock";
+    noodle.request.url="http://127.0.0.1:57359"+path;
+    noodle.request.body.setJson({"steps":10});
+capture:
+  late_tick:
+    value: body.tick
+tests: |2-
+  test("s16_jump_across_pending_deadlines:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("s16_jump_across_pending_deadlines:1",()=>{const a=noodle.response.json()["tick"]; const e=11; expect(a).toBeGreaterThan(e);});
+  test("s16_jump_across_pending_deadlines:2",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("b_ready"); expect(a).toBeGreaterThan(e);});
+  test("s16_jump_across_pending_deadlines:3",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("c_ready"); expect(a).toBeGreaterThan(e);});

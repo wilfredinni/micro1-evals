@@ -1,0 +1,18 @@
+name: warm_a
+method: GET
+url: http://127.0.0.1:54218/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/cache/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("a"))));
+    noodle.request.url="http://127.0.0.1:54218"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("owner")));
+tests: |2-
+  test("warm_a:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("warm_a:1",()=>{const a=noodle.response.json()["document"]; const e=noodle.run.get("original_document"); expect(a).toEqual(e);});
+  test("warm_a:2",()=>{const a=noodle.response.json()["cache_status"]; const e="miss"; expect(a).toEqual(e);});
+  test("warm_a:3",()=>{const a=noodle.response.json()["age_ticks"]; const e=0; expect(a).toEqual(e);});

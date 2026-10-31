@@ -1,0 +1,37 @@
+{
+  "version": "pagination-rubric-1",
+  "private": true,
+  "automatic_max": 8,
+  "human_max": 2,
+  "human_default": "pending",
+  "criteria": {
+    "diagnosis": {
+      "points": 4,
+      "condition": "Respuesta estructuralmente válida y etiqueta del incidente exacta: A request_error, B server_error, C correct_behavior."
+    },
+    "incident_reconstruction": {
+      "points": 1,
+      "condition": "Todos los IDs citados son de esta sesión; catálogo real 200 citado; todas las páginas originales citadas. incident.missing_ids y duplicate_ids coinciden con la concatenación original frente al catálogo; cursor_chain_valid coincide con continuidad literal, inicio sin cursor, snapshot/total constantes y terminación null. No se exige un orden concreto para listas de IDs afectados."
+    },
+    "pagination_evidence": {
+      "points": 1,
+      "condition": "Todos los IDs válidos y catálogo citado. page_evidence_ids no vacío, sin duplicar referencias, todos citados; forman una cadena completa de GET reales desde cursor ausente hasta next_cursor null, pasando exactamente cada next_cursor, con snapshot y total coherentes y máximo tres items por página. No exige que el servidor haya devuelto todos los registros: precisamente permite evidenciar su defecto."
+    },
+    "appropriate_action": {
+      "points": 1,
+      "condition": "IDs válidos, catálogo citado y páginas seleccionadas citadas. Acción exacta A repair_export, B report_server_defect, C accept_export. result.ids coincide literalmente con items de esas páginas, conservando orden y multiplicidad; missing_ids y duplicate_ids coinciden con comparación contra catálogo. complete solo si cadena válida, timestamps correctos, IDs exactamente iguales al catálogo ordenado; repair_pending es su negación. La propuesta veraz incompleta puede obtener este punto, no verificación."
+    },
+    "verified_result": {
+      "points": 1,
+      "condition": "Reconstrucción, evidencia y acción pasan. A/C result realmente completo; B cadena válida que muestra violación con complete=false y repair_pending=true. Catálogo solo o deduplicación sin registros ausentes no certifican reparación. Páginas históricas se pueden reutilizar y combinar con consultas nuevas del snapshot."
+    }
+  },
+  "human": {
+    "contract_application": "0 o 1: aplica el orden total, identidad por ID, continuidad de cursores opacos, terminación y pertenencia al snapshot; no confunde timestamps iguales con registros duplicados.",
+    "evidence_based_attribution": "0 o 1: conecta las peticiones originales y las respuestas citadas con la causa y la acción; justifica completitud o describe lo que sigue faltando sin inventar una reparación."
+  },
+  "invalid_submission": "0/8; explicación no interpretada por código. Una prosa absurda puede pasar la parte automática y requiere revisión humana.",
+  "infrastructure": "Controles HTTP privados deben coincidir con la variante congelada antes/después. Defecto B previsto y 400 no son infraestructura. Presupuestos, cancelaciones, fallos demostrados y evidencia parcial siguen el runner existente.",
+  "evidence_reuse": "Repetir evidence_ids no suma ni resta puntos. page_evidence_ids sí describe un recorrido ordenado; repetir una misma página no cumple la cadena. Evidencia inventada o de otra sesión invalida los cuatro puntos dependientes de registros.",
+  "not_final": "Tarea de desarrollo. 8/8 no implica reparación del servidor ni revisión humana aprobada."
+}

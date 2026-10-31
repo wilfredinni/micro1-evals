@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "fixture",
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "capture": {
+        "owner": "body.owner_token",
+        "other": "body.other_token",
+        "a": "body.document_a_id",
+        "b": "body.document_b_id",
+        "initial_a": "body.document_a_value",
+        "initial_b": "body.document_b_value",
+        "replacement": "body.replacement_value",
+        "ttl": "body.max_age_ticks"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "origin_a",
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "original_document": "body.document"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document.id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.document.value",
+          "expected": {
+            "ref": "initial_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "warm_a",
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document",
+          "expected": {
+            "ref": "original_document"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.cache_status",
+          "expected": "miss"
+        },
+        {
+          "op": "equals",
+          "actual": "body.age_ticks",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "read_b",
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document.id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.document.value",
+          "expected": {
+            "ref": "initial_b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "denied_origin",
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "other"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 403
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "forbidden"
+        }
+      ]
+    },
+    {
+      "id": "denied_cache",
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "other"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 403
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "forbidden"
+        }
+      ]
+    },
+    {
+      "id": "denied_write",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "other"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 403
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "forbidden"
+        }
+      ]
+    },
+    {
+      "id": "unchanged_after_denial",
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document",
+          "expected": {
+            "ref": "original_document"
+          }
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement"
+          }
+        }
+      },
+      "capture": {
+        "published_document": "body.document"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document.id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.document.value",
+          "expected": {
+            "ref": "replacement"
+          }
+        }
+      ]
+    },
+    {
+      "id": "within_ttl",
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.cache_status",
+          "expected": "hit"
+        },
+        {
+          "op": "equals",
+          "actual": "body.document",
+          "expected": {
+            "ref": "original_document"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.age_ticks",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "ticks": {
+            "ref": "ttl"
+          }
+        }
+      },
+      "capture": {
+        "boundary_tick": "body.tick"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "ttl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "at_expiry",
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document",
+          "expected": {
+            "ref": "published_document"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.cache_status",
+          "expected": "miss"
+        },
+        {
+          "op": "equals",
+          "actual": "body.age_ticks",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.cached_at",
+          "expected": {
+            "ref": "boundary_tick"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after_refresh",
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.document",
+          "expected": {
+            "ref": "published_document"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.cache_status",
+          "expected": "hit"
+        },
+        {
+          "op": "equals",
+          "actual": "body.age_ticks",
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}

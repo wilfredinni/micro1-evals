@@ -1,0 +1,23 @@
+name: reach_b_deadline
+method: POST
+url: http://127.0.0.1:58441/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/clock";
+    noodle.request.url="http://127.0.0.1:58441"+path;
+    noodle.request.body.setJson({"steps":1});
+capture:
+  tick_b_ready:
+    value: body.tick
+tests: |2-
+  test("reach_b_deadline:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("reach_b_deadline:1",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("ready_b"); expect(a).toEqual(e);});
+  test("reach_b_deadline:2",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("tick_a_ready"); expect(a).toBeGreaterThan(e);});

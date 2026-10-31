@@ -1,0 +1,41 @@
+name: quote
+method: GET
+url: http://127.0.0.1:57528/cache/doc-cedar
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+  X-Principal: ctx-owner-f4
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.document.id
+    operator: equals
+    value: doc-cedar
+  - expression: body.document.owner_id
+    operator: equals
+    value: person-ember
+  - expression: body.document.value
+    operator: equals
+    value: Cedar note 67
+  - expression: body.document.version
+    operator: equals
+    value: 8
+  - expression: body.tick
+    operator: equals
+    value: 13
+  - expression: body.cache_status
+    operator: equals
+    value: miss
+  - expression: body.cached_at
+    operator: equals
+    value: 13
+  - expression: body.age_ticks
+    operator: equals
+    value: 0
+  - expression: body.max_age_ticks
+    operator: equals
+    value: 2

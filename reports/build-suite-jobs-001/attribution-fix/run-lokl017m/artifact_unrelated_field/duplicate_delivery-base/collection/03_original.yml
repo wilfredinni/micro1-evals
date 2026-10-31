@@ -1,0 +1,15 @@
+name: original
+method: GET
+url: http://127.0.0.1:55551/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/result";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job"))));
+    noodle.request.url="http://127.0.0.1:55551"+path;
+capture:
+  original_artifact:
+    value: body.artifact

@@ -1,0 +1,25 @@
+name: completed_run
+method: POST
+url: http://127.0.0.1:59375/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("normal_job"))));
+    noodle.request.url="http://127.0.0.1:59375"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("completed_run:0",()=>{const a=noodle.response.json()["state"]; const e="completed"; expect(a).toEqual(e);});
+  test("completed_run:1",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("expected_ids"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect([...new Set(a)].sort()).toEqual([...new Set(e)].sort());});
+  test("completed_run:2",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(new Set(a).size).toBe(a.length);});
+  test("completed_run:3",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("expected_count"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("completed_run:4",()=>{const a=noodle.response.json()["imported_count"]; const e=noodle.run.get("expected_count"); expect(a).toEqual(e);});
+  test("completed_run:5",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});
+  test("completed_run:6",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("completed_ids"); expect(a).toEqual(e);});

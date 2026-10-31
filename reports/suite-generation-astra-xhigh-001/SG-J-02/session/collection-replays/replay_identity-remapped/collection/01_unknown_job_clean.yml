@@ -1,0 +1,16 @@
+name: unknown_job_clean
+method: GET
+url: http://127.0.0.1:58497/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("key_a"))));
+    noodle.request.url="http://127.0.0.1:58497"+path;
+tests: |2-
+  test("unknown_job_clean:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});
+  test("unknown_job_clean:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="not_found"; expect(a).toEqual(e);});
+  test("unknown_job_clean:2",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("zero"); expect(a).toEqual(e);});

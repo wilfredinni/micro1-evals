@@ -1,0 +1,17 @@
+name: read_b
+method: GET
+url: http://127.0.0.1:54162/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/cache/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("b"))));
+    noodle.request.url="http://127.0.0.1:54162"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("owner")));
+tests: |2-
+  test("read_b:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("read_b:1",()=>{const a=noodle.response.json()["document"]["id"]; const e=noodle.run.get("b"); expect(a).toEqual(e);});
+  test("read_b:2",()=>{const a=noodle.response.json()["document"]["value"]; const e=noodle.run.get("initial_b"); expect(a).toEqual(e);});

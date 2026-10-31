@@ -1,0 +1,303 @@
+{
+  "public_http": [
+    {
+      "sequence": 2,
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": 1
+      },
+      "status": 200,
+      "response": {
+        "successful_pages": 1
+      }
+    },
+    {
+      "sequence": 3,
+      "method": "POST",
+      "path": "/imports",
+      "body": {
+        "scope": "main"
+      },
+      "status": 201,
+      "response": {
+        "id": "job-7c75d5c303e740aca46bc2224ab9d661",
+        "scope": "main",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      }
+    },
+    {
+      "sequence": 4,
+      "method": "POST",
+      "path": "/imports/job-7c75d5c303e740aca46bc2224ab9d661/run",
+      "body": {},
+      "status": 200,
+      "response": {
+        "id": "job-7c75d5c303e740aca46bc2224ab9d661",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "entry-a0",
+          "entry-b9"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/ecb009172136411f9d16ec92dd333afc",
+            "status": 200,
+            "accepted_ids": [
+              "entry-a0",
+              "entry-b9"
+            ],
+            "next_cursor": "3d746100e5b347528a45659da6697ce9"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/3d746100e5b347528a45659da6697ce9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 2
+      }
+    },
+    {
+      "sequence": 5,
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": null
+      },
+      "status": 200,
+      "response": {
+        "successful_pages": null
+      }
+    },
+    {
+      "sequence": 6,
+      "method": "POST",
+      "path": "/imports/job-7c75d5c303e740aca46bc2224ab9d661/run",
+      "body": {},
+      "status": 200,
+      "response": {
+        "id": "job-7c75d5c303e740aca46bc2224ab9d661",
+        "scope": "main",
+        "state": "completed",
+        "ids": [
+          "entry-a0",
+          "entry-b9",
+          "entry-a0",
+          "entry-b9",
+          "entry-f2",
+          "entry-h4",
+          "entry-j7",
+          "entry-v1"
+        ],
+        "error": null,
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/ecb009172136411f9d16ec92dd333afc",
+            "status": 200,
+            "accepted_ids": [
+              "entry-a0",
+              "entry-b9"
+            ],
+            "next_cursor": "3d746100e5b347528a45659da6697ce9"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/3d746100e5b347528a45659da6697ce9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/ecb009172136411f9d16ec92dd333afc",
+            "status": 200,
+            "accepted_ids": [
+              "entry-a0",
+              "entry-b9"
+            ],
+            "next_cursor": "3d746100e5b347528a45659da6697ce9"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/3d746100e5b347528a45659da6697ce9",
+            "status": 200,
+            "accepted_ids": [
+              "entry-f2",
+              "entry-h4"
+            ],
+            "next_cursor": "e6768f36748740248d18707d9695db30"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/e6768f36748740248d18707d9695db30",
+            "status": 200,
+            "accepted_ids": [
+              "entry-j7",
+              "entry-v1"
+            ],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 8
+      }
+    }
+  ],
+  "private_control_http": [
+    {
+      "sequence": 1,
+      "method": "GET",
+      "path": "/_health",
+      "body": null,
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "sequence": 7,
+      "method": "GET",
+      "path": "/_health",
+      "body": null,
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    }
+  ],
+  "upstream_http": [
+    {
+      "sequence": 1,
+      "job_id": "job-7c75d5c303e740aca46bc2224ab9d661",
+      "method": "GET",
+      "path": "/pages/ecb009172136411f9d16ec92dd333afc",
+      "status": 200,
+      "response": {
+        "ids": [
+          "entry-a0",
+          "entry-b9"
+        ],
+        "items": [
+          {
+            "id": "entry-a0",
+            "created_at": "2026-09-10T09:00:00Z",
+            "value_cents": 125
+          },
+          {
+            "id": "entry-b9",
+            "created_at": "2026-09-10T09:00:01Z",
+            "value_cents": 230
+          }
+        ],
+        "next_cursor": "3d746100e5b347528a45659da6697ce9",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 2,
+      "job_id": "job-7c75d5c303e740aca46bc2224ab9d661",
+      "method": "GET",
+      "path": "/pages/3d746100e5b347528a45659da6697ce9",
+      "status": 429,
+      "response": {
+        "error": {
+          "code": "quota_exhausted"
+        }
+      }
+    },
+    {
+      "sequence": 3,
+      "job_id": "job-7c75d5c303e740aca46bc2224ab9d661",
+      "method": "GET",
+      "path": "/pages/ecb009172136411f9d16ec92dd333afc",
+      "status": 200,
+      "response": {
+        "ids": [
+          "entry-a0",
+          "entry-b9"
+        ],
+        "items": [
+          {
+            "id": "entry-a0",
+            "created_at": "2026-09-10T09:00:00Z",
+            "value_cents": 125
+          },
+          {
+            "id": "entry-b9",
+            "created_at": "2026-09-10T09:00:01Z",
+            "value_cents": 230
+          }
+        ],
+        "next_cursor": "3d746100e5b347528a45659da6697ce9",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 4,
+      "job_id": "job-7c75d5c303e740aca46bc2224ab9d661",
+      "method": "GET",
+      "path": "/pages/3d746100e5b347528a45659da6697ce9",
+      "status": 200,
+      "response": {
+        "ids": [
+          "entry-f2",
+          "entry-h4"
+        ],
+        "items": [
+          {
+            "id": "entry-f2",
+            "created_at": "2026-09-10T09:00:01Z",
+            "value_cents": 70
+          },
+          {
+            "id": "entry-h4",
+            "created_at": "2026-09-10T09:00:02Z",
+            "value_cents": 550
+          }
+        ],
+        "next_cursor": "e6768f36748740248d18707d9695db30",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 5,
+      "job_id": "job-7c75d5c303e740aca46bc2224ab9d661",
+      "method": "GET",
+      "path": "/pages/e6768f36748740248d18707d9695db30",
+      "status": 200,
+      "response": {
+        "ids": [
+          "entry-j7",
+          "entry-v1"
+        ],
+        "items": [
+          {
+            "id": "entry-j7",
+            "created_at": "2026-09-10T09:00:03Z",
+            "value_cents": 890
+          },
+          {
+            "id": "entry-v1",
+            "created_at": "2026-09-10T09:00:03Z",
+            "value_cents": 45
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false
+      }
+    }
+  ]
+}

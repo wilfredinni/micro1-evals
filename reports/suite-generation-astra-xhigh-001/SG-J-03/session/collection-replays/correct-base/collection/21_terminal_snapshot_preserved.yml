@@ -1,0 +1,23 @@
+name: terminal_snapshot_preserved
+method: GET
+url: http://127.0.0.1:59494/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job_a"))));
+    noodle.request.url="http://127.0.0.1:59494"+path;
+tests: |2-
+  test("terminal_snapshot_preserved:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("job_a"); expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:2",()=>{const a=noodle.response.json()["idempotency_key"]; const e=noodle.run.get("key_a"); expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:3",()=>{const a=noodle.response.json()["dataset_id"]; const e=noodle.run.get("dataset"); expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:4",()=>{const a=noodle.response.json()["format"]; const e=noodle.run.get("format"); expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:5",()=>{const a=noodle.response.json()["accepted_tick"]; const e=0; expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:6",()=>{const a=noodle.response.json()["ready_at_tick"]; const e=noodle.run.get("a_ready"); expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:7",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("late_tick"); expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:8",()=>{const a=noodle.response.json()["state"]; const e="succeeded"; expect(a).toEqual(e);});
+  test("terminal_snapshot_preserved:9",()=>{const a=noodle.response.json()["remaining_ticks"]; const e=0; expect(a).toEqual(e);});

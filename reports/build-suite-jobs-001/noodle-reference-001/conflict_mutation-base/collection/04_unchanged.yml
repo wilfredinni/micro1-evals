@@ -1,0 +1,19 @@
+name: unchanged
+method: GET
+url: http://127.0.0.1:52650/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job"))));
+    noodle.request.url="http://127.0.0.1:52650"+path;
+tests: |2-
+  test("unchanged:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("unchanged:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("job"); expect(a).toEqual(e);});
+  test("unchanged:2",()=>{const a=noodle.response.json()["format"]; const e=noodle.run.get("format"); expect(a).toEqual(e);});
+  test("unchanged:3",()=>{const a=noodle.response.json()["accepted_tick"]; const e=noodle.run.get("accepted"); expect(a).toEqual(e);});
+  test("unchanged:4",()=>{const a=noodle.response.json()["ready_at_tick"]; const e=noodle.run.get("ready"); expect(a).toEqual(e);});
+  test("unchanged:5",()=>{const a=noodle.response.json()["state"]; const e="queued"; expect(a).toEqual(e);});

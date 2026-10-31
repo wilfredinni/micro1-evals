@@ -66,3 +66,13 @@ Se preparó y congeló v3 con esa regla general, sin cambiar esquema, enunciado,
 ## Aprobación humana de la confirmación v3
 
 Carlos aprobó los cinco intentos RR-A-01 a RR-A-05 en revisión **no ciega**: contrato 1/1, atribución 1/1, humano 2/2, automático original 8/8 y total 10/10 por intento. El [registro](resume-regression-confirmation-001/human-review-carlos.json) contiene razones y diez fragmentos literales verificados. Las seis revisiones v1/v2 siguen pendientes y sus puntuaciones originales se conservan. No se ejecutaron modelos ni se recalcularon puntuaciones automáticas.
+
+## Capacidad separada: generación de colecciones
+
+La tanda nueva completó **nueve sesiones, tres por familia**, con gpt-6-astra/xhigh: **9/9 colecciones cumplen los criterios automáticos**, 18 controles correctos aprobados, 54 casos defectuosos detectados y cero falsos positivos, omisiones, agotamientos o incidencias de infraestructura. No usa la escala /8 ni cambia las regresiones v1/v2/v3.
+
+Se conservan seis peticiones exploratorias rechazadas y cuatro propuestas de colección rechazadas por formato que el agente corrigió dentro de sus sesiones; sus resultados semánticos previos eran no evaluados. Cero reintentos del coordinador. Las nueve revisiones humanas nuevas siguen pendientes, sin puntuaciones asignadas.
+
+El total actual es **62 intentos: 47 revisados y 15 pendientes** (seis históricos de regresiones y nueve de colecciones). No se agregan puntuaciones entre capacidades.
+
+[Informe y límites](suite-generation-development-001/REPORT.md) · [Colecciones y evidencia para revisión](suite-generation-astra-xhigh-001-human-review/index.html) · [Inventario de entrega](suite-generation-development-001/HACKATHON-INVENTORY.md).

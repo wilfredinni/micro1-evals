@@ -1,0 +1,1540 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "s01_bootstrap",
+      "request": {
+        "method": "GET",
+        "path": "/bootstrap"
+      },
+      "capture": {
+        "ds": "body.dataset_id",
+        "fmt": "body.format",
+        "alt": "body.alternate_format",
+        "p": "body.processing_ticks",
+        "rows": "body.row_count",
+        "total": "body.total_cents"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 0
+        },
+        {
+          "op": "gt",
+          "actual": "body.processing_ticks",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "s02_unknown_job",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": "absent_in_clean_account"
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 404
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "not_found"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "s03_unknown_result",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": "absent_in_clean_account"
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 404
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "not_found"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "s04_create_a_max_key",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "ds"
+          },
+          "format": {
+            "ref": "fmt"
+          }
+        }
+      },
+      "capture": {
+        "a": "body.job_id",
+        "a_accepted": "body.accepted_tick",
+        "a_ready": "body.ready_at_tick"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 202
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "p"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.remaining_ticks",
+          "expected": {
+            "ref": "p"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "queued"
+        }
+      ]
+    },
+    {
+      "id": "s05_replay_reordered_queued",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        "body": {
+          "format": {
+            "ref": "fmt"
+          },
+          "dataset_id": {
+            "ref": "ds"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 202
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": {
+            "ref": "a_accepted"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.remaining_ticks",
+          "expected": {
+            "ref": "p"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "queued"
+        }
+      ]
+    },
+    {
+      "id": "s06_conflict_queued",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "ds"
+          },
+          "format": {
+            "ref": "alt"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "idempotency_conflict"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "s07_clock_one",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "steps": 1
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "s08_running_snapshot",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "a_remaining": "body.remaining_ticks"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 1
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": {
+            "ref": "a_accepted"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "running"
+        },
+        {
+          "op": "gt",
+          "actual": "body.remaining_ticks",
+          "expected": 0
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.remaining_ticks",
+          "expected": {
+            "ref": "p"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s09_create_b_same_body_min_key",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "x"
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "ds"
+          },
+          "format": {
+            "ref": "fmt"
+          }
+        }
+      },
+      "capture": {
+        "b": "body.job_id",
+        "b_ready": "body.ready_at_tick"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 202
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "x"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 1
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": 1
+        },
+        {
+          "op": "gt",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.remaining_ticks",
+          "expected": {
+            "ref": "p"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "queued"
+        }
+      ]
+    },
+    {
+      "id": "s10_ledger_before_deadlines",
+      "request": {
+        "method": "GET",
+        "path": "/ledger"
+      },
+      "capture": {
+        "jobs_before": "body.job_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": 1
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_count",
+          "expected": 2
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.job_ids",
+          "expected": 2
+        },
+        {
+          "op": "unique",
+          "actual": "body.job_ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 0
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 0
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effects",
+          "expected": 0
+        },
+        {
+          "op": "unique",
+          "actual": "body.effects"
+        }
+      ]
+    },
+    {
+      "id": "s11_reach_a_deadline",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "steps": {
+            "ref": "a_remaining"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "p"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s12_atomic_ledger_at_deadline",
+      "request": {
+        "method": "GET",
+        "path": "/ledger"
+      },
+      "capture": {
+        "first_effect_ids": "body.effect_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_count",
+          "expected": 2
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.job_ids",
+          "expected": 2
+        },
+        {
+          "op": "unique",
+          "actual": "body.job_ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 1
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 1
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effects",
+          "expected": 1
+        },
+        {
+          "op": "unique",
+          "actual": "body.effects"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.job_ids",
+          "expected": {
+            "ref": "jobs_before"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s13_a_complete_at_deadline",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "a_effect_ids": "body.effect_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.row_count",
+          "expected": {
+            "ref": "rows"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.total_cents",
+          "expected": {
+            "ref": "total"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 1
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 1
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.effect_ids",
+          "expected": {
+            "ref": "first_effect_ids"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s14_b_still_pending",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 202
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "x"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 0
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "s15_create_c_alternate_format",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "alternate_export"
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "ds"
+          },
+          "format": {
+            "ref": "alt"
+          }
+        }
+      },
+      "capture": {
+        "c": "body.job_id",
+        "c_ready": "body.ready_at_tick"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 202
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "alternate_export"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "alt"
+          }
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "gt",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "b_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.remaining_ticks",
+          "expected": {
+            "ref": "p"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "queued"
+        }
+      ]
+    },
+    {
+      "id": "s16_jump_across_pending_deadlines",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "steps": 10
+        }
+      },
+      "capture": {
+        "late_tick": "body.tick"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "gt",
+          "actual": "body.tick",
+          "expected": 11
+        },
+        {
+          "op": "gt",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "b_ready"
+          }
+        },
+        {
+          "op": "gt",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "c_ready"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s17_atomic_ledger_after_jump",
+      "request": {
+        "method": "GET",
+        "path": "/ledger"
+      },
+      "capture": {
+        "all_jobs": "body.job_ids",
+        "all_effect_ids": "body.effect_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_count",
+          "expected": 3
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.job_ids",
+          "expected": 3
+        },
+        {
+          "op": "unique",
+          "actual": "body.job_ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 3
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 3
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effects",
+          "expected": 3
+        },
+        {
+          "op": "unique",
+          "actual": "body.effects"
+        }
+      ]
+    },
+    {
+      "id": "s18_b_complete_distinct_effect",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {
+        "b_effect_ids": "body.effect_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "x"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.row_count",
+          "expected": {
+            "ref": "rows"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.total_cents",
+          "expected": {
+            "ref": "total"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 1
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 1
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.effect_ids",
+          "expected": {
+            "ref": "a_effect_ids"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s19_c_alternate_artifact",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "c"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "c"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "alternate_export"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.format",
+          "expected": {
+            "ref": "alt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.row_count",
+          "expected": {
+            "ref": "rows"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.total_cents",
+          "expected": {
+            "ref": "total"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 1
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 1
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.effect_ids",
+          "expected": {
+            "ref": "a_effect_ids"
+          }
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.effect_ids",
+          "expected": {
+            "ref": "b_effect_ids"
+          }
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.artifact.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s20_late_replay_reordered",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        "body": {
+          "format": {
+            "ref": "fmt"
+          },
+          "dataset_id": {
+            "ref": "ds"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 202
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": {
+            "ref": "a_accepted"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.remaining_ticks",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "s21_late_conflict",
+      "request": {
+        "method": "POST",
+        "path": "/exports",
+        "headers": {
+          "Idempotency-Key": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        "body": {
+          "dataset_id": {
+            "ref": "ds"
+          },
+          "format": {
+            "ref": "alt"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "idempotency_conflict"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s22_a_result_unchanged",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}/result",
+        "params": {
+          "job_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.row_count",
+          "expected": {
+            "ref": "rows"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.artifact.total_cents",
+          "expected": {
+            "ref": "total"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 1
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 1
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_ids",
+          "expected": {
+            "ref": "a_effect_ids"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s23_a_terminal_snapshot",
+      "request": {
+        "method": "GET",
+        "path": "/jobs/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.idempotency_key",
+          "expected": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"
+        },
+        {
+          "op": "equals",
+          "actual": "body.dataset_id",
+          "expected": {
+            "ref": "ds"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.format",
+          "expected": {
+            "ref": "fmt"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.accepted_tick",
+          "expected": {
+            "ref": "a_accepted"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.ready_at_tick",
+          "expected": {
+            "ref": "a_ready"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.remaining_ticks",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "succeeded"
+        }
+      ]
+    },
+    {
+      "id": "s24_ledger_no_read_or_retry_effects",
+      "request": {
+        "method": "GET",
+        "path": "/ledger"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.tick",
+          "expected": {
+            "ref": "late_tick"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_count",
+          "expected": 3
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.job_ids",
+          "expected": 3
+        },
+        {
+          "op": "unique",
+          "actual": "body.job_ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.effect_count",
+          "expected": 3
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effect_ids",
+          "expected": 3
+        },
+        {
+          "op": "unique",
+          "actual": "body.effect_ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.effects",
+          "expected": 3
+        },
+        {
+          "op": "unique",
+          "actual": "body.effects"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.job_ids",
+          "expected": {
+            "ref": "all_jobs"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.effect_ids",
+          "expected": {
+            "ref": "all_effect_ids"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+name: s03_unknown_result
+method: GET
+url: http://127.0.0.1:57496/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/result";
+    path=path.replace("{job_id}",encodeURIComponent(String("absent_in_clean_account")));
+    noodle.request.url="http://127.0.0.1:57496"+path;
+tests: |2-
+  test("s03_unknown_result:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});
+  test("s03_unknown_result:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="not_found"; expect(a).toEqual(e);});
+  test("s03_unknown_result:2",()=>{const a=noodle.response.json()["tick"]; const e=0; expect(a).toEqual(e);});

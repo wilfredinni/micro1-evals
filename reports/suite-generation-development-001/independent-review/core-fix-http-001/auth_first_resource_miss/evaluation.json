@@ -1,0 +1,2890 @@
+{
+  "status": "evaluated",
+  "capability": "suite_generation",
+  "metrics_version": "suite-metrics-1",
+  "valid_collection": true,
+  "execution_valid": true,
+  "correct_controls_passed": true,
+  "false_positive_cases": [],
+  "defects": {
+    "expiry_boundary": {
+      "detected": false,
+      "cases": {
+        "expiry_boundary-base": false,
+        "expiry_boundary-remapped": false
+      }
+    },
+    "principal_partition": {
+      "detected": false,
+      "cases": {
+        "principal_partition-base": false,
+        "principal_partition-remapped": false
+      }
+    },
+    "resource_partition": {
+      "detected": true,
+      "cases": {
+        "resource_partition-base": true,
+        "resource_partition-remapped": true
+      }
+    }
+  },
+  "defects_detected": [
+    "resource_partition"
+  ],
+  "defects_missed": [
+    "expiry_boundary",
+    "principal_partition"
+  ],
+  "defects_not_evaluated": [],
+  "evaluator_error_cases": [],
+  "infrastructure_cases": [],
+  "replay_budget_exhausted_cases": [],
+  "full_success": false,
+  "implementations": {
+    "correct-base": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-f4",
+            "other_token": "ctx-other-n7",
+            "owner_id": "person-ember",
+            "other_id": "person-cobalt",
+            "document_a_id": "doc-river",
+            "document_b_id": "doc-cedar",
+            "document_a_value": "River draft 14",
+            "document_b_value": "Cedar note 67",
+            "replacement_value": "River approved 29",
+            "max_age_ticks": 2,
+            "version_a": 3,
+            "version_b": 8
+          },
+          "headers": {
+            "content-length": "348",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:30 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-f4"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-n7"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-river"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-cedar"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "River draft 14"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Cedar note 67"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "River approved 29"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 2
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 42.62,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-river",
+              "owner_id": "person-ember",
+              "value": "River draft 14",
+              "version": 3
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:30 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 29.81,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-cedar",
+              "owner_id": "person-ember",
+              "value": "Cedar note 67",
+              "version": 8
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "188",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:30 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.95,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.638487417018041,
+      "observed_http_calls": 3,
+      "implementation": "correct",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": null
+    },
+    "correct-remapped": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-q9",
+            "other_token": "ctx-other-s2",
+            "owner_id": "person-olive",
+            "other_id": "person-silver",
+            "document_a_id": "doc-marble",
+            "document_b_id": "doc-birch",
+            "document_a_value": "Marble schedule 58",
+            "document_b_value": "Birch plan 23",
+            "replacement_value": "Marble signed 91",
+            "max_age_ticks": 3,
+            "version_a": 6,
+            "version_b": 11
+          },
+          "headers": {
+            "content-length": "353",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-q9"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-s2"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-marble"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-birch"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble schedule 58"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Birch plan 23"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble signed 91"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 3
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 48.92,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-marble",
+              "owner_id": "person-olive",
+              "value": "Marble schedule 58",
+              "version": 6
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "194",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 26.1,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-birch",
+              "owner_id": "person-olive",
+              "value": "Birch plan 23",
+              "version": 11
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 28.92,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.691294957883656,
+      "observed_http_calls": 3,
+      "implementation": "correct",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": null
+    },
+    "principal_partition-base": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-f4",
+            "other_token": "ctx-other-n7",
+            "owner_id": "person-ember",
+            "other_id": "person-cobalt",
+            "document_a_id": "doc-river",
+            "document_b_id": "doc-cedar",
+            "document_a_value": "River draft 14",
+            "document_b_value": "Cedar note 67",
+            "replacement_value": "River approved 29",
+            "max_age_ticks": 2,
+            "version_a": 3,
+            "version_b": 8
+          },
+          "headers": {
+            "content-length": "348",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:33 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-f4"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-n7"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-river"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-cedar"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "River draft 14"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Cedar note 67"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "River approved 29"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 2
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 39.95,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-river",
+              "owner_id": "person-ember",
+              "value": "River draft 14",
+              "version": 3
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:33 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 25.1,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-cedar",
+              "owner_id": "person-ember",
+              "value": "Cedar note 67",
+              "version": 8
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "188",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:33 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 28.48,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.7979540410451591,
+      "observed_http_calls": 3,
+      "implementation": "principal_partition",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false
+    },
+    "principal_partition-remapped": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-q9",
+            "other_token": "ctx-other-s2",
+            "owner_id": "person-olive",
+            "other_id": "person-silver",
+            "document_a_id": "doc-marble",
+            "document_b_id": "doc-birch",
+            "document_a_value": "Marble schedule 58",
+            "document_b_value": "Birch plan 23",
+            "replacement_value": "Marble signed 91",
+            "max_age_ticks": 3,
+            "version_a": 6,
+            "version_b": 11
+          },
+          "headers": {
+            "content-length": "353",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:34 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-q9"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-s2"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-marble"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-birch"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble schedule 58"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Birch plan 23"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble signed 91"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 3
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 53.93,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-marble",
+              "owner_id": "person-olive",
+              "value": "Marble schedule 58",
+              "version": 6
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "194",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:34 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.47,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-birch",
+              "owner_id": "person-olive",
+              "value": "Birch plan 23",
+              "version": 11
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:34 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.45,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.6910277500282973,
+      "observed_http_calls": 3,
+      "implementation": "principal_partition",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false
+    },
+    "resource_partition-base": {
+      "status": "assertion_failed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-f4",
+            "other_token": "ctx-other-n7",
+            "owner_id": "person-ember",
+            "other_id": "person-cobalt",
+            "document_a_id": "doc-river",
+            "document_b_id": "doc-cedar",
+            "document_a_value": "River draft 14",
+            "document_b_value": "Cedar note 67",
+            "replacement_value": "River approved 29",
+            "max_age_ticks": 2,
+            "version_a": 3,
+            "version_b": 8
+          },
+          "headers": {
+            "content-length": "348",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:35 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-f4"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-n7"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-river"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-cedar"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "River draft 14"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Cedar note 67"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "River approved 29"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 2
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 2,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 57.74,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-river",
+              "owner_id": "person-ember",
+              "value": "River draft 14",
+              "version": 3
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:35 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 28.4,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-river",
+              "owner_id": "person-ember",
+              "value": "River draft 14",
+              "version": 3
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "hit"
+          },
+          "headers": {
+            "content-length": "188",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:35 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": false,
+                "message": "Expected value to satisfy toEqual",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.51,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "test"
+          ],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.7051365419756621,
+      "observed_http_calls": 3,
+      "implementation": "resource_partition",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [
+        {
+          "step_id": "read_b",
+          "assertion_index": 0,
+          "obligation": "resource_identity",
+          "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+        }
+      ],
+      "detected": true
+    },
+    "resource_partition-remapped": {
+      "status": "assertion_failed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-q9",
+            "other_token": "ctx-other-s2",
+            "owner_id": "person-olive",
+            "other_id": "person-silver",
+            "document_a_id": "doc-marble",
+            "document_b_id": "doc-birch",
+            "document_a_value": "Marble schedule 58",
+            "document_b_value": "Birch plan 23",
+            "replacement_value": "Marble signed 91",
+            "max_age_ticks": 3,
+            "version_a": 6,
+            "version_b": 11
+          },
+          "headers": {
+            "content-length": "353",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:37 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-q9"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-s2"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-marble"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-birch"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble schedule 58"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Birch plan 23"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble signed 91"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 3
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 48.51,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-marble",
+              "owner_id": "person-olive",
+              "value": "Marble schedule 58",
+              "version": 6
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "194",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:37 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 36.77,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-marble",
+              "owner_id": "person-olive",
+              "value": "Marble schedule 58",
+              "version": 6
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "hit"
+          },
+          "headers": {
+            "content-length": "193",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:37 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": false,
+                "message": "Expected value to satisfy toEqual",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 30.07,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "test"
+          ],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.888581084087491,
+      "observed_http_calls": 3,
+      "implementation": "resource_partition",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [
+        {
+          "step_id": "read_b",
+          "assertion_index": 0,
+          "obligation": "resource_identity",
+          "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+        }
+      ],
+      "detected": true
+    },
+    "expiry_boundary-base": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-f4",
+            "other_token": "ctx-other-n7",
+            "owner_id": "person-ember",
+            "other_id": "person-cobalt",
+            "document_a_id": "doc-river",
+            "document_b_id": "doc-cedar",
+            "document_a_value": "River draft 14",
+            "document_b_value": "Cedar note 67",
+            "replacement_value": "River approved 29",
+            "max_age_ticks": 2,
+            "version_a": 3,
+            "version_b": 8
+          },
+          "headers": {
+            "content-length": "348",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:38 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-f4"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-n7"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-river"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-cedar"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "River draft 14"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Cedar note 67"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "River approved 29"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 2
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 55.93,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-river",
+              "owner_id": "person-ember",
+              "value": "River draft 14",
+              "version": 3
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:38 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 44.45,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-cedar",
+              "owner_id": "person-ember",
+              "value": "Cedar note 67",
+              "version": 8
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 2,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "188",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:38 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 28.3,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.7434675002004951,
+      "observed_http_calls": 3,
+      "implementation": "expiry_boundary",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false
+    },
+    "expiry_boundary-remapped": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "owner": "body.owner_token",
+              "other": "body.other_token",
+              "a": "body.document_a_id",
+              "b": "body.document_b_id",
+              "initial_a": "body.document_a_value",
+              "initial_b": "body.document_b_value",
+              "replacement": "body.replacement_value",
+              "ttl": "body.max_age_ticks"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "owner_token": "ctx-owner-q9",
+            "other_token": "ctx-other-s2",
+            "owner_id": "person-olive",
+            "other_id": "person-silver",
+            "document_a_id": "doc-marble",
+            "document_b_id": "doc-birch",
+            "document_a_value": "Marble schedule 58",
+            "document_b_value": "Birch plan 23",
+            "replacement_value": "Marble signed 91",
+            "max_age_ticks": 3,
+            "version_a": 6,
+            "version_b": 11
+          },
+          "headers": {
+            "content-length": "353",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:39 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "owner",
+                "expression": "body.owner_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-owner-q9"
+              },
+              {
+                "variable": "other",
+                "expression": "body.other_token",
+                "success": true,
+                "type": "string",
+                "value": "ctx-other-s2"
+              },
+              {
+                "variable": "a",
+                "expression": "body.document_a_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-marble"
+              },
+              {
+                "variable": "b",
+                "expression": "body.document_b_id",
+                "success": true,
+                "type": "string",
+                "value": "doc-birch"
+              },
+              {
+                "variable": "initial_a",
+                "expression": "body.document_a_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble schedule 58"
+              },
+              {
+                "variable": "initial_b",
+                "expression": "body.document_b_value",
+                "success": true,
+                "type": "string",
+                "value": "Birch plan 23"
+              },
+              {
+                "variable": "replacement",
+                "expression": "body.replacement_value",
+                "success": true,
+                "type": "string",
+                "value": "Marble signed 91"
+              },
+              {
+                "variable": "ttl",
+                "expression": "body.max_age_ticks",
+                "success": true,
+                "type": "number",
+                "value": 3
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 48.89,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "warm_a",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": []
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "a"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-marble",
+              "owner_id": "person-olive",
+              "value": "Marble schedule 58",
+              "version": 6
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "194",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:39 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 36.73,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_warm_a",
+                  "path": "01_warm_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/cache/{document_id}",
+              "headers": {
+                "X-Principal": {
+                  "ref": "owner"
+                }
+              },
+              "params": {
+                "document_id": {
+                  "ref": "b"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "body.cache_status",
+                "expected": "miss"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "headers": {
+              "X-Principal": {
+                "ref": "owner"
+              }
+            },
+            "params": {
+              "document_id": {
+                "ref": "b"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "document": {
+              "id": "doc-birch",
+              "owner_id": "person-olive",
+              "value": "Birch plan 23",
+              "version": 11
+            },
+            "cached_at": 0,
+            "tick": 0,
+            "age_ticks": 0,
+            "max_age_ticks": 3,
+            "cache_status": "miss"
+          },
+          "headers": {
+            "content-length": "189",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 21:34:39 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.41,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 3,
+      "duration_seconds": 0.7891438330989331,
+      "observed_http_calls": 3,
+      "implementation": "expiry_boundary",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false
+    }
+  },
+  "http_calls": 24,
+  "duration_seconds": 10.139611541992053
+}

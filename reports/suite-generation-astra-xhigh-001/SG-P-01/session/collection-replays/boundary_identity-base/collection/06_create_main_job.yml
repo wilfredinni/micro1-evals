@@ -1,0 +1,32 @@
+name: create_main_job
+method: POST
+url: http://127.0.0.1:56943/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports";
+    noodle.request.url="http://127.0.0.1:56943"+path;
+    noodle.request.body.setJson({"scope":"main"});
+capture:
+  main_job:
+    value: body.id
+  initial_ids:
+    value: body.ids
+  initial_requests:
+    value: body.requests
+tests: |2-
+  test("create_main_job:0",()=>{const a=noodle.response.status; const e=201; expect(a).toEqual(e);});
+  test("create_main_job:1",()=>{const a=noodle.response.json()["scope"]; const e="main"; expect(a).toEqual(e);});
+  test("create_main_job:2",()=>{const a=noodle.response.json()["state"]; const e="ready"; expect(a).toEqual(e);});
+  test("create_main_job:3",()=>{const a=noodle.response.json()["id"]; const e=null; expect(a).not.toEqual(e);});
+  test("create_main_job:4",()=>{const a=noodle.response.json()["ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("create_main_job:5",()=>{const a=noodle.response.json()["imported_count"]; const e=0; expect(a).toEqual(e);});
+  test("create_main_job:6",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});
+  test("create_main_job:7",()=>{const a=noodle.response.json()["requests"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});

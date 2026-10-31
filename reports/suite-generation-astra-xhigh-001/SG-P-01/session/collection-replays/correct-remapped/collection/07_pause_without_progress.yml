@@ -1,0 +1,34 @@
+name: pause_without_progress
+method: POST
+url: http://127.0.0.1:56900/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("main_job"))));
+    noodle.request.url="http://127.0.0.1:56900"+path;
+    noodle.request.body.setJson({});
+capture:
+  zero_ids:
+    value: body.ids
+  zero_error:
+    value: body.error
+  zero_requests:
+    value: body.requests
+tests: |2-
+  test("pause_without_progress:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("pause_without_progress:1",()=>{const a=noodle.response.json()["id"]; const e=noodle.run.get("main_job"); expect(a).toEqual(e);});
+  test("pause_without_progress:2",()=>{const a=noodle.response.json()["scope"]; const e="main"; expect(a).toEqual(e);});
+  test("pause_without_progress:3",()=>{const a=noodle.response.json()["state"]; const e="paused"; expect(a).toEqual(e);});
+  test("pause_without_progress:4",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("initial_ids"); expect(a).toEqual(e);});
+  test("pause_without_progress:5",()=>{const a=noodle.response.json()["imported_count"]; const e=0; expect(a).toEqual(e);});
+  test("pause_without_progress:6",()=>{const a=noodle.response.json()["error"]["code"]; const e="quota_exhausted"; expect(a).toEqual(e);});
+  test("pause_without_progress:7",()=>{const a=noodle.response.json()["error"]["upstream_status"]; const e=429; expect(a).toEqual(e);});
+  test("pause_without_progress:8",()=>{const a=noodle.response.json()["requests"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});

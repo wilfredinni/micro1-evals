@@ -1,0 +1,16 @@
+name: deny_origin_read_a
+method: GET
+url: http://127.0.0.1:58795/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/origin/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("document_a_id"))));
+    noodle.request.url="http://127.0.0.1:58795"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("other_token")));
+tests: |2-
+  test("deny_origin_read_a:0",()=>{const a=noodle.response.status; const e=403; expect(a).toEqual(e);});
+  test("deny_origin_read_a:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="forbidden"; expect(a).toEqual(e);});

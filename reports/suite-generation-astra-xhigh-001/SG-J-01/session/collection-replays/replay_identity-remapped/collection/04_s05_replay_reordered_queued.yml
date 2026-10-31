@@ -1,0 +1,28 @@
+name: s05_replay_reordered_queued
+method: POST
+url: http://127.0.0.1:57386/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:57386"+path;
+    noodle.request.headers.set("Idempotency-Key",String("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"));
+    noodle.request.body.setJson({"format":noodle.run.get("fmt"),"dataset_id":noodle.run.get("ds")});
+tests: |2-
+  test("s05_replay_reordered_queued:0",()=>{const a=noodle.response.status; const e=202; expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("a"); expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:2",()=>{const a=noodle.response.json()["idempotency_key"]; const e="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"; expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:3",()=>{const a=noodle.response.json()["dataset_id"]; const e=noodle.run.get("ds"); expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:4",()=>{const a=noodle.response.json()["format"]; const e=noodle.run.get("fmt"); expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:5",()=>{const a=noodle.response.json()["tick"]; const e=0; expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:6",()=>{const a=noodle.response.json()["accepted_tick"]; const e=noodle.run.get("a_accepted"); expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:7",()=>{const a=noodle.response.json()["ready_at_tick"]; const e=noodle.run.get("a_ready"); expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:8",()=>{const a=noodle.response.json()["remaining_ticks"]; const e=noodle.run.get("p"); expect(a).toEqual(e);});
+  test("s05_replay_reordered_queued:9",()=>{const a=noodle.response.json()["state"]; const e="queued"; expect(a).toEqual(e);});

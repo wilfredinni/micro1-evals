@@ -46,6 +46,7 @@ def json_equal(left, right):
 
 class Adapter:
     expressions = EXPRESSIONS
+    http_request_limit = 10
 
     def __init__(self, base_url, original_body, directory, noodle=None):
         self.directory = Path(directory)
@@ -102,7 +103,7 @@ class Adapter:
             raise ToolError("Arguments must contain finite JSON values") from exc
         if len(body_text.encode()) > 8192 or len(checks_text.encode()) > 8192:
             raise ToolError("Body or assertions exceed 8192 bytes")
-        if phase == "agent" and self.attempts >= 10:
+        if phase == "agent" and self.attempts >= self.http_request_limit:
             raise BudgetExhausted("http_requests")
         if self.deadline is not None and time.monotonic() >= self.deadline:
             raise BudgetExhausted("wall_time")

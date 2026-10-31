@@ -1,0 +1,642 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "main_catalog",
+      "request": {
+        "method": "GET",
+        "path": "/catalog/{scope}",
+        "params": {
+          "scope": "main"
+        }
+      },
+      "capture": {
+        "expected_ids": "body.ids",
+        "expected_count": "body.total_count",
+        "first_cursor": "body.first_cursor"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "unique",
+          "actual": "body.ids"
+        }
+      ]
+    },
+    {
+      "id": "first_page",
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "first_cursor"
+          }
+        }
+      },
+      "capture": {
+        "second_cursor": "body.next_cursor"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.ids",
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "second_page",
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "second_cursor"
+          }
+        }
+      },
+      "capture": {
+        "third_cursor": "body.next_cursor"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.ids",
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "last_page",
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "third_cursor"
+          }
+        }
+      },
+      "capture": {
+        "last_ids": "body.ids",
+        "last_items": "body.items"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.next_cursor",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.has_more",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "repeat_cursor",
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "third_cursor"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "last_ids"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.items",
+          "expected": {
+            "ref": "last_items"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.next_cursor",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "empty_catalog",
+      "request": {
+        "method": "GET",
+        "path": "/catalog/{scope}",
+        "params": {
+          "scope": "empty"
+        }
+      },
+      "capture": {
+        "empty_ids": "body.ids",
+        "empty_cursor": "body.first_cursor"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.total_count",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "empty_page",
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "empty_cursor"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "empty_ids"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.next_cursor",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "empty_create",
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "empty"
+        }
+      },
+      "capture": {
+        "empty_job": "body.id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        }
+      ]
+    },
+    {
+      "id": "empty_run",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "empty_job"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "completed"
+        },
+        {
+          "op": "equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "empty_ids"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.imported_count",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "normal_create",
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "main"
+        }
+      },
+      "capture": {
+        "normal_job": "body.id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        }
+      ]
+    },
+    {
+      "id": "normal_run",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "normal_job"
+          }
+        },
+        "body": {}
+      },
+      "capture": {
+        "completed_ids": "body.ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "completed"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_ids"
+          }
+        },
+        {
+          "op": "unique",
+          "actual": "body.ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.imported_count",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "completed_run",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "normal_job"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "completed"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_ids"
+          }
+        },
+        {
+          "op": "unique",
+          "actual": "body.ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.imported_count",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "completed_ids"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limit_quota",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 1
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.successful_pages",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "resumed_create",
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "main"
+        }
+      },
+      "capture": {
+        "resumed_job": "body.id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "resumed_job"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "paused"
+        },
+        {
+          "op": "nonempty",
+          "actual": "body.ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "quota_exhausted"
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.upstream_status",
+          "expected": 429
+        }
+      ]
+    },
+    {
+      "id": "restore_quota",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": null
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.successful_pages",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "resumed_job"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "completed"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_ids"
+          }
+        },
+        {
+          "op": "unique",
+          "actual": "body.ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.imported_count",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "persisted",
+      "request": {
+        "method": "GET",
+        "path": "/imports/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "resumed_job"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.state",
+          "expected": "completed"
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_ids"
+          }
+        },
+        {
+          "op": "unique",
+          "actual": "body.ids"
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.ids",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.imported_count",
+          "expected": {
+            "ref": "expected_count"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "unknown_cursor",
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": "00000000000000000000000000000000"
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 400
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "invalid_cursor"
+        }
+      ]
+    },
+    {
+      "id": "unknown_job",
+      "request": {
+        "method": "GET",
+        "path": "/imports/{job_id}",
+        "params": {
+          "job_id": "job-00000000000000000000000000000000"
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 404
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "unknown_import"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+name: s18_b_complete_distinct_effect
+method: GET
+url: http://127.0.0.1:57332/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/result";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("b"))));
+    noodle.request.url="http://127.0.0.1:57332"+path;
+capture:
+  b_effect_ids:
+    value: body.effect_ids
+tests: |2-
+  test("s18_b_complete_distinct_effect:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("b"); expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:2",()=>{const a=noodle.response.json()["idempotency_key"]; const e="x"; expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:3",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("late_tick"); expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:4",()=>{const a=noodle.response.json()["artifact"]["dataset_id"]; const e=noodle.run.get("ds"); expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:5",()=>{const a=noodle.response.json()["artifact"]["format"]; const e=noodle.run.get("fmt"); expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:6",()=>{const a=noodle.response.json()["artifact"]["row_count"]; const e=noodle.run.get("rows"); expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:7",()=>{const a=noodle.response.json()["artifact"]["total_cents"]; const e=noodle.run.get("total"); expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:8",()=>{const a=noodle.response.json()["effect_count"]; const e=1; expect(a).toEqual(e);});
+  test("s18_b_complete_distinct_effect:9",()=>{const a=noodle.response.json()["effect_ids"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("s18_b_complete_distinct_effect:10",()=>{const a=noodle.response.json()["effect_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("s18_b_complete_distinct_effect:11",()=>{const a=noodle.response.json()["effect_ids"]; const e=noodle.run.get("a_effect_ids"); expect(a).not.toEqual(e);});

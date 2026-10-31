@@ -1,0 +1,23 @@
+name: quote
+method: GET
+url: http://127.0.0.1:55207/ledger
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.job_count
+    operator: equals
+    value: 1
+  - expression: body.effect_ids
+    operator: equals
+    value:
+      - effect-cobalt-1
+  - expression: body.effect_count
+    operator: equals
+    value: 1

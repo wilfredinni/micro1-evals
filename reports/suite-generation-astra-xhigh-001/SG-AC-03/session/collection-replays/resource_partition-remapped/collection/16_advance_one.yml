@@ -1,0 +1,22 @@
+name: advance_one
+method: POST
+url: http://127.0.0.1:59923/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/clock";
+    noodle.request.url="http://127.0.0.1:59923"+path;
+    noodle.request.body.setJson({"ticks":1});
+capture:
+  later_tick:
+    value: body.tick
+tests: |2-
+  test("advance_one:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("advance_one:1",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("ttl"); expect(a).toBeGreaterThan(e);});

@@ -1,0 +1,12 @@
+name: persistent_result
+method: GET
+url: http://127.0.0.1:54864/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/result";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job"))));
+    noodle.request.url="http://127.0.0.1:54864"+path;

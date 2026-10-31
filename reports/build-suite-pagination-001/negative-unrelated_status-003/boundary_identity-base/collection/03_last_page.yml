@@ -1,0 +1,17 @@
+name: last_page
+method: GET
+url: http://127.0.0.1:62791/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/pages/{cursor}";
+    path=path.replace("{cursor}",encodeURIComponent(String(noodle.run.get("third_cursor"))));
+    noodle.request.url="http://127.0.0.1:62791"+path;
+capture:
+  last_ids:
+    value: body.ids
+  last_items:
+    value: body.items

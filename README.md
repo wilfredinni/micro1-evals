@@ -11,6 +11,15 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 
 ## Estado y resultados
 
+- Nueva capacidad: [generación de colecciones de contrato](SUITE-GENERATION.md), separada de las escalas históricas.
+  La [tanda de nueve sesiones](reports/suite-generation-development-001/REPORT.md) obtuvo **9/9 éxitos automáticos**:
+  18 controles correctos aprobados y 54 casos defectuosos detectados, sin falsos positivos.
+  Se conservaron diez rechazos de herramientas, incluidos cuatro envíos corregidos dentro de la sesión.
+  **Las nueve revisiones humanas están pendientes**; no se asigna /8 ni /10.
+  [Colecciones completas y evidencia](reports/suite-generation-astra-xhigh-001-human-review/index.html) ·
+  [Inventario para ZIP, README y vídeo](reports/suite-generation-development-001/HACKATHON-INVENTORY.md).
+  Son tres tareas de desarrollo dentro de familias existentes, no el conjunto final reservado.
+
 - [Cierre de confirmación de regresiones](reports/resume-regression-confirmation-001/REPORT-reviewed.md):
   la auditoría confirmó los falsos positivos originales y una omisión material de documentación en v2.
   V3 explicita las reglas de campos ausentes/null; cinco intentos prefijados obtuvieron **8, 8, 8, 8, 8 /8**.
@@ -39,7 +48,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 - [Resultados de referencias](reports/validation/RESULTS.md) y
   [detalle JSON](reports/validation/validation.json): respuestas programadas
   correctas e incorrectas, con HTTP real mediante Noodle.
-- Puntuación **automática /8** y **revisión humana /2**, por separado.
+- En las capacidades históricas: puntuación **automática /8** y **revisión humana /2**, por separado.
   No se publica un total /10 mientras falte la revisión.
 - Los descuentos A/B/C son **controles básicos de una misma tarea**.
   Existe una segunda [tarea de desarrollo de idempotencia](IDEMPOTENCY.md), con

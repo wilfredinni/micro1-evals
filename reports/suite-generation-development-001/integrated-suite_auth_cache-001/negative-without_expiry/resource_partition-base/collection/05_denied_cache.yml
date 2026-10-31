@@ -1,0 +1,16 @@
+name: denied_cache
+method: GET
+url: http://127.0.0.1:50950/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/cache/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("a"))));
+    noodle.request.url="http://127.0.0.1:50950"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("other")));
+tests: |2-
+  test("denied_cache:0",()=>{const a=noodle.response.status; const e=403; expect(a).toEqual(e);});
+  test("denied_cache:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="forbidden"; expect(a).toEqual(e);});

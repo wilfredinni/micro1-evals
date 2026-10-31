@@ -1,0 +1,20 @@
+name: origin_a
+method: GET
+url: http://127.0.0.1:52997/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/origin/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("a"))));
+    noodle.request.url="http://127.0.0.1:52997"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("owner")));
+capture:
+  original_document:
+    value: body.document
+tests: |2-
+  test("origin_a:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("origin_a:1",()=>{const a=noodle.response.json()["document"]["id"]; const e=noodle.run.get("a"); expect(a).toEqual(e);});
+  test("origin_a:2",()=>{const a=noodle.response.json()["document"]["value"]; const e=noodle.run.get("initial_a"); expect(a).toEqual(e);});

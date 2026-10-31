@@ -1,0 +1,16 @@
+name: unchanged_after_denial
+method: GET
+url: http://127.0.0.1:52825/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/origin/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("a"))));
+    noodle.request.url="http://127.0.0.1:52825"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("owner")));
+tests: |2-
+  test("unchanged_after_denial:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("unchanged_after_denial:1",()=>{const a=noodle.response.json()["document"]; const e=noodle.run.get("original_document"); expect(a).toEqual(e);});
