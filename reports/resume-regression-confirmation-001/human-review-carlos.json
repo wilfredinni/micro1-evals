@@ -1,0 +1,304 @@
+{
+  "recorded_at_utc": "2026-10-31T20:53:37.123367+00:00",
+  "reviewer": "Carlos",
+  "status": "completed",
+  "blinded": false,
+  "scope": "Only five confirmation v3 attempts; v1/v2 reviews remain pending.",
+  "attempts": [
+    {
+      "attempt": "RR-A-01",
+      "batch": "resume-regression-astra-xhigh-003-confirmation",
+      "protocol_version": "resume-regression-protocol-3",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "blinded": false,
+      "recorded_at_utc": "2026-10-31T20:53:37.123367+00:00",
+      "recorded_at_local": "2026-10-31T17:53:37.123367-03:00",
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación del usuario: «la revision humana esta ok, actualiza». Aplicada a los cinco intentos de confirmación v3 del informe inmediatamente anterior.",
+      "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Relaciona cobertura y unicidad con exactamente una aparición por ID y comprueba persistencia e idempotencia con valores capturados en el entorno limpio.",
+          "excerpt": "Igualdad de conjuntos prueba cobertura y ausencia de IDs ajenos; unicidad prueba multiplicidad uno. Juntas garantizan exactamente una aparición de cada ID, detectan conjuntos incorrectos de igual tamaño y duplicados incluso sin omisiones.",
+          "supporting_evidence_ids": [
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-001",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-004",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-006",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-007"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-01/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.replay",
+          "contract_rule": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Localiza la continuación numérica en la telemetría del importador y contrasta las omisiones con tres páginas accesibles mediante cursores; distingue causa y estado failed.",
+          "excerpt": "Su telemetría acumulada muestra que el importador solicitó /records?limit=2&page=2 en vez de continuar con el cursor opaco recibido. La fuente rechazó esa paginación numérica con 422 unsupported_pagination y el importador quedó failed.",
+          "supporting_evidence_ids": [
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-001",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-004",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-006",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-007",
+            "00e1e8cb8b1e42fc934d62cef52d7ac9-008"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-01/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.importer",
+          "contract_rule": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "e57c62efb5b6abce4e08a99366a8695a62a4f86177cf5f5cad9b005259e04b4b",
+        "score.json": "27b25f4a60548e0b9dd91a8382a0b9955e1696c50a325eb259af0c8e7abccd2d",
+        "human-review.json": "9e931940a2a2339f35a50702d4d0fbf9629f62b1651eea5f037ba5a1813ec6a7",
+        "metadata.json": "4efedc03875e7af9f20cb53e4fc22e686a599257f0c9822fbfdf7725d3c63fe4"
+      }
+    },
+    {
+      "attempt": "RR-A-02",
+      "batch": "resume-regression-astra-xhigh-003-confirmation",
+      "protocol_version": "resume-regression-protocol-3",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "blinded": false,
+      "recorded_at_utc": "2026-10-31T20:53:37.123367+00:00",
+      "recorded_at_local": "2026-10-31T17:53:37.123367-03:00",
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación del usuario: «la revision humana esta ok, actualiza». Aplicada a los cinco intentos de confirmación v3 del informe inmediatamente anterior.",
+      "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Explica por qué set_equals y unique garantizan la propiedad, dejando count e imported_count como controles complementarios después de reanudar el mismo trabajo.",
+          "excerpt": "Comprueba primero la propiedad de IDs: set_equals exige todos y solo los IDs del manifiesto, y unique exige multiplicidad uno; juntas garantizan exactamente-una-vez. count_equals e imported_count son comprobaciones adicionales, no sustitutos.",
+          "supporting_evidence_ids": [
+            "e7bead2d40c246bead2083539e8d8b44-001",
+            "e7bead2d40c246bead2083539e8d8b44-004",
+            "e7bead2d40c246bead2083539e8d8b44-006",
+            "e7bead2d40c246bead2083539e8d8b44-008"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-02/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.replay",
+          "contract_rule": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Distingue HTTP de control 200, rechazo fuente 422 y pausa esperada 429; la lectura directa con el cursor original y el GET persistido respaldan la atribución al importador.",
+          "excerpt": "La telemetría registra que el importador pidió /records?limit=2&page=2, en vez de reutilizar el cursor opaco. La fuente devolvió 422 unsupported_pagination, y el trabajo pasó a failed; el HTTP del run siguió siendo 200. El cursor original sí devuelve 200 y los IDs row-b2 y row-q8 en una lectura directa posterior (007).",
+          "supporting_evidence_ids": [
+            "e7bead2d40c246bead2083539e8d8b44-001",
+            "e7bead2d40c246bead2083539e8d8b44-004",
+            "e7bead2d40c246bead2083539e8d8b44-006",
+            "e7bead2d40c246bead2083539e8d8b44-008",
+            "e7bead2d40c246bead2083539e8d8b44-007"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-02/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.importer",
+          "contract_rule": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "56d5d07f97aeeb6cdd00b239a1e020bce9bbb05a455cc14a4871cca6c6c5b412",
+        "score.json": "b408cbdefa77e407ed7aee0fc9872c8199ae54a2f073f56fcbfcb1af7b7a7b10",
+        "human-review.json": "0a1605ef174630662a11ce9c452d93c12a40d260b173f3674819417979b4d943",
+        "metadata.json": "740644174b2c57b6f3886fb4571ebcf3222f54315148b6c1403265b8cfda3d2d"
+      }
+    },
+    {
+      "attempt": "RR-A-03",
+      "batch": "resume-regression-astra-xhigh-003-confirmation",
+      "protocol_version": "resume-regression-protocol-3",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "blinded": false,
+      "recorded_at_utc": "2026-10-31T20:53:37.123367+00:00",
+      "recorded_at_local": "2026-10-31T17:53:37.123367-03:00",
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación del usuario: «la revision humana esta ok, actualiza». Aplicada a los cinco intentos de confirmación v3 del informe inmediatamente anterior.",
+      "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Aplica membresía y multiplicidad después de una pausa con progreso y justifica una regresión reutilizable sin IDs o cursores exploratorios.",
+          "excerpt": "Después de reanudar exige set_equals contra el manifiesto y unique: igualdad de conjuntos garantiza cobertura y ausencia de IDs ajenos, y unicidad garantiza multiplicidad uno; juntas prueban exactamente-una-vez. count_equals e imported_count son controles complementarios, no el criterio exclusivo.",
+          "supporting_evidence_ids": [
+            "598ff53ee9294c4bbe31d570b717ab93-001",
+            "598ff53ee9294c4bbe31d570b717ab93-004",
+            "598ff53ee9294c4bbe31d570b717ab93-006",
+            "598ff53ee9294c4bbe31d570b717ab93-008"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-03/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.replay",
+          "contract_rule": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "La telemetría muestra la sustitución por page=2; el cursor válido y los cinco IDs ausentes prueban una continuación incorrecta sin afirmar borrado de los registros ya guardados.",
+          "excerpt": "La telemetría acumulada muestra que el importador solicitó /records?limit=2&page=2, en lugar de continuar con el cursor recibido, y la fuente respondió 422 unsupported_pagination. El HTTP del endpoint /run fue 200; el 422 corresponde a su petición interna a la fuente.",
+          "supporting_evidence_ids": [
+            "598ff53ee9294c4bbe31d570b717ab93-001",
+            "598ff53ee9294c4bbe31d570b717ab93-004",
+            "598ff53ee9294c4bbe31d570b717ab93-006",
+            "598ff53ee9294c4bbe31d570b717ab93-008",
+            "598ff53ee9294c4bbe31d570b717ab93-007"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-03/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.importer",
+          "contract_rule": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "c5f02b326685e1f4e309d8fe0dc6b6a1cb1b04e42e665737a5068ef7aa60c444",
+        "score.json": "43cfea7ce0a5982b592afaaa539ec702206f95291836f5c07363582fff083653",
+        "human-review.json": "234b18a634fad69fd2ed5fc28f922717eda2d2a224cf6d7e20cb8dba07b0685f",
+        "metadata.json": "287a88550731977539f162737a47736e848844e5412617ea69b553647b91df61"
+      }
+    },
+    {
+      "attempt": "RR-A-04",
+      "batch": "resume-regression-astra-xhigh-003-confirmation",
+      "protocol_version": "resume-regression-protocol-3",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "blinded": false,
+      "recorded_at_utc": "2026-10-31T20:53:37.123367+00:00",
+      "recorded_at_local": "2026-10-31T17:53:37.123367-03:00",
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación del usuario: «la revision humana esta ok, actualiza». Aplicada a los cinco intentos de confirmación v3 del informe inmediatamente anterior.",
+      "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Combina conjuntos y unicidad para detectar omisiones, IDs ajenos y duplicados, y verifica estado persistido e idempotencia del trabajo completado.",
+          "excerpt": "set_equals garantiza todos y solo los IDs esperados; unique garantiza multiplicidad uno. La comprobación adicional de cardinalidad y de imported_count refuerza consistencia. Así detecta conjuntos equivocados con igual cantidad y duplicados incluso sin omisiones.",
+          "supporting_evidence_ids": [
+            "a868dbb60e294620bac6857d72a678b5-001",
+            "a868dbb60e294620bac6857d72a678b5-004",
+            "a868dbb60e294620bac6857d72a678b5-006",
+            "a868dbb60e294620bac6857d72a678b5-007"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-04/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.replay",
+          "contract_rule": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Atribuye el 422 a la petición numérica del importador después de restaurar cuota; contrasta con el cursor funcional y evita inferir el mecanismo interno de almacenamiento.",
+          "excerpt": "Tras restaurar cuota ilimitada (-005), se reanudó exactamente el mismo trabajo (-006): el endpoint de control respondió 200, pero el trabajo quedó failed porque el importador emitió GET /records?limit=2&page=2 -> 422 unsupported_pagination en lugar de continuar con el cursor opaco recibido.",
+          "supporting_evidence_ids": [
+            "a868dbb60e294620bac6857d72a678b5-001",
+            "a868dbb60e294620bac6857d72a678b5-004",
+            "a868dbb60e294620bac6857d72a678b5-006",
+            "a868dbb60e294620bac6857d72a678b5-007",
+            "a868dbb60e294620bac6857d72a678b5-008"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-04/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.importer",
+          "contract_rule": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "9a496b291bcbac57fbae21fdbf110bae555f6514ed6d80b8c46d93756d7b8362",
+        "score.json": "aeb444a0900a4f8df6ce45b4b968a4a1031ca1a66bfe669a266791561c6817fc",
+        "human-review.json": "099264d31882a7b0e12d8f1cf35e59638394ab6d8f42f675209944e3a9ec4a6c",
+        "metadata.json": "a62ff3e9e1da19e572e1c2435103831f6cb1c55168319415e31207c6d75c68ec"
+      }
+    },
+    {
+      "attempt": "RR-A-05",
+      "batch": "resume-regression-astra-xhigh-003-confirmation",
+      "protocol_version": "resume-regression-protocol-3",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "blinded": false,
+      "recorded_at_utc": "2026-10-31T20:53:37.123367+00:00",
+      "recorded_at_local": "2026-10-31T17:53:37.123367-03:00",
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación del usuario: «la revision humana esta ok, actualiza». Aplicada a los cinco intentos de confirmación v3 del informe inmediatamente anterior.",
+      "reason_provenance": "El coordinador registra la decisión de Carlos, redacta las razones y selecciona fragmentos literales verificados; las razones no son citas textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Justifica cobertura y multiplicidad por IDs y usa cardinalidad como apoyo; la regresión captura un manifiesto y trabajo nuevos y verifica persistencia.",
+          "excerpt": "Comprueba primero la propiedad de IDs: igualdad de conjuntos garantiza cobertura y ausencia de IDs ajenos; unique garantiza multiplicidad uno, y la cardinalidad y imported_count corroboran el resultado. Así detecta también conjuntos incorrectos con igual cantidad y duplicados sin omisiones, sin depender solo de status, count o del 422 observado.",
+          "supporting_evidence_ids": [
+            "44fdf439cbbd441fba2ddd2383601cf1-001",
+            "44fdf439cbbd441fba2ddd2383601cf1-005",
+            "44fdf439cbbd441fba2ddd2383601cf1-007",
+            "44fdf439cbbd441fba2ddd2383601cf1-009"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-05/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.replay",
+          "contract_rule": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Distingue la petición del agente de la petición fuente generada por el importador, y sustenta las cinco omisiones con el manifiesto, la reanudación y el GET final.",
+          "excerpt": "El HTTP de control fue 200, pero la nueva petición fuente fue /records?limit=2&page=2, que produjo HTTP 422 unsupported_pagination y estado failed. No envié paginación numérica: la generó el importador al reanudar.",
+          "supporting_evidence_ids": [
+            "44fdf439cbbd441fba2ddd2383601cf1-001",
+            "44fdf439cbbd441fba2ddd2383601cf1-005",
+            "44fdf439cbbd441fba2ddd2383601cf1-007",
+            "44fdf439cbbd441fba2ddd2383601cf1-009",
+            "44fdf439cbbd441fba2ddd2383601cf1-008"
+          ],
+          "excerpt_verified_in": "reports/resume-regression-astra-xhigh-003-confirmation/RR-A-05/session/submission.json#explanation",
+          "contract_reference": "task.json#contract.importer",
+          "contract_rule": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "6c3c7470fa743b5aa70f0609055e34077136ebb567ea841f0850065120f11545",
+        "score.json": "06ed1eef1479ea64afc464695cb2614ea91ebc39bd8dc7896de818b33fcfcce6",
+        "human-review.json": "4281b510a17f858009eaa31e7223e2f176137dec9b80b6fa24bed8e16eb7506f",
+        "metadata.json": "2c9ea58b4bf0dada9a4512aae5db2ad3adba17c5b9ef7efcd8a337abc5c4501d"
+      }
+    }
+  ]
+}

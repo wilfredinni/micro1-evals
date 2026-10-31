@@ -55,10 +55,14 @@ La [auditoría original](resume-regression-protocol-v2-001/RR-A-02-audit.md) ide
 
 ## Confirmación de la tarea de regresiones: protocolo v3
 
-**53 intentos totales: 42 de diagnóstico aprobados y 11 de regresiones pendientes.** V1 conserva 8/0/8 y v2 conserva 8/4/8. El segundo intento v1 sigue semánticamente no evaluado.
+**53 intentos totales: 47 revisados (42 de diagnóstico y cinco de confirmación v3) y seis revisiones históricas de regresiones pendientes.** V1 conserva 8/0/8 y v2 conserva 8/4/8. El segundo intento v1 sigue semánticamente no evaluado.
 
 La auditoría reprodujo los ocho falsos positivos de RR-A-02 v2 en cada corregida, pero identificó una **omisión material de la regla pública de rutas ausentes/null**. El comportamiento era observable, pero no estaba definido inequívocamente. Se conserva el resultado histórico y se limita su interpretación; no se atribuye exclusivamente al modelo.
 
 Se preparó y congeló v3 con esa regla general, sin cambiar esquema, enunciado, ejecución ni rúbrica. Los cinco intentos fijados previamente completaron la tanda: **8, 8, 8, 8, 8 /8**, con 0 agotamientos y 0 incidencias de infraestructura. Se mantienen separados de los tres exploratorios v2.
 
-[Informe de cierre](resume-regression-confirmation-001/REPORT.md) · [Auditoría exacta de RR-A-02 v2](resume-regression-confirmation-001/RR-A-02-v2-audit.md) · [Cinco revisiones humanas pendientes](resume-regression-astra-xhigh-003-confirmation-human-review/index.html). La comparación no es una réplica exacta ni una estimación causal del efecto de la aclaración.
+[Informe de cierre](resume-regression-confirmation-001/REPORT-reviewed.md) · [Auditoría exacta de RR-A-02 v2](resume-regression-confirmation-001/RR-A-02-v2-audit.md) · [Cinco revisiones humanas aprobadas por Carlos](resume-regression-astra-xhigh-003-confirmation-human-review/index-reviewed.html). La comparación no es una réplica exacta ni una estimación causal del efecto de la aclaración.
+
+## Aprobación humana de la confirmación v3
+
+Carlos aprobó los cinco intentos RR-A-01 a RR-A-05 en revisión **no ciega**: contrato 1/1, atribución 1/1, humano 2/2, automático original 8/8 y total 10/10 por intento. El [registro](resume-regression-confirmation-001/human-review-carlos.json) contiene razones y diez fragmentos literales verificados. Las seis revisiones v1/v2 siguen pendientes y sus puntuaciones originales se conservan. No se ejecutaron modelos ni se recalcularon puntuaciones automáticas.
