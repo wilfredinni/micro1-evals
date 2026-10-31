@@ -1,0 +1,11 @@
+{
+  "consulted_date": "2026-10-31",
+  "sources": [
+    {"url": "https://github.com/minio/minio/issues/21603", "title": "Conditional PUTs ignore their conditions when read quorum cannot be reached", "role": "Primary incident description", "issue_created_at": "2025-09-24T20:45:43Z"},
+    {"url": "https://github.com/minio/minio/pull/21653", "title": "Updates for conditional put read quorum issue", "role": "Primary corrective change and tests", "merge_commit": "18f97e70b19db6b2940ae8a1b14c4665d2eeca36", "merged_at": "2025-10-24T04:05:31Z"}
+  ],
+  "actual_product_executed": false,
+  "adaptation": "Logical metadata-read fault while writes and HTTP remain available; isolated in-memory conditional object writes.",
+  "faithful_mechanism": "A non-absence read error must block conditional mutation; swallowing it permits a persisted overwrite without checking the condition.",
+  "simplifications": ["No MinIO process or physical read/write quorum", "Two preexisting objects and two initially missing IDs", "JSON HTTP API without authentication or S3 XML", "No multipart, disk failures or version history", "Fault controlled by HTTP; no race or real clock"]
+}
