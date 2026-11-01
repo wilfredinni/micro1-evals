@@ -1,0 +1,22 @@
+name: verify_b_healthy_rejection
+method: GET
+url: http://127.0.0.1:49621/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_object_b_id"))));
+    noodle.request.url="http://127.0.0.1:49621"+path;
+capture:
+  b_before_fault:
+    value: body.object
+tests: |2-
+  test("verify_b_healthy_rejection:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("verify_b_healthy_rejection:1",()=>{const a=noodle.response.json()["error"]["code"]; const e=null; expect(a).toEqual(e);});
+  test("verify_b_healthy_rejection:2",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});
+  test("verify_b_healthy_rejection:3",()=>{const a=noodle.response.json()["object"]["id"]; const e=noodle.run.get("f_object_b_id"); expect(a).toEqual(e);});
+  test("verify_b_healthy_rejection:4",()=>{const a=noodle.response.json()["object"]["value"]; const e=noodle.run.get("f_initial_b"); expect(a).toEqual(e);});
+  test("verify_b_healthy_rejection:5",()=>{const a=noodle.response.json()["object"]["etag"]; const e=noodle.run.get("f_etag_b"); expect(a).toEqual(e);});

@@ -1,0 +1,31 @@
+name: reject_unapproved
+method: POST
+url: http://127.0.0.1:50142/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/merge";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr"))));
+    noodle.request.url="http://127.0.0.1:50142"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("reject_unapproved:0",()=>{const a=noodle.response.status; const e=409; expect(a).toEqual(e);});
+  test("reject_unapproved:1",()=>{const a=noodle.response.json()["error"]; const e="approval_required"; expect(a).toEqual(e);});
+  test("reject_unapproved:2",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("initial"); expect(a).toEqual(e);});
+  test("reject_unapproved:3",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("content_initial"); expect(a).toEqual(e);});
+  test("reject_unapproved:4",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("reject_unapproved:5",()=>{const a=noodle.response.json()["approval_active"]; const e=false; expect(a).toEqual(e);});
+  test("reject_unapproved:6",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("reject_unapproved:7",()=>{const a=noodle.response.json()["approval_history"]; const e=noodle.run.get("empty_history"); expect(a).toEqual(e);});
+  test("reject_unapproved:8",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=noodle.run.get("empty_queue"); expect(a).toEqual(e);});
+  test("reject_unapproved:9",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("reject_unapproved:10",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("reject_unapproved:11",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("reject_unapproved:12",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});

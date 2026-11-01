@@ -11,7 +11,11 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 
 ## Estado y resultados
 
-- **62 intentos con revisión humana completada; ninguno pendiente.** Carlos aprobó las
+- **Tres adaptaciones de incidentes reales**, con 9 intentos nuevos: 7/9 cumplen todos los criterios automáticos y **9 revisiones humanas pendientes**.
+  [Informe consolidado](reports/real-incidents-development-001/REPORT.md),
+  [entregas y evidencia](reports/real-incidents-astra-xhigh-001-human-review/INCIDENT-RESULTS.md),
+  [protocolo reproducible](INCIDENT-DEVELOPMENT.md). No usa la escala /8 ni modifica resultados anteriores. RI-A-02 y RI-A-03 muestran el defecto, pero pierden crédito global por capturas posteriores; el informe explica esa limitación.
+- **71 intentos: 62 con revisión humana completada y 9 pendientes.** Carlos aprobó las
   [seis revisiones históricas v1/v2](reports/resume-regression-v1-v2-human-review-001/REPORT.md),
   no ciegas: contrato 1/1 y atribución 1/1. Totales v1 **10, 2, 10/10** y v2 **10, 6, 10/10**.
   Las notas automáticas y los resultados semánticos originales se conservan.
@@ -157,7 +161,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
   **contrato 1/1 + atribución 1/1 = humano 2/2 y total 10/10** en cada intento.
   Se añadieron razones y doce fragmentos verificados, conservando originales y
   puntuaciones automáticas. Las nueve aprobaciones previas se mantienen sin duplicar.
-- El resumen actual reúne **62 intentos reales con revisión completada y ninguno pendiente**: 42 de diagnóstico y 11 de regresiones aprobados por Carlos en sus rúbricas; nueve colecciones revisadas sin escala numérica.
+- El resumen actual reúne **71 intentos reales: 62 revisados y 9 pendientes**. Se conservan las aprobaciones de 42 diagnósticos y 11 regresiones en sus rúbricas y las nueve colecciones revisadas sin escala numérica. Las nuevas regresiones de incidentes reales siguen pendientes.
   Hay siete familias y tres casos compuestos dentro de ellas; las variantes no
   son tareas independientes ni forman un conjunto final reservado. Los aciertos
   se conservan y no demuestran una limitación de los modelos frontier.

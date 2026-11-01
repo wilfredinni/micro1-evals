@@ -1,0 +1,33 @@
+name: repeat_cancellation_delivery
+method: POST
+url: http://127.0.0.1:49903/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:49903"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("cancellation_event")});
+tests: |2-
+  test("repeat_cancellation_delivery:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:1",()=>{const a=noodle.response.json()["local"]["status"]; const e="canceled"; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:2",()=>{const a=noodle.response.json()["local"]["access_allowed"]; const e=false; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:3",()=>{const a=noodle.response.json()["local"]["grant_count"]; const e=1; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:4",()=>{const a=noodle.response.json()["local"]["revoke_count"]; const e=1; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:5",()=>{const a=noodle.response.json()["local"]["delivery_count"]; const e=6; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:6",()=>{const a=noodle.response.json()["local"]["processed_event_ids"]; const e=3; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("repeat_cancellation_delivery:7",()=>{const a=noodle.response.json()["local"]["processed_event_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("repeat_cancellation_delivery:8",()=>{const a=noodle.response.json()["delivery"]["sequence"]; const e=6; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:9",()=>{const a=noodle.response.json()["delivery"]["event_id"]; const e=noodle.run.get("cancellation_event"); expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:10",()=>{const a=noodle.response.json()["delivery"]["event_type"]; const e="customer.subscription.deleted"; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:11",()=>{const a=noodle.response.json()["delivery"]["event_created"]; const e=noodle.run.get("cancellation_time"); expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:12",()=>{const a=noodle.response.json()["delivery"]["payload_status"]; const e="canceled"; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:13",()=>{const a=noodle.response.json()["delivery"]["local_status"]; const e="canceled"; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:14",()=>{const a=noodle.response.json()["delivery"]["access_allowed"]; const e=false; expect(a).toEqual(e);});
+  test("repeat_cancellation_delivery:15",()=>{const a=noodle.response.json()["local"]["processed_event_ids"]; const e=noodle.run.get("ids_three"); expect(a).toEqual(e);});

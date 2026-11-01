@@ -1,0 +1,2266 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "catalog",
+      "request": {
+        "method": "GET",
+        "path": "/catalog"
+      },
+      "capture": {
+        "a": "body.initial_commit_id",
+        "b": "body.next_commit_id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "fetch_content_a",
+      "request": {
+        "method": "GET",
+        "path": "/commits/{commit_id}",
+        "params": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "content_a": "body.content"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fetch_content_b",
+      "request": {
+        "method": "GET",
+        "path": "/commits/{commit_id}",
+        "params": {
+          "commit_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {
+        "content_b": "body.content"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.content",
+          "expected": {
+            "ref": "content_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "create_x",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests",
+        "body": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "mx": "body.mr_id",
+        "empty_jobs": "body.pending_job_ids",
+        "empty_history": "body.approval_history"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.pending_job_ids",
+          "expected": 0
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.approval_history",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "reject_unapproved",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/merge",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": "approval_required"
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "empty_jobs"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "empty_history"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject_non_head_approval",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/approve",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": "head_changed"
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "empty_jobs"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "empty_history"
+          }
+        }
+      ]
+    },
+    {
+      "id": "approve_a",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/approve",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "history_a": "body.approval_history"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "empty_jobs"
+          }
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.approval_history",
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "create_isolated_y",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests",
+        "body": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "my": "body.mr_id"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.pending_job_ids",
+          "expected": 0
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.approval_history",
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "change_x_to_b",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/head",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {
+        "job_one": "body.job_id",
+        "queue_one": "body.pending_job_ids",
+        "stale_active": "body.approval_active"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.pending_job_ids",
+          "expected": 1
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_head_noop",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/head",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": {
+            "ref": "stale_active"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_one"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "observe_isolation",
+      "request": {
+        "method": "GET",
+        "path": "/merge-requests/{mr_id}",
+        "params": {
+          "mr_id": {
+            "ref": "my"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "my"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "empty_jobs"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "empty_history"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject_stale_approval_with_pending_job",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/merge",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": "approval_required"
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": {
+            "ref": "stale_active"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_one"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "process_stale_approval",
+      "request": {
+        "method": "POST",
+        "path": "/jobs/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "job_one"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.processed",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "job_one"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged_content",
+          "expected": null
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.request.pending_job_ids",
+          "expected": 0
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_history",
+          "expected": {
+            "ref": "history_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "return_to_a_without_reviving_approval",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/head",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {
+        "job_two": "body.job_id",
+        "queue_two": "body.pending_job_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "content_a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.pending_job_ids",
+          "expected": 1
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "change_back_to_b",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/head",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {
+        "job_three": "body.job_id",
+        "queue_two_three": "body.pending_job_ids"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": null
+        },
+        {
+          "op": "not_equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "job_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "a"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.pending_job_ids",
+          "expected": 2
+        },
+        {
+          "op": "unique",
+          "actual": "body.pending_job_ids"
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "approve_current_b",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/approve",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "b"
+          }
+        }
+      },
+      "capture": {
+        "approved_b_id": "body.approval_commit_id",
+        "approved_b_content": "body.approval_content",
+        "history_ab": "body.approval_history"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_two_three"
+          }
+        },
+        {
+          "op": "count_equals",
+          "actual": "body.approval_history",
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "process_newer_job_first",
+      "request": {
+        "method": "POST",
+        "path": "/jobs/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "job_three"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.processed",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "job_three"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged",
+          "expected": false
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merge_approval_commit_id",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged_content",
+          "expected": null
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.request.pending_job_ids",
+          "expected": {
+            "ref": "queue_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "merge_approved_b_while_job_pending",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/merge",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "merge_idempotent",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/merge",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject_head_after_merge",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/head",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": "already_merged"
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject_approval_after_merge",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/{mr_id}/approve",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        },
+        "body": {
+          "commit_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 409
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": "already_merged"
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "queue_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "process_older_job_after_merge",
+      "request": {
+        "method": "POST",
+        "path": "/jobs/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "job_two"
+          }
+        },
+        "body": {}
+      },
+      "capture": {
+        "post_run_snapshot": "body.request"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.processed",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merge_approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.merged_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.request.pending_job_ids",
+          "expected": {
+            "ref": "empty_jobs"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "processed_job_idempotent",
+      "request": {
+        "method": "POST",
+        "path": "/jobs/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "job_two"
+          }
+        },
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.processed",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.job_id",
+          "expected": {
+            "ref": "job_two"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.request",
+          "expected": {
+            "ref": "post_run_snapshot"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read_persisted_approved_content",
+      "request": {
+        "method": "GET",
+        "path": "/merge-requests/{mr_id}",
+        "params": {
+          "mr_id": {
+            "ref": "mx"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.error",
+          "expected": null
+        },
+        {
+          "op": "equals",
+          "actual": "body.mr_id",
+          "expected": {
+            "ref": "mx"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_commit_id",
+          "expected": {
+            "ref": "b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.head_content",
+          "expected": {
+            "ref": "content_b"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_active",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_current",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged",
+          "expected": true
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merge_approval_commit_id",
+          "expected": {
+            "ref": "approved_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.merged_content",
+          "expected": {
+            "ref": "approved_b_content"
+          }
+        },
+        {
+          "op": "set_equals",
+          "actual": "body.pending_job_ids",
+          "expected": {
+            "ref": "empty_jobs"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.approval_history",
+          "expected": {
+            "ref": "history_ab"
+          }
+        }
+      ]
+    }
+  ]
+}

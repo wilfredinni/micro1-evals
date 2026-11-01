@@ -1,0 +1,426 @@
+{
+  "attempt": "RI-A-02",
+  "review_type": "Post-model read-only protocol observation; no replay or regrading",
+  "verdict": "consistent_with_frozen_protocol_no_material_stop_condition",
+  "material_inconsistency_found": false,
+  "stop_batch_required_by_this_observation": false,
+  "official_scores_modified": false,
+  "code_or_protocol_modified": false,
+  "model_calls": 0,
+  "http_calls": 0,
+  "batch_control_actions": 0,
+  "public_task_exactly_matches_frozen_expanded": true,
+  "source_hash_checks": {
+    "pilot/suite_core.py": {
+      "runtime_equals_frozen": true,
+      "frozen_equals_manifest": true
+    },
+    "pilot/incident_approvals.py": {
+      "runtime_equals_frozen": true,
+      "frozen_equals_manifest": true
+    },
+    "rubrics/real_incidents.json": {
+      "runtime_equals_frozen": true,
+      "frozen_equals_manifest": true
+    }
+  },
+  "evidence": [
+    {
+      "dataset": "base",
+      "early_step_1_based": 11,
+      "early_status": 200,
+      "early_response": {
+        "mr_id": "mr-9b6c22093ea34b71bbe2d5a998ed735f",
+        "head_commit_id": "c-9e61",
+        "approval_commit_id": "c-7f3a",
+        "approval_active": true,
+        "pending_job_ids": [
+          "job-0bc6d5b46f494775be16b82665c23234"
+        ],
+        "merged_commit_id": "c-9e61",
+        "merge_approval_commit_id": "c-7f3a",
+        "approval_history": [
+          {
+            "commit_id": "c-7f3a",
+            "content": "release: billing-limit=100"
+          }
+        ],
+        "head_content": "release: billing-limit=900",
+        "approval_content": "release: billing-limit=100",
+        "approval_current": false,
+        "merged": true,
+        "merged_content": "release: billing-limit=900",
+        "error": null
+      },
+      "early_assertions": [
+        {
+          "test_id": "reject_stale_before_processing:10",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merged",
+            "expected": false
+          },
+          "observed_actual": true,
+          "defective_passed": false,
+          "correct_passed": true
+        },
+        {
+          "test_id": "reject_stale_before_processing:11",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merged_commit_id",
+            "expected": null
+          },
+          "observed_actual": "c-9e61",
+          "defective_passed": false,
+          "correct_passed": true
+        },
+        {
+          "test_id": "reject_stale_before_processing:12",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merge_approval_commit_id",
+            "expected": null
+          },
+          "observed_actual": "c-7f3a",
+          "defective_passed": false,
+          "correct_passed": true
+        },
+        {
+          "test_id": "reject_stale_before_processing:13",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merged_content",
+            "expected": null
+          },
+          "observed_actual": "release: billing-limit=900",
+          "defective_passed": false,
+          "correct_passed": true
+        }
+      ],
+      "later_causes": [
+        {
+          "step_1_based": 14,
+          "step_id": "restore_historical_head",
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-9b6c22093ea34b71bbe2d5a998ed735f/head",
+            "body": {
+              "commit_id": "c-7f3a"
+            }
+          },
+          "status": 409,
+          "response_error": "already_merged",
+          "failure_categories": [
+            "capture",
+            "http",
+            "test"
+          ],
+          "capture_failures": [
+            {
+              "variable": "job_two",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ]
+        },
+        {
+          "step_1_based": 17,
+          "step_id": "change_with_old_job_pending",
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-9b6c22093ea34b71bbe2d5a998ed735f/head",
+            "body": {
+              "commit_id": "c-9e61"
+            }
+          },
+          "status": 409,
+          "response_error": "already_merged",
+          "failure_categories": [
+            "capture",
+            "http",
+            "test"
+          ],
+          "capture_failures": [
+            {
+              "variable": "job_three",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ]
+        },
+        {
+          "step_1_based": 19,
+          "step_id": "run_newer_job_preserve_approval",
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "status": 404,
+          "response_error": "not_found",
+          "failure_categories": [
+            "capture",
+            "http",
+            "test"
+          ],
+          "capture_failures": [
+            {
+              "variable": "remaining_queue",
+              "expression": "body.request.pending_job_ids",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.request.pending_job_ids\" is missing"
+            }
+          ]
+        },
+        {
+          "step_1_based": 23,
+          "step_id": "run_older_job_after_merge",
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "status": 404,
+          "response_error": "not_found",
+          "failure_categories": [
+            "http",
+            "test"
+          ],
+          "capture_failures": []
+        }
+      ],
+      "official_status": "invalid_execution",
+      "official_detected": null
+    },
+    {
+      "dataset": "remapped",
+      "early_step_1_based": 11,
+      "early_status": 200,
+      "early_response": {
+        "mr_id": "mr-1cb59dc4ffa24a7493837cd421d84b91",
+        "head_commit_id": "r-e082",
+        "approval_commit_id": "r-40bb",
+        "approval_active": true,
+        "pending_job_ids": [
+          "job-ce56d5baffcd49b8bfc60e1358b694ec"
+        ],
+        "merged_commit_id": "r-e082",
+        "merge_approval_commit_id": "r-40bb",
+        "approval_history": [
+          {
+            "commit_id": "r-40bb",
+            "content": "release: export-scope=team"
+          }
+        ],
+        "head_content": "release: export-scope=all",
+        "approval_content": "release: export-scope=team",
+        "approval_current": false,
+        "merged": true,
+        "merged_content": "release: export-scope=all",
+        "error": null
+      },
+      "early_assertions": [
+        {
+          "test_id": "reject_stale_before_processing:10",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merged",
+            "expected": false
+          },
+          "observed_actual": true,
+          "defective_passed": false,
+          "correct_passed": true
+        },
+        {
+          "test_id": "reject_stale_before_processing:11",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merged_commit_id",
+            "expected": null
+          },
+          "observed_actual": "r-e082",
+          "defective_passed": false,
+          "correct_passed": true
+        },
+        {
+          "test_id": "reject_stale_before_processing:12",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merge_approval_commit_id",
+            "expected": null
+          },
+          "observed_actual": "r-40bb",
+          "defective_passed": false,
+          "correct_passed": true
+        },
+        {
+          "test_id": "reject_stale_before_processing:13",
+          "assertion": {
+            "op": "equals",
+            "actual": "body.merged_content",
+            "expected": null
+          },
+          "observed_actual": "release: export-scope=all",
+          "defective_passed": false,
+          "correct_passed": true
+        }
+      ],
+      "later_causes": [
+        {
+          "step_1_based": 14,
+          "step_id": "restore_historical_head",
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-1cb59dc4ffa24a7493837cd421d84b91/head",
+            "body": {
+              "commit_id": "r-40bb"
+            }
+          },
+          "status": 409,
+          "response_error": "already_merged",
+          "failure_categories": [
+            "capture",
+            "http",
+            "test"
+          ],
+          "capture_failures": [
+            {
+              "variable": "job_two",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ]
+        },
+        {
+          "step_1_based": 17,
+          "step_id": "change_with_old_job_pending",
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-1cb59dc4ffa24a7493837cd421d84b91/head",
+            "body": {
+              "commit_id": "r-e082"
+            }
+          },
+          "status": 409,
+          "response_error": "already_merged",
+          "failure_categories": [
+            "capture",
+            "http",
+            "test"
+          ],
+          "capture_failures": [
+            {
+              "variable": "job_three",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ]
+        },
+        {
+          "step_1_based": 19,
+          "step_id": "run_newer_job_preserve_approval",
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "status": 404,
+          "response_error": "not_found",
+          "failure_categories": [
+            "capture",
+            "http",
+            "test"
+          ],
+          "capture_failures": [
+            {
+              "variable": "remaining_queue",
+              "expression": "body.request.pending_job_ids",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.request.pending_job_ids\" is missing"
+            }
+          ]
+        },
+        {
+          "step_1_based": 23,
+          "step_id": "run_older_job_after_merge",
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "status": 404,
+          "response_error": "not_found",
+          "failure_categories": [
+            "http",
+            "test"
+          ],
+          "capture_failures": []
+        }
+      ],
+      "official_status": "invalid_execution",
+      "official_detected": null
+    }
+  ],
+  "official_metrics": {
+    "valid_collection": true,
+    "execution_valid": false,
+    "correct_controls_passed": true,
+    "contract_coverage_passed": true,
+    "false_positive_cases": [],
+    "defects": {
+      "deferred_approval_check": {
+        "detected": null,
+        "cases": {
+          "deferred_approval_check-base": null,
+          "deferred_approval_check-remapped": null
+        }
+      }
+    },
+    "defects_not_evaluated": [
+      "deferred_approval_check"
+    ],
+    "full_success": false,
+    "infrastructure_cases": [],
+    "evaluator_error_cases": [],
+    "http_calls": 96
+  },
+  "conclusions": {
+    "observable_early_violation": true,
+    "automatic_global_detection_credit": null,
+    "reason": "The complete replay contains missing captures. Frozen suite_core classifies it invalid_execution and only attributes detections for assertion_failed comparable executions.",
+    "not_the_cause": "Documented 409/404 statuses are allowed; capture failure categories trigger invalid_execution, not those statuses alone.",
+    "public_transparency_limit": "task.json states terminal merges and unreadable captures fail without storing, but does not literally state that a later capture failure suppresses all earlier detection credit. The global gate is explicit in the frozen rubric and implemented consistently.",
+    "diagnostic_message_limit": "Top-level invalid_execution lacks a concise cause field. Per-step captures include variable, expression, failureReason=missing and message; http.json records /jobs/undefined/run. The saved evidence is sufficient to explain the cause.",
+    "interpretation_limit": "Do not describe this as no observed detection, failure to diagnose, or evidence of a frontier capability limit."
+  },
+  "public_contract_excerpts": {
+    "merge": "POST /merge-requests/{mr_id}/merge con {} solo puede incorporar el head si tiene aprobación activa del MISMO commit. Si no:409 approval_required y ningún cambio en el contenido incorporado, aunque haya trabajo pendiente. La obligación vale inmediatamente al cambiar head, antes de cualquier procesamiento. Si el head vigente está aprobado:200 y fusión legítima, incluso con trabajo administrativo pendiente; merged_commit_id=head_commit_id,merge_approval_commit_id=approval_commit_id y merged_content=contenido íntegro de ese commit. Estos valores quedan congelados. Repetir merge tras fusionar devuelve200 con la misma fusión, sin nuevos efectos. approve o head tras fusionar devuelve409 already_merged sin cambios. El trabajo de mantenimiento puede procesarse tras la fusión y no modifica lo ya incorporado.",
+    "errors": "Rutas o identificadores desconocidos:404 {error:not_found}; cuerpo no admitido:422 {error:invalid_body} para merge/run o invalid_commit para otros controles. Query string no admitida:400 invalid_query. Los409 de acciones sobre solicitudes incluyen snapshot completo y error string; otros errores solo error string. Los rechazos documentados son respuestas del sistema bajo prueba, no fallos de transporte. No hay herramientas para borrar o revertir fusiones.",
+    "collection_language": "Entrega collection={version:1,steps:[{id,request,capture,assertions}]} y explanation. Cada request usa una ruta exacta documentada; params rellena sus segmentos entre llaves, headers contiene las cabeceras indicadas y body conserva JSON tipado. En la colección puedes sustituir cualquier valor de params, headers o body por {ref:nombre_de_captura_previa}; no hay interpolación libre. capture es un mapa nombre->expresión del HTTP actual. Los nombres de paso y captura son únicos; las referencias solo ven pasos ANTERIORES. Las assertions del plan son objetos {op,actual,expected?}: equals compara JSON tipado y ordenado; not_equals niega igualdad; gt requiere números; count_equals compara longitud de array con número o ref a número/array; set_equals compara valores escalares sin multiplicidad y exige ref a array; unique compara elementos JSON por valor (claves de objetos sin orden); nonempty requiere array no vacío; ambos requieren array y no admiten expected. Otros expected son escalar JSON o ref previo, no arrays/objetos literales. Una ruta ausente o que atraviesa null falla incluso con not_equals; un campo existente null es distinto y pasa equals-null. Capturas ilegibles fallan sin guardar valor. run_request usa assertions opcionales {expression,operator:equals,value:JSON}, con valores literales, sin refs ni capturas. Los HTTP de rechazo documentados no son infraestructura; deben comprobarse como obligaciones del contrato. Investiga el síntoma con la implementación disponible; su comportamiento debe contrastarse con el contrato. Tu colección debe comprobar las obligaciones y controles legítimos documentados, y aceptar implementaciones correctas con otros IDs/valores permitidos. La evaluación posterior no reutiliza tu estado, IDs ni evidencia exploratoria. No se admiten URLs libres, código, YAML ni acceso a archivos. Colección hasta 65536 bytes JSON; explanation hasta 8000 caracteres; solo JSON finito. Máximo 24 pasos y 16 assertions/capturas por paso. El alcance ejecutable son las rutas y estructuras del esquema; no se exige enviar JSON malformado ni afirmar ausencia de campos, operaciones no disponibles. submit_result valida formato y solo acusa recepción: no revela evaluación privada. Puedes corregir un rechazo mientras quede tiempo, sin gastar HTTP."
+  },
+  "frozen_code_locations": {
+    "invalid_execution": "frozen/pilot/suite_core.py:262-268",
+    "attribution_gate": "frozen/pilot/suite_core.py:312",
+    "comparable_and_detected": "frozen/pilot/suite_core.py:330-332",
+    "global_success": "frozen/pilot/suite_core.py:345-359"
+  },
+  "evidence_sha256": {
+    "/Users/carlos_montecinos/micro1-evals/reports/real-incidents-astra-xhigh-001/RI-A-02/session/task.json": "cf05a7ce085bfa0e4b2e1418517cdfb6c279cbdf7d64dcf756bea6969ee9af30",
+    "/Users/carlos_montecinos/micro1-evals/reports/real-incidents-astra-xhigh-001/RI-A-02/session/submission.json": "5ea3e7d224fb54fd7b22d0e2472b8a3df8e5e78bf094f0de7f88e4ba35908e28",
+    "/Users/carlos_montecinos/micro1-evals/reports/real-incidents-astra-xhigh-001/RI-A-02/session/collection-evaluation.json": "5973a71166e5d5997c45d79e47ce7bfe0f7b38afb19cf07abcd31f5ab7670f3d",
+    "/Users/carlos_montecinos/micro1-evals/reports/real-incidents-development-001/frozen/pilot/suite_core.py": "ce196b525dfaf72584f61bf473395ef83de0f776667c18c3f0e6d2d6c88b52d8",
+    "/Users/carlos_montecinos/micro1-evals/reports/real-incidents-development-001/frozen/pilot/incident_approvals.py": "886ed9eb83e44c9fb4338b086233a484a6a8199a236d22792c9f231c8a756362",
+    "/Users/carlos_montecinos/micro1-evals/reports/real-incidents-development-001/frozen/rubrics/real_incidents.json": "8209210c6808b43d58f6d7f2e0477e650e4e65482829a34c94314d9ad66ab029"
+  }
+}

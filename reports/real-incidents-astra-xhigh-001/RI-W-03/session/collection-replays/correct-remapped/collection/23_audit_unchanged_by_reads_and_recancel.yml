@@ -1,0 +1,16 @@
+name: audit_unchanged_by_reads_and_recancel
+method: GET
+url: http://127.0.0.1:50608/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/deliveries";
+    noodle.request.url="http://127.0.0.1:50608"+path;
+tests: |2-
+  test("audit_unchanged_by_reads_and_recancel:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("audit_unchanged_by_reads_and_recancel:1",()=>{const a=noodle.response.json()["deliveries"]; const e=noodle.run.get("final_audit"); expect(a).toEqual(e);});
+  test("audit_unchanged_by_reads_and_recancel:2",()=>{const a=noodle.response.json()["deliveries"]; const e=8; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("audit_unchanged_by_reads_and_recancel:3",()=>{const a=noodle.response.json()["deliveries"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});

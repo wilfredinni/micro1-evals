@@ -1,0 +1,24 @@
+name: inspect_activation
+method: GET
+url: http://127.0.0.1:49849/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/events/{event_id}";
+    path=path.replace("{event_id}",encodeURIComponent(String(noodle.run.get("activation_event"))));
+    noodle.request.url="http://127.0.0.1:49849"+path;
+capture:
+  activation_time:
+    value: body.event.created
+  activation_snapshot:
+    value: body.event
+tests: |2-
+  test("inspect_activation:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("inspect_activation:1",()=>{const a=noodle.response.json()["event"]["id"]; const e=noodle.run.get("activation_event"); expect(a).toEqual(e);});
+  test("inspect_activation:2",()=>{const a=noodle.response.json()["event"]["type"]; const e="customer.subscription.updated"; expect(a).toEqual(e);});
+  test("inspect_activation:3",()=>{const a=noodle.response.json()["event"]["subscription"]["id"]; const e=noodle.run.get("subscription"); expect(a).toEqual(e);});
+  test("inspect_activation:4",()=>{const a=noodle.response.json()["event"]["subscription"]["customer_id"]; const e=noodle.run.get("customer"); expect(a).toEqual(e);});
+  test("inspect_activation:5",()=>{const a=noodle.response.json()["event"]["subscription"]["status"]; const e="active"; expect(a).toEqual(e);});
