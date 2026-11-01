@@ -1,0 +1,20 @@
+name: read_next
+method: GET
+url: http://127.0.0.1:51588/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/commits/{commit_id}";
+    path=path.replace("{commit_id}",encodeURIComponent(String(noodle.run.get("next"))));
+    noodle.request.url="http://127.0.0.1:51588"+path;
+capture:
+  content_next:
+    value: body.content
+tests: |2-
+  test("read_next:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("read_next:1",()=>{const a=noodle.response.json()["commit_id"]; const e=noodle.run.get("next"); expect(a).toEqual(e);});
+  test("read_next:2",()=>{const a=noodle.response.json()["commit_id"]; const e=noodle.run.get("initial"); expect(a).not.toEqual(e);});
+  test("read_next:3",()=>{const a=noodle.response.json()["content"]; const e=noodle.run.get("content_initial"); expect(a).not.toEqual(e);});

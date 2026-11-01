@@ -1,0 +1,37 @@
+name: create_x
+method: POST
+url: http://127.0.0.1:51733/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests";
+    noodle.request.url="http://127.0.0.1:51733"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("a")});
+capture:
+  mx:
+    value: body.mr_id
+  empty_jobs:
+    value: body.pending_job_ids
+  empty_history:
+    value: body.approval_history
+tests: |2-
+  test("create_x:0",()=>{const a=noodle.response.status; const e=201; expect(a).toEqual(e);});
+  test("create_x:1",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("a"); expect(a).toEqual(e);});
+  test("create_x:2",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("content_a"); expect(a).toEqual(e);});
+  test("create_x:3",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("create_x:4",()=>{const a=noodle.response.json()["approval_content"]; const e=null; expect(a).toEqual(e);});
+  test("create_x:5",()=>{const a=noodle.response.json()["approval_active"]; const e=false; expect(a).toEqual(e);});
+  test("create_x:6",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("create_x:7",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("create_x:8",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("create_x:9",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("create_x:10",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("create_x:11",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("create_x:12",()=>{const a=noodle.response.json()["approval_history"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});

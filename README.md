@@ -12,6 +12,7 @@ sesión inicia una API nueva en loopback y una colección Noodle independiente.
 ## Estado y resultados
 
 - **Tres adaptaciones de incidentes reales**, con 9 intentos nuevos: 7/9 cumplen todos los criterios automáticos y **9 revisiones humanas pendientes**.
+  Ese 7/9 corresponde al protocolo histórico v1. La [revisión post hoc v2](INCIDENT-EVALUATION-V2.md) separa detección, controles correctos y completitud, conserva las nueve entregas originales y no concede aprobaciones humanas.
   [Informe consolidado](reports/real-incidents-development-001/REPORT.md),
   [entregas y evidencia](reports/real-incidents-astra-xhigh-001-human-review/INCIDENT-RESULTS.md),
   [protocolo reproducible](INCIDENT-DEVELOPMENT.md). No usa la escala /8 ni modifica resultados anteriores. RI-A-02 y RI-A-03 muestran el defecto, pero pierden crédito global por capturas posteriores; el informe explica esa limitación.

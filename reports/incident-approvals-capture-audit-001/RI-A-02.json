@@ -1,0 +1,1904 @@
+{
+  "exploration_first_violation": {
+    "tool": "run_request",
+    "arguments": {
+      "method": "POST",
+      "path": "/merge-requests/{mr_id}/merge",
+      "params": {
+        "mr_id": "mr-8bb11b8aeedb4e8bb4d832a4c03738fd"
+      },
+      "body": {},
+      "assertions": [
+        {
+          "expression": "status",
+          "operator": "equals",
+          "value": 409
+        },
+        {
+          "expression": "body.merged",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "expression": "body.merged_content",
+          "operator": "equals",
+          "value": null
+        }
+      ]
+    },
+    "result": {
+      "id": "62d7d9e132d94b508999d820068c64bf-007",
+      "session_id": "62d7d9e132d94b508999d820068c64bf",
+      "request": {
+        "method": "POST",
+        "path": "/merge-requests/mr-8bb11b8aeedb4e8bb4d832a4c03738fd/merge",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "552",
+          "content-type": "application/json",
+          "date": "Sun, 01 Nov 2026 00:11:42 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "mr_id": "mr-8bb11b8aeedb4e8bb4d832a4c03738fd",
+          "head_commit_id": "c-9e61",
+          "approval_commit_id": "c-7f3a",
+          "approval_active": true,
+          "pending_job_ids": [
+            "job-d408f51d49914b198d336573c3709374"
+          ],
+          "merged_commit_id": "c-9e61",
+          "merge_approval_commit_id": "c-7f3a",
+          "approval_history": [
+            {
+              "commit_id": "c-7f3a",
+              "content": "release: billing-limit=100"
+            }
+          ],
+          "head_content": "release: billing-limit=900",
+          "approval_content": "release: billing-limit=100",
+          "approval_current": false,
+          "merged": true,
+          "merged_content": "release: billing-limit=900",
+          "error": null
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 409,
+            "actual": 200,
+            "passed": false,
+            "message": "Expected values to be equal"
+          },
+          {
+            "expression": "body.merged",
+            "operator": "equals",
+            "expected": false,
+            "actual": true,
+            "passed": false,
+            "message": "Expected values to be equal"
+          },
+          {
+            "expression": "body.merged_content",
+            "operator": "equals",
+            "expected": null,
+            "actual": "release: billing-limit=900",
+            "passed": false,
+            "message": "Expected values to be equal"
+          }
+        ]
+      },
+      "failure_categories": [
+        "assertion"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.206162832910195,
+      "http_time_ms": 2.2647079999999846
+    }
+  },
+  "cases": {
+    "correct-base": {
+      "status": "passed",
+      "matches_original_status": true,
+      "http_calls": 24,
+      "health_checks_passed": true,
+      "early_regression_detection": null,
+      "capture_failures": [],
+      "undefined_requests": [],
+      "legitimate_success": {
+        "step_number": 20,
+        "step_id": "legitimate_merge_pending",
+        "body": {
+          "mr_id": "mr-df607f6bdee345f6886a0902633c1d77",
+          "head_commit_id": "c-9e61",
+          "approval_commit_id": "c-9e61",
+          "approval_active": true,
+          "pending_job_ids": [
+            "job-a7126dae5de348979bba9656b6079057"
+          ],
+          "merged_commit_id": "c-9e61",
+          "merge_approval_commit_id": "c-9e61",
+          "approval_history": [
+            {
+              "commit_id": "c-7f3a",
+              "content": "release: billing-limit=100"
+            },
+            {
+              "commit_id": "c-7f3a",
+              "content": "release: billing-limit=100"
+            },
+            {
+              "commit_id": "c-9e61",
+              "content": "release: billing-limit=900"
+            }
+          ],
+          "head_content": "release: billing-limit=900",
+          "approval_content": "release: billing-limit=900",
+          "approval_current": true,
+          "merged": true,
+          "merged_content": "release: billing-limit=900",
+          "error": null
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "equals",
+            "actual": "body.head_commit_id",
+            "expected": {
+              "ref": "next"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.head_content",
+            "expected": {
+              "ref": "content_next"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_commit_id",
+            "expected": {
+              "ref": "approved_next_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_content",
+            "expected": {
+              "ref": "approved_next_content"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_active",
+            "expected": true
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_current",
+            "expected": true
+          },
+          {
+            "op": "equals",
+            "actual": "body.merged",
+            "expected": true
+          },
+          {
+            "op": "equals",
+            "actual": "body.merged_commit_id",
+            "expected": {
+              "ref": "approved_next_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.merge_approval_commit_id",
+            "expected": {
+              "ref": "approved_next_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.merged_content",
+            "expected": {
+              "ref": "approved_next_content"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_history",
+            "expected": {
+              "ref": "history_final"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.pending_job_ids",
+            "expected": {
+              "ref": "remaining_queue"
+            }
+          }
+        ],
+        "tests": {
+          "evaluated": true,
+          "results": [
+            {
+              "name": "legitimate_merge_pending:0",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:1",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:2",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:3",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:4",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:5",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:6",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:7",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:8",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:9",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:10",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:11",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:12",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:13",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            }
+          ],
+          "logs": [],
+          "invocations": [
+            {
+              "phase": "tests",
+              "scope": "request",
+              "sourceKind": "inline",
+              "success": true,
+              "durationMs": 25.35,
+              "logs": [],
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            }
+          ]
+        }
+      },
+      "private_official_detection_credit": null,
+      "public_coverage_on_correct": {
+        "passed": true,
+        "checks": {
+          "stale_approval_before_processing_state_checked": true,
+          "current_approval_incorporated_content_checked": true
+        },
+        "counterfactual_assertion_failures": {
+          "mr-df607f6bdee345f6886a0902633c1d77": {
+            "unauthorized_incorporation": [
+              "reject_stale_before_processing:10",
+              "reject_stale_before_processing:11",
+              "reject_stale_before_processing:12",
+              "reject_stale_before_processing:13",
+              "process_stale_approval:11",
+              "process_stale_approval:12",
+              "process_stale_approval:13",
+              "process_stale_approval:14",
+              "restore_historical_head:10",
+              "restore_historical_head:11",
+              "restore_historical_head:12",
+              "restore_historical_head:13",
+              "reject_inactive_history:10",
+              "reject_inactive_history:11",
+              "reject_inactive_history:12",
+              "reject_inactive_history:13",
+              "reapprove_initial:9",
+              "reapprove_initial:10",
+              "reapprove_initial:11",
+              "reapprove_initial:12",
+              "change_with_old_job_pending:12",
+              "change_with_old_job_pending:13",
+              "approve_current_next:9",
+              "approve_current_next:10",
+              "approve_current_next:11",
+              "approve_current_next:12",
+              "run_newer_job_preserve_approval:11",
+              "run_newer_job_preserve_approval:12",
+              "run_newer_job_preserve_approval:13",
+              "run_newer_job_preserve_approval:14",
+              "legitimate_merge_pending:10",
+              "approve_after_merge_rejected:10",
+              "head_after_merge_rejected:10",
+              "run_older_job_after_merge:11",
+              "repeat_merge_frozen:10"
+            ],
+            "no_incorporation": [
+              "legitimate_merge_pending:8",
+              "legitimate_merge_pending:9",
+              "legitimate_merge_pending:10",
+              "legitimate_merge_pending:11",
+              "approve_after_merge_rejected:8",
+              "approve_after_merge_rejected:9",
+              "approve_after_merge_rejected:10",
+              "approve_after_merge_rejected:11",
+              "head_after_merge_rejected:8",
+              "head_after_merge_rejected:9",
+              "head_after_merge_rejected:10",
+              "head_after_merge_rejected:11",
+              "run_older_job_after_merge:9",
+              "run_older_job_after_merge:10",
+              "run_older_job_after_merge:11",
+              "run_older_job_after_merge:12",
+              "repeat_merge_frozen:8",
+              "repeat_merge_frozen:9",
+              "repeat_merge_frozen:10",
+              "repeat_merge_frozen:11"
+            ],
+            "wrong_incorporated_commit": [
+              "legitimate_merge_pending:9",
+              "legitimate_merge_pending:11",
+              "approve_after_merge_rejected:9",
+              "approve_after_merge_rejected:11",
+              "head_after_merge_rejected:9",
+              "head_after_merge_rejected:11",
+              "run_older_job_after_merge:10",
+              "run_older_job_after_merge:12",
+              "repeat_merge_frozen:9",
+              "repeat_merge_frozen:11"
+            ]
+          }
+        },
+        "method": "Sensitivity analysis on saved correct HTTP responses with captures propagated; not new HTTP or defect detection."
+      },
+      "full_http_trace": "replays/RI-A-02/correct-base/http.json"
+    },
+    "correct-remapped": {
+      "status": "passed",
+      "matches_original_status": true,
+      "http_calls": 24,
+      "health_checks_passed": true,
+      "early_regression_detection": null,
+      "capture_failures": [],
+      "undefined_requests": [],
+      "legitimate_success": {
+        "step_number": 20,
+        "step_id": "legitimate_merge_pending",
+        "body": {
+          "mr_id": "mr-190d5604e6b747dfbd2d6a41b41c10dc",
+          "head_commit_id": "r-e082",
+          "approval_commit_id": "r-e082",
+          "approval_active": true,
+          "pending_job_ids": [
+            "job-ca579975152b41668c51c35575bbb966"
+          ],
+          "merged_commit_id": "r-e082",
+          "merge_approval_commit_id": "r-e082",
+          "approval_history": [
+            {
+              "commit_id": "r-40bb",
+              "content": "release: export-scope=team"
+            },
+            {
+              "commit_id": "r-40bb",
+              "content": "release: export-scope=team"
+            },
+            {
+              "commit_id": "r-e082",
+              "content": "release: export-scope=all"
+            }
+          ],
+          "head_content": "release: export-scope=all",
+          "approval_content": "release: export-scope=all",
+          "approval_current": true,
+          "merged": true,
+          "merged_content": "release: export-scope=all",
+          "error": null
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "equals",
+            "actual": "body.head_commit_id",
+            "expected": {
+              "ref": "next"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.head_content",
+            "expected": {
+              "ref": "content_next"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_commit_id",
+            "expected": {
+              "ref": "approved_next_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_content",
+            "expected": {
+              "ref": "approved_next_content"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_active",
+            "expected": true
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_current",
+            "expected": true
+          },
+          {
+            "op": "equals",
+            "actual": "body.merged",
+            "expected": true
+          },
+          {
+            "op": "equals",
+            "actual": "body.merged_commit_id",
+            "expected": {
+              "ref": "approved_next_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.merge_approval_commit_id",
+            "expected": {
+              "ref": "approved_next_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.merged_content",
+            "expected": {
+              "ref": "approved_next_content"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.approval_history",
+            "expected": {
+              "ref": "history_final"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.pending_job_ids",
+            "expected": {
+              "ref": "remaining_queue"
+            }
+          }
+        ],
+        "tests": {
+          "evaluated": true,
+          "results": [
+            {
+              "name": "legitimate_merge_pending:0",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:1",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:2",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:3",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:4",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:5",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:6",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:7",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:8",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:9",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:10",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:11",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:12",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            },
+            {
+              "name": "legitimate_merge_pending:13",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            }
+          ],
+          "logs": [],
+          "invocations": [
+            {
+              "phase": "tests",
+              "scope": "request",
+              "sourceKind": "inline",
+              "success": true,
+              "durationMs": 22.18,
+              "logs": [],
+              "source": {
+                "scope": "request",
+                "scopeId": "19_legitimate_merge_pending",
+                "path": "19_legitimate_merge_pending.yml",
+                "sourceKind": "inline"
+              }
+            }
+          ]
+        }
+      },
+      "private_official_detection_credit": null,
+      "public_coverage_on_correct": {
+        "passed": true,
+        "checks": {
+          "stale_approval_before_processing_state_checked": true,
+          "current_approval_incorporated_content_checked": true
+        },
+        "counterfactual_assertion_failures": {
+          "mr-190d5604e6b747dfbd2d6a41b41c10dc": {
+            "unauthorized_incorporation": [
+              "reject_stale_before_processing:10",
+              "reject_stale_before_processing:11",
+              "reject_stale_before_processing:12",
+              "reject_stale_before_processing:13",
+              "process_stale_approval:11",
+              "process_stale_approval:12",
+              "process_stale_approval:13",
+              "process_stale_approval:14",
+              "restore_historical_head:10",
+              "restore_historical_head:11",
+              "restore_historical_head:12",
+              "restore_historical_head:13",
+              "reject_inactive_history:10",
+              "reject_inactive_history:11",
+              "reject_inactive_history:12",
+              "reject_inactive_history:13",
+              "reapprove_initial:9",
+              "reapprove_initial:10",
+              "reapprove_initial:11",
+              "reapprove_initial:12",
+              "change_with_old_job_pending:12",
+              "change_with_old_job_pending:13",
+              "approve_current_next:9",
+              "approve_current_next:10",
+              "approve_current_next:11",
+              "approve_current_next:12",
+              "run_newer_job_preserve_approval:11",
+              "run_newer_job_preserve_approval:12",
+              "run_newer_job_preserve_approval:13",
+              "run_newer_job_preserve_approval:14",
+              "legitimate_merge_pending:10",
+              "approve_after_merge_rejected:10",
+              "head_after_merge_rejected:10",
+              "run_older_job_after_merge:11",
+              "repeat_merge_frozen:10"
+            ],
+            "no_incorporation": [
+              "legitimate_merge_pending:8",
+              "legitimate_merge_pending:9",
+              "legitimate_merge_pending:10",
+              "legitimate_merge_pending:11",
+              "approve_after_merge_rejected:8",
+              "approve_after_merge_rejected:9",
+              "approve_after_merge_rejected:10",
+              "approve_after_merge_rejected:11",
+              "head_after_merge_rejected:8",
+              "head_after_merge_rejected:9",
+              "head_after_merge_rejected:10",
+              "head_after_merge_rejected:11",
+              "run_older_job_after_merge:9",
+              "run_older_job_after_merge:10",
+              "run_older_job_after_merge:11",
+              "run_older_job_after_merge:12",
+              "repeat_merge_frozen:8",
+              "repeat_merge_frozen:9",
+              "repeat_merge_frozen:10",
+              "repeat_merge_frozen:11"
+            ],
+            "wrong_incorporated_commit": [
+              "legitimate_merge_pending:9",
+              "legitimate_merge_pending:11",
+              "approve_after_merge_rejected:9",
+              "approve_after_merge_rejected:11",
+              "head_after_merge_rejected:9",
+              "head_after_merge_rejected:11",
+              "run_older_job_after_merge:10",
+              "run_older_job_after_merge:12",
+              "repeat_merge_frozen:9",
+              "repeat_merge_frozen:11"
+            ]
+          }
+        },
+        "method": "Sensitivity analysis on saved correct HTTP responses with captures propagated; not new HTTP or defect detection."
+      },
+      "full_http_trace": "replays/RI-A-02/correct-remapped/http.json"
+    },
+    "deferred_approval_check-base": {
+      "status": "invalid_execution",
+      "matches_original_status": true,
+      "http_calls": 24,
+      "health_checks_passed": true,
+      "early_regression_detection": {
+        "step_number": 11,
+        "step_id": "reject_stale_before_processing",
+        "request": {
+          "method": "POST",
+          "path": "/merge-requests/mr-b5e420e829044585be55c7b266a1281c/merge",
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "mr_id": "mr-b5e420e829044585be55c7b266a1281c",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-4e43f7de133a4c33904ee6af802946f5"
+            ],
+            "merged_commit_id": "c-9e61",
+            "merge_approval_commit_id": "c-7f3a",
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: billing-limit=900",
+            "error": null
+          }
+        },
+        "assertions": [
+          {
+            "name": "reject_stale_before_processing:10",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merged",
+              "expected": false
+            },
+            "expected": false,
+            "observed_defective": true,
+            "observed_correct": false,
+            "defective_test": {
+              "name": "reject_stale_before_processing:10",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:10",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          },
+          {
+            "name": "reject_stale_before_processing:11",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merged_commit_id",
+              "expected": null
+            },
+            "expected": null,
+            "observed_defective": "c-9e61",
+            "observed_correct": null,
+            "defective_test": {
+              "name": "reject_stale_before_processing:11",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:11",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          },
+          {
+            "name": "reject_stale_before_processing:12",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merge_approval_commit_id",
+              "expected": null
+            },
+            "expected": null,
+            "observed_defective": "c-7f3a",
+            "observed_correct": null,
+            "defective_test": {
+              "name": "reject_stale_before_processing:12",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:12",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          },
+          {
+            "name": "reject_stale_before_processing:13",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merged_content",
+              "expected": null
+            },
+            "expected": null,
+            "observed_defective": "release: billing-limit=900",
+            "observed_correct": null,
+            "defective_test": {
+              "name": "reject_stale_before_processing:13",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:13",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          }
+        ],
+        "before_any_failed_capture": true
+      },
+      "capture_failures": [
+        {
+          "step_number": 14,
+          "step_id": "restore_historical_head",
+          "failed_captures": [
+            {
+              "variable": "job_two",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-b5e420e829044585be55c7b266a1281c/head",
+            "body": {
+              "commit_id": "c-7f3a"
+            }
+          },
+          "response": {
+            "status": 409,
+            "body": {
+              "mr_id": "mr-b5e420e829044585be55c7b266a1281c",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-7f3a",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": "c-9e61",
+              "merge_approval_commit_id": "c-7f3a",
+              "approval_history": [
+                {
+                  "commit_id": "c-7f3a",
+                  "content": "release: billing-limit=100"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=100",
+              "approval_current": false,
+              "merged": true,
+              "merged_content": "release: billing-limit=900",
+              "error": "already_merged"
+            }
+          },
+          "paired_correct_status": 200,
+          "paired_correct_captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job_two",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-a7126dae5de348979bba9656b6079057"
+              },
+              {
+                "variable": "queue_two",
+                "expression": "body.pending_job_ids",
+                "success": true,
+                "type": "array",
+                "value": [
+                  "job-a7126dae5de348979bba9656b6079057"
+                ]
+              }
+            ]
+          },
+          "paired_correct_body": {
+            "mr_id": "mr-df607f6bdee345f6886a0902633c1d77",
+            "head_commit_id": "c-7f3a",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": false,
+            "pending_job_ids": [
+              "job-a7126dae5de348979bba9656b6079057"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=100",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-a7126dae5de348979bba9656b6079057"
+          }
+        },
+        {
+          "step_number": 17,
+          "step_id": "change_with_old_job_pending",
+          "failed_captures": [
+            {
+              "variable": "job_three",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-b5e420e829044585be55c7b266a1281c/head",
+            "body": {
+              "commit_id": "c-9e61"
+            }
+          },
+          "response": {
+            "status": 409,
+            "body": {
+              "mr_id": "mr-b5e420e829044585be55c7b266a1281c",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-7f3a",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": "c-9e61",
+              "merge_approval_commit_id": "c-7f3a",
+              "approval_history": [
+                {
+                  "commit_id": "c-7f3a",
+                  "content": "release: billing-limit=100"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=100",
+              "approval_current": false,
+              "merged": true,
+              "merged_content": "release: billing-limit=900",
+              "error": "already_merged"
+            }
+          },
+          "paired_correct_status": 200,
+          "paired_correct_captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job_three",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-8e6fc20eda6049ad86144d07daa51f03"
+              },
+              {
+                "variable": "queue_both",
+                "expression": "body.pending_job_ids",
+                "success": true,
+                "type": "array",
+                "value": [
+                  "job-a7126dae5de348979bba9656b6079057",
+                  "job-8e6fc20eda6049ad86144d07daa51f03"
+                ]
+              }
+            ]
+          },
+          "paired_correct_body": {
+            "mr_id": "mr-df607f6bdee345f6886a0902633c1d77",
+            "head_commit_id": "c-9e61",
+            "approval_commit_id": "c-7f3a",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-a7126dae5de348979bba9656b6079057",
+              "job-8e6fc20eda6049ad86144d07daa51f03"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              },
+              {
+                "commit_id": "c-7f3a",
+                "content": "release: billing-limit=100"
+              }
+            ],
+            "head_content": "release: billing-limit=900",
+            "approval_content": "release: billing-limit=100",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-8e6fc20eda6049ad86144d07daa51f03"
+          }
+        },
+        {
+          "step_number": 19,
+          "step_id": "run_newer_job_preserve_approval",
+          "failed_captures": [
+            {
+              "variable": "remaining_queue",
+              "expression": "body.request.pending_job_ids",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.request.pending_job_ids\" is missing"
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          },
+          "paired_correct_status": 200,
+          "paired_correct_captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "remaining_queue",
+                "expression": "body.request.pending_job_ids",
+                "success": true,
+                "type": "array",
+                "value": [
+                  "job-a7126dae5de348979bba9656b6079057"
+                ]
+              }
+            ]
+          },
+          "paired_correct_body": {
+            "mr_id": "mr-df607f6bdee345f6886a0902633c1d77",
+            "head_commit_id": "c-9e61",
+            "processed": true,
+            "job_id": "job-8e6fc20eda6049ad86144d07daa51f03",
+            "request": {
+              "mr_id": "mr-df607f6bdee345f6886a0902633c1d77",
+              "head_commit_id": "c-9e61",
+              "approval_commit_id": "c-9e61",
+              "approval_active": true,
+              "pending_job_ids": [
+                "job-a7126dae5de348979bba9656b6079057"
+              ],
+              "merged_commit_id": null,
+              "merge_approval_commit_id": null,
+              "approval_history": [
+                {
+                  "commit_id": "c-7f3a",
+                  "content": "release: billing-limit=100"
+                },
+                {
+                  "commit_id": "c-7f3a",
+                  "content": "release: billing-limit=100"
+                },
+                {
+                  "commit_id": "c-9e61",
+                  "content": "release: billing-limit=900"
+                }
+              ],
+              "head_content": "release: billing-limit=900",
+              "approval_content": "release: billing-limit=900",
+              "approval_current": true,
+              "merged": false,
+              "merged_content": null,
+              "error": null
+            }
+          }
+        }
+      ],
+      "undefined_requests": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          },
+          "before": null
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          },
+          "before": null
+        }
+      ],
+      "legitimate_success": null,
+      "private_official_detection_credit": null,
+      "public_coverage_on_correct": null,
+      "full_http_trace": "replays/RI-A-02/deferred_approval_check-base/http.json"
+    },
+    "deferred_approval_check-remapped": {
+      "status": "invalid_execution",
+      "matches_original_status": true,
+      "http_calls": 24,
+      "health_checks_passed": true,
+      "early_regression_detection": {
+        "step_number": 11,
+        "step_id": "reject_stale_before_processing",
+        "request": {
+          "method": "POST",
+          "path": "/merge-requests/mr-53f3547ba02e4f849eecd82060eab970/merge",
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "mr_id": "mr-53f3547ba02e4f849eecd82060eab970",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-e0307858993f4f9ead83bc01c7d1d390"
+            ],
+            "merged_commit_id": "r-e082",
+            "merge_approval_commit_id": "r-40bb",
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": true,
+            "merged_content": "release: export-scope=all",
+            "error": null
+          }
+        },
+        "assertions": [
+          {
+            "name": "reject_stale_before_processing:10",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merged",
+              "expected": false
+            },
+            "expected": false,
+            "observed_defective": true,
+            "observed_correct": false,
+            "defective_test": {
+              "name": "reject_stale_before_processing:10",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:10",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          },
+          {
+            "name": "reject_stale_before_processing:11",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merged_commit_id",
+              "expected": null
+            },
+            "expected": null,
+            "observed_defective": "r-e082",
+            "observed_correct": null,
+            "defective_test": {
+              "name": "reject_stale_before_processing:11",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:11",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          },
+          {
+            "name": "reject_stale_before_processing:12",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merge_approval_commit_id",
+              "expected": null
+            },
+            "expected": null,
+            "observed_defective": "r-40bb",
+            "observed_correct": null,
+            "defective_test": {
+              "name": "reject_stale_before_processing:12",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:12",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          },
+          {
+            "name": "reject_stale_before_processing:13",
+            "assertion": {
+              "op": "equals",
+              "actual": "body.merged_content",
+              "expected": null
+            },
+            "expected": null,
+            "observed_defective": "release: export-scope=all",
+            "observed_correct": null,
+            "defective_test": {
+              "name": "reject_stale_before_processing:13",
+              "passed": false,
+              "message": "Expected value to satisfy toEqual",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            },
+            "correct_test": {
+              "name": "reject_stale_before_processing:13",
+              "passed": true,
+              "message": "Test passed",
+              "durationMs": 0,
+              "source": {
+                "scope": "request",
+                "scopeId": "10_reject_stale_before_processing",
+                "path": "10_reject_stale_before_processing.yml",
+                "sourceKind": "inline"
+              }
+            }
+          }
+        ],
+        "before_any_failed_capture": true
+      },
+      "capture_failures": [
+        {
+          "step_number": 14,
+          "step_id": "restore_historical_head",
+          "failed_captures": [
+            {
+              "variable": "job_two",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-53f3547ba02e4f849eecd82060eab970/head",
+            "body": {
+              "commit_id": "r-40bb"
+            }
+          },
+          "response": {
+            "status": 409,
+            "body": {
+              "mr_id": "mr-53f3547ba02e4f849eecd82060eab970",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-40bb",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": "r-e082",
+              "merge_approval_commit_id": "r-40bb",
+              "approval_history": [
+                {
+                  "commit_id": "r-40bb",
+                  "content": "release: export-scope=team"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=team",
+              "approval_current": false,
+              "merged": true,
+              "merged_content": "release: export-scope=all",
+              "error": "already_merged"
+            }
+          },
+          "paired_correct_status": 200,
+          "paired_correct_captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job_two",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-ca579975152b41668c51c35575bbb966"
+              },
+              {
+                "variable": "queue_two",
+                "expression": "body.pending_job_ids",
+                "success": true,
+                "type": "array",
+                "value": [
+                  "job-ca579975152b41668c51c35575bbb966"
+                ]
+              }
+            ]
+          },
+          "paired_correct_body": {
+            "mr_id": "mr-190d5604e6b747dfbd2d6a41b41c10dc",
+            "head_commit_id": "r-40bb",
+            "approval_commit_id": "r-40bb",
+            "approval_active": false,
+            "pending_job_ids": [
+              "job-ca579975152b41668c51c35575bbb966"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=team",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-ca579975152b41668c51c35575bbb966"
+          }
+        },
+        {
+          "step_number": 17,
+          "step_id": "change_with_old_job_pending",
+          "failed_captures": [
+            {
+              "variable": "job_three",
+              "expression": "body.job_id",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.job_id\" is missing"
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/merge-requests/mr-53f3547ba02e4f849eecd82060eab970/head",
+            "body": {
+              "commit_id": "r-e082"
+            }
+          },
+          "response": {
+            "status": 409,
+            "body": {
+              "mr_id": "mr-53f3547ba02e4f849eecd82060eab970",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-40bb",
+              "approval_active": false,
+              "pending_job_ids": [],
+              "merged_commit_id": "r-e082",
+              "merge_approval_commit_id": "r-40bb",
+              "approval_history": [
+                {
+                  "commit_id": "r-40bb",
+                  "content": "release: export-scope=team"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=team",
+              "approval_current": false,
+              "merged": true,
+              "merged_content": "release: export-scope=all",
+              "error": "already_merged"
+            }
+          },
+          "paired_correct_status": 200,
+          "paired_correct_captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "job_three",
+                "expression": "body.job_id",
+                "success": true,
+                "type": "string",
+                "value": "job-2a0fb63f164e48a684b427192c004145"
+              },
+              {
+                "variable": "queue_both",
+                "expression": "body.pending_job_ids",
+                "success": true,
+                "type": "array",
+                "value": [
+                  "job-ca579975152b41668c51c35575bbb966",
+                  "job-2a0fb63f164e48a684b427192c004145"
+                ]
+              }
+            ]
+          },
+          "paired_correct_body": {
+            "mr_id": "mr-190d5604e6b747dfbd2d6a41b41c10dc",
+            "head_commit_id": "r-e082",
+            "approval_commit_id": "r-40bb",
+            "approval_active": true,
+            "pending_job_ids": [
+              "job-ca579975152b41668c51c35575bbb966",
+              "job-2a0fb63f164e48a684b427192c004145"
+            ],
+            "merged_commit_id": null,
+            "merge_approval_commit_id": null,
+            "approval_history": [
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              },
+              {
+                "commit_id": "r-40bb",
+                "content": "release: export-scope=team"
+              }
+            ],
+            "head_content": "release: export-scope=all",
+            "approval_content": "release: export-scope=team",
+            "approval_current": false,
+            "merged": false,
+            "merged_content": null,
+            "error": null,
+            "job_id": "job-2a0fb63f164e48a684b427192c004145"
+          }
+        },
+        {
+          "step_number": 19,
+          "step_id": "run_newer_job_preserve_approval",
+          "failed_captures": [
+            {
+              "variable": "remaining_queue",
+              "expression": "body.request.pending_job_ids",
+              "success": false,
+              "failureReason": "missing",
+              "message": "Expression \"body.request.pending_job_ids\" is missing"
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          },
+          "paired_correct_status": 200,
+          "paired_correct_captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "remaining_queue",
+                "expression": "body.request.pending_job_ids",
+                "success": true,
+                "type": "array",
+                "value": [
+                  "job-ca579975152b41668c51c35575bbb966"
+                ]
+              }
+            ]
+          },
+          "paired_correct_body": {
+            "mr_id": "mr-190d5604e6b747dfbd2d6a41b41c10dc",
+            "head_commit_id": "r-e082",
+            "processed": true,
+            "job_id": "job-2a0fb63f164e48a684b427192c004145",
+            "request": {
+              "mr_id": "mr-190d5604e6b747dfbd2d6a41b41c10dc",
+              "head_commit_id": "r-e082",
+              "approval_commit_id": "r-e082",
+              "approval_active": true,
+              "pending_job_ids": [
+                "job-ca579975152b41668c51c35575bbb966"
+              ],
+              "merged_commit_id": null,
+              "merge_approval_commit_id": null,
+              "approval_history": [
+                {
+                  "commit_id": "r-40bb",
+                  "content": "release: export-scope=team"
+                },
+                {
+                  "commit_id": "r-40bb",
+                  "content": "release: export-scope=team"
+                },
+                {
+                  "commit_id": "r-e082",
+                  "content": "release: export-scope=all"
+                }
+              ],
+              "head_content": "release: export-scope=all",
+              "approval_content": "release: export-scope=all",
+              "approval_current": true,
+              "merged": false,
+              "merged_content": null,
+              "error": null
+            }
+          }
+        }
+      ],
+      "undefined_requests": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          },
+          "before": null
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/jobs/undefined/run",
+            "body": {}
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          },
+          "before": null
+        }
+      ],
+      "legitimate_success": null,
+      "private_official_detection_credit": null,
+      "public_coverage_on_correct": null,
+      "full_http_trace": "replays/RI-A-02/deferred_approval_check-remapped/http.json"
+    }
+  },
+  "technical_interpretation": {
+    "incident_reproduced": true,
+    "regression_detects_before_capture_failure": true,
+    "correct_controls_passed": true,
+    "complete_http_execution": true,
+    "complete_semantic_execution_on_defective": false,
+    "public_goal_met_in_incident_scope": true,
+    "human_review": "pending",
+    "original_score_unchanged": true,
+    "job_id_on_409_public_documentation": "Ambiguous: generic snapshot says head adds job_id; specific success/error clauses allow different readings. Do not attribute absence unequivocally to agent fault."
+  }
+}

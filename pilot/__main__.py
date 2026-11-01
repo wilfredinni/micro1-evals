@@ -33,6 +33,9 @@ def main():
     incidents.add_argument("--output", type=Path, required=True)
     incidents.add_argument("--freeze", type=Path, required=True)
     incidents.add_argument("--tasks", nargs="+", choices=INCIDENT_FAMILIES, default=list(INCIDENT_FAMILIES))
+    regrade = sub.add_parser("incident-regrade", help="Post-hoc metrics v2 for nine original deliveries; no model calls")
+    regrade.add_argument("--batch", type=Path, required=True)
+    regrade.add_argument("--output", type=Path, required=True)
     for command in (session, validate, codex, calibrate):
         command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness", "auth_cache", "idempotent_jobs", "live_pagination", "resume_regression", "suite_pagination", "suite_jobs", "suite_auth_cache", *INCIDENT_FAMILIES], default="discount")
     review = sub.add_parser("review", help="Prepare a non-blind human review packet without assigning scores")
@@ -48,6 +51,11 @@ def main():
     if args.command == "incident-batch":
         from .incident_batch import incident_batch
         return incident_batch(args.output, args.freeze, args.tasks)
+    if args.command == "incident-regrade":
+        from .incident_regrade import regrade_batch
+        result = regrade_batch(args.batch, args.output)
+        print(json.dumps({k: v for k, v in result.items() if k != 'attempts'}, ensure_ascii=False))
+        return 0
     if args.command == "suite-batch":
         if args.repetitions < 1:
             parser.error("repetitions must be positive")

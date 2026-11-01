@@ -1,0 +1,22 @@
+name: later_head
+method: POST
+url: http://127.0.0.1:53238/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/head";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr"))));
+    noodle.request.url="http://127.0.0.1:53238"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("initial")});
+capture:
+  later_job:
+    value: body.job_id
+tests: |2-
+  test("later_head:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
