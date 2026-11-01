@@ -1,0 +1,21 @@
+name: repeat_cancellation
+method: POST
+url: http://127.0.0.1:49817/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/cancel";
+    noodle.request.url="http://127.0.0.1:49817"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("repeat_cancellation:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("repeat_cancellation:1",()=>{const a=noodle.response.json()["event_id"]; const e=noodle.run.get("cancellation_event"); expect(a).toEqual(e);});
+  test("repeat_cancellation:2",()=>{const a=noodle.response.json()["subscription"]; const e=noodle.run.get("canceled_subscription"); expect(a).toEqual(e);});
+  test("repeat_cancellation:3",()=>{const a=noodle.response.json()["subscription"]["status"]; const e="canceled"; expect(a).toEqual(e);});

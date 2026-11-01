@@ -1,0 +1,27 @@
+name: create
+method: POST
+url: http://127.0.0.1:64573/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:64573"+path;
+    noodle.request.headers.set("Idempotency-Key",String(noodle.run.get("key")));
+    noodle.request.body.setJson({"dataset_id":noodle.run.get("dataset"),"format":noodle.run.get("format")});
+capture:
+  job:
+    value: body.job_id
+  accepted:
+    value: body.accepted_tick
+  ready:
+    value: body.ready_at_tick
+tests: |2-
+  test("create:0",()=>{const a=noodle.response.status; const e=202; expect(a).toEqual(e);});
+  test("create:1",()=>{const a=noodle.response.json()["state"]; const e="queued"; expect(a).toEqual(e);});

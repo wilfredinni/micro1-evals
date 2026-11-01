@@ -1,0 +1,18 @@
+name: verify_new_after_recovery
+method: GET
+url: http://127.0.0.1:49648/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_new_id"))));
+    noodle.request.url="http://127.0.0.1:49648"+path;
+tests: |2-
+  test("verify_new_after_recovery:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});
+  test("verify_new_after_recovery:1",()=>{const a=noodle.response.json()["object"]; const e=null; expect(a).toEqual(e);});
+  test("verify_new_after_recovery:2",()=>{const a=noodle.response.json()["error"]["code"]; const e="object_not_found"; expect(a).toEqual(e);});
+  test("verify_new_after_recovery:3",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});
+  test("verify_new_after_recovery:4",()=>{const a=noodle.response.json()["object"]; const e=noodle.run.get("new_before"); expect(a).toEqual(e);});

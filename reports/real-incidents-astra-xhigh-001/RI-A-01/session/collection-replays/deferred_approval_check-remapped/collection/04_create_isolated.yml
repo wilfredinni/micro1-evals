@@ -1,0 +1,35 @@
+name: create_isolated
+method: POST
+url: http://127.0.0.1:49461/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests";
+    noodle.request.url="http://127.0.0.1:49461"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("b")});
+capture:
+  mrb:
+    value: body.mr_id
+tests: |2-
+  test("create_isolated:0",()=>{const a=noodle.response.status; const e=201; expect(a).toEqual(e);});
+  test("create_isolated:1",()=>{const a=noodle.response.json()["mr_id"]; const e=noodle.run.get("mra"); expect(a).not.toEqual(e);});
+  test("create_isolated:2",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("b"); expect(a).toEqual(e);});
+  test("create_isolated:3",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("contentb"); expect(a).toEqual(e);});
+  test("create_isolated:4",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("create_isolated:5",()=>{const a=noodle.response.json()["approval_content"]; const e=null; expect(a).toEqual(e);});
+  test("create_isolated:6",()=>{const a=noodle.response.json()["approval_active"]; const e=false; expect(a).toEqual(e);});
+  test("create_isolated:7",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("create_isolated:8",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("create_isolated:9",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("create_isolated:10",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("create_isolated:11",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("create_isolated:12",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("create_isolated:13",()=>{const a=noodle.response.json()["approval_history"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("create_isolated:14",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});

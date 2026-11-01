@@ -1,0 +1,19 @@
+name: restore_reads
+method: POST
+url: http://127.0.0.1:51036/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/storage/read-availability";
+    noodle.request.url="http://127.0.0.1:51036"+path;
+    noodle.request.body.setJson({"available":true});
+tests: |2-
+  test("restore_reads:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("restore_reads:1",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});

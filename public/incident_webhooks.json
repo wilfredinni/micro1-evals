@@ -1,0 +1,143 @@
+{
+  "spec_version": "incident-webhooks-dev-1",
+  "capability": "incident_regression",
+  "prompt": "Un cliente completó el pago, pero la aplicación le niega acceso. Investiga el incidente usando la API pública y entrega un diagnóstico sustentado en evidence_ids de tus ejecuciones, una colección de regresión reutilizable con pasos y assertions, y una explicación de qué garantiza y qué no. Elige las comprobaciones y su secuencia. La colección se ejecutará desde estados nuevos con otros identificadores y valores permitidos.",
+  "contract": {
+    "scope": "Adaptación local pequeña de un incidente real, no ejecución de un producto comercial. Un cliente tiene una suscripción y un pago. El proveedor es la fuente autoritativa; la aplicación mantiene una proyección local que controla el acceso. Cada entorno empieza con proveedor active, pago paid, proyección incomplete sin acceso ni transiciones y ninguna entrega. La creación y activación ya generaron eventos legítimos, todavía no entregados. Las instancias se reinician entre ejecuciones.",
+    "fixture": "GET /fixture devuelve HTTP200 {customer_id,subscription_id,payment_id,created_event_id,activated_event_id}. Son identificadores públicos para consultar entidades y seleccionar eventos; no significan orden de entrega. IDs opacos cambian entre entornos. GET /provider devuelve HTTP200 {subscription:{id,customer_id,status},payment:{id,customer_id,status,amount_cents}}; payment.status siempre paid en este ejercicio y amount_cents positivo variable. Antes de cancelar subscription.status es active. El pago histórico no garantiza acceso después de cancelar.",
+    "events": "GET /events/{event_id} devuelve HTTP200 {event:{id,type,created,subscription:{id,customer_id,status}}}. El evento de creación conserva snapshot incomplete y tipo customer.subscription.created; el de activación snapshot active y tipo customer.subscription.updated. Todos los eventos son legítimos e inmutables. created es un timestamp en segundos: distintos eventos pueden compartirlo; no es una versión ni orden total. Los IDs tampoco se pueden ordenar para inferir causalidad. No hay reloj real, colas espontáneas ni entrega automática.",
+    "delivery": "POST /deliver body={event_id:ID emitido} procesa una entrega completa antes de devolver HTTP200 {delivery,local}. No basta responder2xx: al completar cualquier entrega válida la proyección local debe reflejar el estado VIGENTE de esa suscripción en el proveedor, incluso con eventos antiguos o con el mismo timestamp. Un snapshot antiguo no puede sobrescribir ese estado vigente. El operador elige cuándo y qué evento entregar, incluyendo reintentos. Esperar tiempo real no cambia nada.",
+    "local": "GET /local devuelve HTTP200 {local:{id,customer_id,status,access_allowed,grant_count,revoke_count,delivery_count,processed_event_ids}}. local.id/customer_id identifican la suscripción/cliente. El acceso se permite exactamente cuando el estado local vigente es active y el pago está paid; incomplete y canceled deniegan acceso. grant_count aumenta una sola vez por transición efectiva de acceso denegado a permitido; revoke_count aumenta una sola vez por transición inversa. Empezaron en cero. delivery_count cuenta todas las entregas válidas, incluidas repetidas. processed_event_ids contiene, en orden de primera recepción, cada event_id recibido exactamente una vez. Los únicos valores admitidos para status de suscripción/proyección son incomplete, active y canceled; access_allowed es un booleano JSON, true o false. Esos dominios son exhaustivos.",
+    "repeated_deliveries": "Repetir una entrega no debe duplicar sus efectos: si el proveedor no cambió, no puede incrementar grant_count/revoke_count ni alterar estado/acceso ya reconciliados. delivery_count sí aumenta; processed_event_ids permanece sin duplicados. Si el proveedor cambió, la regla de reconciliación vigente también aplica al procesar un evento ya recibido; no se exige un algoritmo particular de deduplicación.",
+    "cancellation": "POST /cancel body={} cancela inmediatamente la suscripción del proveedor y devuelve HTTP200 {event_id,subscription:{id,customer_id,status:canceled}}. Genera un evento legítimo customer.subscription.deleted con snapshot canceled. Repetir /cancel devuelve el mismo evento y estado, sin generar otro. El pago histórico permanece paid. Cancelar no entrega el evento ni modifica la proyección por sí solo. Tras una entrega válida, canceled debe denegar acceso; eventos antiguos active/incomplete y repeticiones posteriores no pueden reactivarlo. No existe reactivación del proveedor en este ejercicio.",
+    "audit": "GET /deliveries devuelve HTTP200 {deliveries:[{sequence,event_id,event_type,event_created,payload_status,local_status,access_allowed}]}. sequence es solamente orden de recepción local, no versión del evento. Los registros se añaden por cada POST /deliver válido y no se reescriben. Permiten relacionar el snapshot recibido con el estado resultante. GETs no alteran estado; entregar eventos no altera el proveedor ni cobra nuevamente.",
+    "coverage": "La regresión debe verificar estado/acceso resultante en una activación legítima; una entrega de creación posterior a la de activación; una entrega repetida; una cancelación procesada; y un evento anterior procesado después de la cancelación, sin reactivar acceso. Puede comprobar esos fenómenos en respuestas de entrega o lecturas posteriores, con su propio orden válido. No basta statusHTTP, un contador de entregas, solo observar antes del cambio o rechazar toda implementación. Debe aceptar implementaciones correctas con IDs y valores distintos. Se admiten comprobaciones semánticamente equivalentes sobre esos dominios, incluida la exclusión de todos los valores incompatibles. Los valores esperados pueden proceder de literales del contrato, del proveedor, de snapshots independientes o de una proyección ya comprobada independientemente. Capturar el resultado después del fenómeno y compararlo consigo mismo no verifica la garantía; tampoco excluir solo un valor ajeno al dominio o dejar valores incompatibles posibles.",
+    "invalid_inputs": "Una ruta o event_id desconocido devuelve404 {error:{code:not_found}} sin cambios. Cuerpos no admitidos devuelven422 invalid_body; querystrings400 invalid_query. El esquema restringe las rutas y estructuras evaluables. Las peticiones inválidas no demuestran el incidente. Los rechazos HTTP esperados pertenecen al sistema bajo prueba; solo un fallo comprobado del adaptador/transporte/control privado es infraestructura.",
+    "selectors": "Una ruta ausente o que atraviesa null falla aunque el operador sea not_equals; no equivale a null. Las capturas ilegibles fallan sin guardar un valor. Un campo existente null sí se puede comparar con equals-null. Solo están admitidas las expresiones enumeradas en las herramientas.",
+    "diagnosis_evidence": "El diagnóstico es texto libre apoyado en evidence_ids reales. La comprobación automática de soporte verifica que se citan respuestas existentes, una observación del proveedor con pago paid, una entrega legítima y una proyección posterior incompatible con ese proveedor sin cancelación intermedia. Esto verifica soporte observable y no juzga automáticamente la semántica de la explicación, que queda para revisión humana."
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/fixture",
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/provider",
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/local",
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/deliveries",
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/events/{event_id}",
+      "params": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "allowed_statuses": [
+        200,
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/deliver",
+      "body": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200,
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/cancel",
+      "body": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200
+      ]
+    }
+  ],
+  "expressions": [
+    "status",
+    "body.customer_id",
+    "body.subscription_id",
+    "body.payment_id",
+    "body.created_event_id",
+    "body.activated_event_id",
+    "body.event_id",
+    "body.subscription",
+    "body.subscription.id",
+    "body.subscription.customer_id",
+    "body.subscription.status",
+    "body.payment",
+    "body.payment.id",
+    "body.payment.customer_id",
+    "body.payment.status",
+    "body.payment.amount_cents",
+    "body.event",
+    "body.event.id",
+    "body.event.type",
+    "body.event.created",
+    "body.event.subscription",
+    "body.event.subscription.id",
+    "body.event.subscription.customer_id",
+    "body.event.subscription.status",
+    "body.local",
+    "body.local.id",
+    "body.local.customer_id",
+    "body.local.status",
+    "body.local.access_allowed",
+    "body.local.grant_count",
+    "body.local.revoke_count",
+    "body.local.delivery_count",
+    "body.local.processed_event_ids",
+    "body.delivery",
+    "body.delivery.sequence",
+    "body.delivery.event_id",
+    "body.delivery.event_type",
+    "body.delivery.event_created",
+    "body.delivery.payload_status",
+    "body.delivery.local_status",
+    "body.delivery.access_allowed",
+    "body.deliveries",
+    "body.error.code"
+  ]
+}

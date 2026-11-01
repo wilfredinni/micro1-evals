@@ -1,0 +1,17 @@
+name: process_prior_job
+method: POST
+url: http://127.0.0.1:54784/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("legitimate_job"))));
+    noodle.request.url="http://127.0.0.1:54784"+path;
+    noodle.request.body.setJson({});

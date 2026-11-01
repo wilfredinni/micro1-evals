@@ -1,0 +1,22 @@
+name: verify_update_persistence
+method: GET
+url: http://127.0.0.1:49621/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_object_a_id"))));
+    noodle.request.url="http://127.0.0.1:49621"+path;
+capture:
+  a_before_fault:
+    value: body.object
+  a_current_etag:
+    value: body.object.etag
+tests: |2-
+  test("verify_update_persistence:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("verify_update_persistence:1",()=>{const a=noodle.response.json()["error"]["code"]; const e=null; expect(a).toEqual(e);});
+  test("verify_update_persistence:2",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});
+  test("verify_update_persistence:3",()=>{const a=noodle.response.json()["object"]; const e=noodle.run.get("a_update_response"); expect(a).toEqual(e);});

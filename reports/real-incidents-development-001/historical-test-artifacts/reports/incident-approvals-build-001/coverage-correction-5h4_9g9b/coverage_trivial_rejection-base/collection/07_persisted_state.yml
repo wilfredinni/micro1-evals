@@ -1,0 +1,14 @@
+name: persisted_state
+method: GET
+url: http://127.0.0.1:60649/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr"))));
+    noodle.request.url="http://127.0.0.1:60649"+path;
+tests: |2-
+  test("persisted_state:0",()=>{const a=noodle.response.json()["merged_content"]; const e="__unrelated_sentinel__"; expect(a).not.toEqual(e);});

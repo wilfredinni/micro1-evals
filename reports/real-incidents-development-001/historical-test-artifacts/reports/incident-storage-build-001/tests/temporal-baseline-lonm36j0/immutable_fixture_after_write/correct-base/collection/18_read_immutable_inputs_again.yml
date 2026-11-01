@@ -1,0 +1,20 @@
+name: read_immutable_inputs_again
+method: GET
+url: http://127.0.0.1:62325/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/fixture";
+    noodle.request.url="http://127.0.0.1:62325"+path;
+capture:
+  fixture_b_id:
+    value: body.object_b_id
+  fixture_b_value:
+    value: body.initial_b
+  fixture_b_etag:
+    value: body.etag_b
+tests: |2-
+  test("read_immutable_inputs_again:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});

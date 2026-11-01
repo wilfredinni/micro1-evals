@@ -1,0 +1,24 @@
+name: deliver_cancel
+method: POST
+url: http://127.0.0.1:56437/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:56437"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("cancelled")});
+tests: |2-
+  test("deliver_cancel:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("deliver_cancel:1",()=>{const a=noodle.response.json()["local"]["id"]; const e=noodle.run.get("subscription"); expect(a).toEqual(e);});
+  test("deliver_cancel:2",()=>{const a=noodle.response.json()["local"]["status"]; const e="active"; expect(a).not.toEqual(e);});
+  test("deliver_cancel:3",()=>{const a=noodle.response.json()["local"]["status"]; const e="incomplete"; expect(a).not.toEqual(e);});
+  test("deliver_cancel:4",()=>{const a=noodle.response.json()["local"]["access_allowed"]; const e=true; expect(a).not.toEqual(e);});
+  test("deliver_cancel:5",()=>{const a=noodle.response.json()["local"]["grant_count"]; const e=1; expect(a).toEqual(e);});
+  test("deliver_cancel:6",()=>{const a=noodle.response.json()["local"]["revoke_count"]; const e=1; expect(a).toEqual(e);});

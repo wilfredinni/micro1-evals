@@ -1,14 +1,14 @@
 {
-  "report_version": 2,
-  "recorded_at_utc": "2026-10-31T23:09:40.928384+00:00",
+  "report_version": 3,
+  "recorded_at_utc": "2026-11-01T00:35:54.967403+00:00",
   "model": "gpt-6-astra",
   "effort": "xhigh",
   "development_only": true,
-  "total_model_attempts": 62,
+  "total_model_attempts": 71,
   "total_reviewed_attempts": 62,
-  "human_reviews_pending_for_model_attempts": 0,
+  "human_reviews_pending_for_model_attempts": 9,
   "aggregate_score_across_capabilities": null,
-  "aggregation_rule": "Keep api_diagnosis, regression_design and suite_generation metrics separate. Do not sum points across capabilities; suite_generation has no numeric score.",
+  "aggregation_rule": "Keep api_diagnosis, regression_design, suite_generation and incident_regression separate. No points summed across capabilities; collections and incident regression have no numeric score.",
   "capabilities": {
     "api_diagnosis": {
       "recorded_at_utc": "2026-10-31T17:02:59.269172+00:00",
@@ -353,18 +353,65 @@
       "blinded": false,
       "numeric_scale_assigned": false,
       "human_review_registry": "suite-generation-development-001/human-review-carlos.json"
+    },
+    "incident_regression": {
+      "metrics_version": "real-incidents-metrics-1",
+      "protocol_version": "real-incidents-protocol-1",
+      "development_tasks": 3,
+      "distinct_private_defects": 3,
+      "total_model_attempts": 9,
+      "total_reviewed_attempts": 0,
+      "human_reviews_pending_for_model_attempts": 9,
+      "human_review_status": "pending",
+      "numeric_score": null,
+      "batch": "real-incidents-astra-xhigh-001",
+      "report": "real-incidents-development-001/REPORT.md",
+      "human_review": "real-incidents-astra-xhigh-001-human-review/index.html",
+      "accepted_deliveries": 9,
+      "valid_collections": 9,
+      "execution_valid": 7,
+      "diagnostic_evidence_supported": 9,
+      "regression_full_success": 7,
+      "full_automatic_success": 7,
+      "correct_control_runs_passed": 18,
+      "defective_runs_detected": 14,
+      "false_positives": 0,
+      "budget_exhaustions": 0,
+      "infrastructure_incidents": 0,
+      "evaluator_errors": 0,
+      "termination_counts": {
+        "completed": 9
+      },
+      "agent_http": 216,
+      "replay_http": 864,
+      "agent_seconds": 2456.2092635817826,
+      "replay_seconds": 64.4291277078446,
+      "interpretation_caveat": {
+        "attempts": [
+          "RI-A-02",
+          "RI-A-03"
+        ],
+        "official_detection_credit": null,
+        "observable_early_violations": true,
+        "source": "real-incidents-development-001/independent-review/post-model-observations/",
+        "method": "Read-only review of saved actual HTTP evidence; no new execution or regrading. Later missing captures trigger a frozen global validity veto not literally spelled out in task.json."
+      }
     }
   },
-  "latest_audit": "suite-generation-development-001/model-audit.json",
-  "latest_report": "resume-regression-v1-v2-human-review-001/REPORT.md",
+  "latest_audit": "real-incidents-development-001/model-audit.json",
+  "latest_report": "real-incidents-development-001/REPORT.md",
   "latest_human_review": "resume-regression-v1-v2-human-review-001/human-review-carlos.json",
-  "latest_pending_reviews": [],
+  "latest_pending_reviews": [
+    "real-incidents-astra-xhigh-001-human-review/index.html"
+  ],
   "limitations": [
-    "Development only; historical diagnostic and regression tasks plus three suite-generation tasks; no held-out set.",
-    "All 62 attempts have completed non-blind human reviews: 42 diagnostic and 11 regression attempts approved on their existing rubrics; nine suite-generation attempts reviewed without a numeric scale. Human approval does not override rejected submissions, automatic scores or semantic failures.",
+    "Development only: historical tasks plus three local real-incident adaptations; no held-out set and no original product deployments.",
+    "The prior 62 non-blind human decisions remain unchanged; 9 new incident-regression reviews are pending. No new human approval or numeric score assigned. Human approval does not override rejected submissions, automatic scores or semantic failures.",
     "Original RR-A-02 remains0/8 and semantic not_evaluated; v2 RR-A-02 is accepted/executed and4/8 due to false positives on corrected implementations.",
     "Both schema/feedback/example and time changed; this is not a causal isolation or definitive time calibration.",
-    "Subscription CLI does not report monetary cost per attempt or a dated model snapshot."
+    "Subscription CLI does not report monetary cost per attempt or a dated model snapshot.",
+    "Incident protocol: three attempts per task, one model, 24 HTTP and 360 seconds provisional; insufficient for a statistical difficulty claim.",
+    "RI-A-02 and RI-A-03 observed the defect before later missing-capture failures. Frozen scoring sets detected=null for the whole invalid execution; this global veto was not literal in the public task. Preserve the original result and distinguish it from absence of semantic evidence."
   ],
   "latest_review_verification": "resume-regression-v1-v2-human-review-001/verification.json"
 }

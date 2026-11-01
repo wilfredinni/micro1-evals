@@ -1,0 +1,17 @@
+name: authoritative_canceled_paid
+method: GET
+url: http://127.0.0.1:49903/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/provider";
+    noodle.request.url="http://127.0.0.1:49903"+path;
+tests: |2-
+  test("authoritative_canceled_paid:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("authoritative_canceled_paid:1",()=>{const a=noodle.response.json()["subscription"]; const e=noodle.run.get("canceled_subscription"); expect(a).toEqual(e);});
+  test("authoritative_canceled_paid:2",()=>{const a=noodle.response.json()["subscription"]["status"]; const e="canceled"; expect(a).toEqual(e);});
+  test("authoritative_canceled_paid:3",()=>{const a=noodle.response.json()["payment"]; const e=noodle.run.get("initial_payment"); expect(a).toEqual(e);});
+  test("authoritative_canceled_paid:4",()=>{const a=noodle.response.json()["payment"]["status"]; const e="paid"; expect(a).toEqual(e);});

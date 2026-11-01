@@ -1,0 +1,1 @@
+IR-2 resolved by independent revalidation. Four collections, each on two correct and two defective environments. Original field-alias and operator-equivalence probes accepted; reference and delivery-only positive accepted. Full replay and coverage through shared runtime, no models or human approvals.

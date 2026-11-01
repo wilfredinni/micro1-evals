@@ -1,0 +1,28 @@
+name: observe_isolation
+method: GET
+url: http://127.0.0.1:50852/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("my"))));
+    noodle.request.url="http://127.0.0.1:50852"+path;
+tests: |2-
+  test("observe_isolation:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("observe_isolation:1",()=>{const a=noodle.response.json()["mr_id"]; const e=noodle.run.get("my"); expect(a).toEqual(e);});
+  test("observe_isolation:2",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});
+  test("observe_isolation:3",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("a"); expect(a).toEqual(e);});
+  test("observe_isolation:4",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("content_a"); expect(a).toEqual(e);});
+  test("observe_isolation:5",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("observe_isolation:6",()=>{const a=noodle.response.json()["approval_content"]; const e=null; expect(a).toEqual(e);});
+  test("observe_isolation:7",()=>{const a=noodle.response.json()["approval_active"]; const e=false; expect(a).toEqual(e);});
+  test("observe_isolation:8",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("observe_isolation:9",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("observe_isolation:10",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("observe_isolation:11",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("observe_isolation:12",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("observe_isolation:13",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=noodle.run.get("empty_jobs"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("observe_isolation:14",()=>{const a=noodle.response.json()["approval_history"]; const e=noodle.run.get("empty_history"); expect(a).toEqual(e);});

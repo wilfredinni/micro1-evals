@@ -1,0 +1,20 @@
+name: missing_baseline
+method: GET
+url: http://127.0.0.1:49648/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_missing_id"))));
+    noodle.request.url="http://127.0.0.1:49648"+path;
+capture:
+  missing_before:
+    value: body.object
+tests: |2-
+  test("missing_baseline:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});
+  test("missing_baseline:1",()=>{const a=noodle.response.json()["object"]; const e=null; expect(a).toEqual(e);});
+  test("missing_baseline:2",()=>{const a=noodle.response.json()["error"]["code"]; const e="object_not_found"; expect(a).toEqual(e);});
+  test("missing_baseline:3",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});

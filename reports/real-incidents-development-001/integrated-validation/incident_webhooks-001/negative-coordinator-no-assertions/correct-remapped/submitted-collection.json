@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "fixture",
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "capture": {
+        "subscription": "body.subscription_id",
+        "created": "body.created_event_id",
+        "activated": "body.activated_event_id"
+      },
+      "assertions": []
+    },
+    {
+      "id": "paid_provider",
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "created_event",
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "activated_event",
+      "request": {
+        "method": "GET",
+        "path": "/events/{event_id}",
+        "params": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "activate",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "late_created",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "after_reorder",
+      "request": {
+        "method": "GET",
+        "path": "/local"
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "repeat_created",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "after_repeat",
+      "request": {
+        "method": "GET",
+        "path": "/local"
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "cancel",
+      "request": {
+        "method": "POST",
+        "path": "/cancel",
+        "body": {}
+      },
+      "capture": {
+        "cancelled": "body.event_id"
+      },
+      "assertions": []
+    },
+    {
+      "id": "cancel_provider",
+      "request": {
+        "method": "GET",
+        "path": "/provider"
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "deliver_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "cancelled"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "old_active_after_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "activated"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "repeat_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "cancelled"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "old_created_after_cancel",
+      "request": {
+        "method": "POST",
+        "path": "/deliver",
+        "body": {
+          "event_id": {
+            "ref": "created"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "final_local",
+      "request": {
+        "method": "GET",
+        "path": "/local"
+      },
+      "capture": {},
+      "assertions": []
+    },
+    {
+      "id": "audit_deliveries",
+      "request": {
+        "method": "GET",
+        "path": "/deliveries"
+      },
+      "capture": {},
+      "assertions": []
+    }
+  ]
+}

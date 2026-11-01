@@ -1,0 +1,31 @@
+name: update_with_current_etag
+method: PUT
+url: http://127.0.0.1:50434/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_object_a_id"))));
+    noodle.request.url="http://127.0.0.1:50434"+path;
+    noodle.request.headers.set("If-Match",String(noodle.run.get("a_verified_etag")));
+    noodle.request.body.setJson({"value":noodle.run.get("f_replacement_a")});
+capture:
+  a_updated_object:
+    value: body.object
+  a_updated_etag:
+    value: body.object.etag
+tests: |2-
+  test("update_with_current_etag:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("update_with_current_etag:1",()=>{const a=noodle.response.json()["error"]["code"]; const e=null; expect(a).toEqual(e);});
+  test("update_with_current_etag:2",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});
+  test("update_with_current_etag:3",()=>{const a=noodle.response.json()["object"]["id"]; const e=noodle.run.get("f_object_a_id"); expect(a).toEqual(e);});
+  test("update_with_current_etag:4",()=>{const a=noodle.response.json()["object"]["value"]; const e=noodle.run.get("f_replacement_a"); expect(a).toEqual(e);});
+  test("update_with_current_etag:5",()=>{const a=noodle.response.json()["object"]["etag"]; const e=noodle.run.get("a_verified_etag"); expect(a).not.toEqual(e);});
+  test("update_with_current_etag:6",()=>{const a=noodle.response.json()["object"]["etag"]; const e=null; expect(a).not.toEqual(e);});

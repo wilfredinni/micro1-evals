@@ -1,0 +1,15 @@
+name: created_event
+method: GET
+url: http://127.0.0.1:56533/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/events/{event_id}";
+    path=path.replace("{event_id}",encodeURIComponent(String(noodle.run.get("created"))));
+    noodle.request.url="http://127.0.0.1:56533"+path;
+tests: |2-
+  test("created_event:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("created_event:1",()=>{const a=noodle.response.json()["event"]["subscription"]["status"]; const e="incomplete"; expect(a).toEqual(e);});

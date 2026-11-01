@@ -1,0 +1,22 @@
+name: preserve_a_after_rejections
+method: GET
+url: http://127.0.0.1:50352/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_object_a_id"))));
+    noodle.request.url="http://127.0.0.1:50352"+path;
+capture:
+  a_verified_etag:
+    value: body.object.etag
+tests: |2-
+  test("preserve_a_after_rejections:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("preserve_a_after_rejections:1",()=>{const a=noodle.response.json()["error"]["code"]; const e=null; expect(a).toEqual(e);});
+  test("preserve_a_after_rejections:2",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});
+  test("preserve_a_after_rejections:3",()=>{const a=noodle.response.json()["object"]["id"]; const e=noodle.run.get("f_object_a_id"); expect(a).toEqual(e);});
+  test("preserve_a_after_rejections:4",()=>{const a=noodle.response.json()["object"]["value"]; const e=noodle.run.get("f_initial_a"); expect(a).toEqual(e);});
+  test("preserve_a_after_rejections:5",()=>{const a=noodle.response.json()["object"]["etag"]; const e=noodle.run.get("f_etag_a"); expect(a).toEqual(e);});

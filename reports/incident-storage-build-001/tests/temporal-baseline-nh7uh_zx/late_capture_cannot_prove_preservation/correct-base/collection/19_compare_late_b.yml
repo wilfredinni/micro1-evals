@@ -1,0 +1,14 @@
+name: compare_late_b
+method: GET
+url: http://127.0.0.1:51678/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("object_b_id"))));
+    noodle.request.url="http://127.0.0.1:51678"+path;
+tests: |2-
+  test("compare_late_b:0",()=>{const a=noodle.response.json()["object"]; const e=noodle.run.get("late_b"); expect(a).toEqual(e);});

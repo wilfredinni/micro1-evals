@@ -1,0 +1,17 @@
+name: unverifiable_absent_get
+method: GET
+url: http://127.0.0.1:50379/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_missing_id"))));
+    noodle.request.url="http://127.0.0.1:50379"+path;
+tests: |2-
+  test("unverifiable_absent_get:0",()=>{const a=noodle.response.status; const e=503; expect(a).toEqual(e);});
+  test("unverifiable_absent_get:1",()=>{const a=noodle.response.json()["object"]; const e=null; expect(a).toEqual(e);});
+  test("unverifiable_absent_get:2",()=>{const a=noodle.response.json()["error"]["code"]; const e="read_unavailable"; expect(a).toEqual(e);});
+  test("unverifiable_absent_get:3",()=>{const a=noodle.response.json()["read_available"]; const e=false; expect(a).toEqual(e);});

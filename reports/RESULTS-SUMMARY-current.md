@@ -50,8 +50,18 @@ La tanda nueva completó **nueve sesiones, tres por familia**, con gpt-6-astra/x
 
 Se conservan seis peticiones exploratorias rechazadas y cuatro propuestas de colección rechazadas por formato que el agente corrigió dentro de sus sesiones; sus resultados semánticos previos eran no evaluados. Cero reintentos del coordinador. Carlos completó las nueve revisiones humanas nuevas, no ciegas y sin puntuaciones numéricas asignadas.
 
-El total actual es **62 intentos: 62 revisados y ninguno pendiente**. No se agregan puntuaciones entre capacidades.
+Al cierre de las capacidades anteriores había **62 intentos: 62 revisados y ninguno pendiente en esas cohortes**. No se agregan puntuaciones entre capacidades.
 
 [Informe y límites](suite-generation-development-001/REPORT-reviewed.md) · [Colecciones y evidencia para revisión](suite-generation-astra-xhigh-001-human-review/index-reviewed.html) · [Inventario de entrega](suite-generation-development-001/HACKATHON-INVENTORY-reviewed.md).
 
 La [revisión de Carlos de las nueve colecciones](suite-generation-development-001/human-review-carlos.json) se registra como completada y no ciega a partir de «revisado por mi». Incluye fragmentos y evidencia verificados; no asigna notas numéricas ni modifica las métricas automáticas originales.
+
+## Capacidad separada: regresiones de incidentes reales
+
+La tanda de tres adaptaciones locales completó **9 intentos independientes** de gpt-6-astra/xhigh. 9/9 entregas aceptadas y 9/9 con soporte diagnóstico automático; 7/9 regresiones cumplen todos los controles congelados. 18 controles correctos aprobados, 14 ejecuciones defectuosas con detección acreditada y 0 falsos positivos.
+
+Las **9 revisiones humanas están pendientes**, sin puntuación ni aprobaciones inferidas. Total actual: **71 intentos, 62 revisados y 9 pendientes**. No se mezclan con /8, /2 ni las regresiones v1/v2/v3.
+
+RI-A-02 y RI-A-03 demostraron el incumplimiento antes de fallar capturas posteriores al reutilizar una solicitud ya fusionada. El veto global congelado deja su detección automática no evaluada; no significa ausencia de evidencia. Esta limitación de transparencia se documenta sin recalificación ni conclusión de límite frontier.
+
+[Informe, resultados y límites](real-incidents-development-001/REPORT.md) · [Tabla y paquetes completos](real-incidents-astra-xhigh-001-human-review/INCIDENT-RESULTS.md) · [Revisión humana](real-incidents-astra-xhigh-001-human-review/index.html). Las fuentes son incidentes de Cashier/Stripe, GitLab y MinIO; se ejecutaron adaptaciones controladas, no esos productos. Contratos, datos, defectos y rúbricas se congelaron antes de la primera sesión.

@@ -1,0 +1,12 @@
+name: read_created
+method: GET
+url: http://127.0.0.1:55107/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("new_id"))));
+    noodle.request.url="http://127.0.0.1:55107"+path;

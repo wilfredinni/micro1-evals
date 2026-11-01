@@ -1,0 +1,23 @@
+name: activate
+method: POST
+url: http://127.0.0.1:56353/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:56353"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("activated")});
+tests: |2-
+  test("activate:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("activate:1",()=>{const a=noodle.response.json()["local"]["id"]; const e=noodle.run.get("subscription"); expect(a).toEqual(e);});
+  test("activate:2",()=>{const a=noodle.response.json()["delivery"]["local_status"]; const e="active"; expect(a).toEqual(e);});
+  test("activate:3",()=>{const a=noodle.response.json()["delivery"]["access_allowed"]; const e=true; expect(a).toEqual(e);});
+  test("activate:4",()=>{const a=noodle.response.json()["local"]["grant_count"]; const e=1; expect(a).toEqual(e);});
+  test("activate:5",()=>{const a=noodle.response.json()["local"]["revoke_count"]; const e=0; expect(a).toEqual(e);});

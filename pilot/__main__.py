@@ -6,6 +6,7 @@ import sys
 
 from .api import serve, strict_json
 from .session import Session, public_task, task_variants
+from .suite_core import ALL_FAMILIES, INCIDENT_FAMILIES
 
 
 def main():
@@ -28,8 +29,12 @@ def main():
     suites = sub.add_parser("suite-batch", help="Nine isolated suite-generation sessions; no diagnosis scale")
     suites.add_argument("--output", type=Path, required=True)
     suites.add_argument("--repetitions", type=int, default=3)
+    incidents = sub.add_parser("incident-batch", help="Frozen sequential real-incident adaptations; three attempts per valid task")
+    incidents.add_argument("--output", type=Path, required=True)
+    incidents.add_argument("--freeze", type=Path, required=True)
+    incidents.add_argument("--tasks", nargs="+", choices=INCIDENT_FAMILIES, default=list(INCIDENT_FAMILIES))
     for command in (session, validate, codex, calibrate):
-        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness", "auth_cache", "idempotent_jobs", "live_pagination", "resume_regression", "suite_pagination", "suite_jobs", "suite_auth_cache"], default="discount")
+        command.add_argument("--task", choices=["discount", "idempotency", "concurrency", "pagination", "authorization", "async_jobs", "cache_freshness", "auth_cache", "idempotent_jobs", "live_pagination", "resume_regression", "suite_pagination", "suite_jobs", "suite_auth_cache", *INCIDENT_FAMILIES], default="discount")
     review = sub.add_parser("review", help="Prepare a non-blind human review packet without assigning scores")
     review.add_argument("--batch", type=Path, required=True)
     review.add_argument("--output", type=Path, required=True)
@@ -40,13 +45,18 @@ def main():
         parser.error("output must be a new directory (evidence is never overwritten)")
     if hasattr(args, "time_limit") and (not math.isfinite(args.time_limit) or args.time_limit <= 0):
         parser.error("time-limit must be finite and positive")
+    if args.command == "incident-batch":
+        from .incident_batch import incident_batch
+        return incident_batch(args.output, args.freeze, args.tasks)
     if args.command == "suite-batch":
         if args.repetitions < 1:
             parser.error("repetitions must be positive")
         from .suite_session import suite_batch
         return suite_batch(args.output, args.repetitions)
     if args.command == "calibrate":
-        if args.task in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
+        if args.task in INCIDENT_FAMILIES:
+            parser.error("Incident tasks use incident-batch with a validated freeze")
+        if args.task in ALL_FAMILIES:
             parser.error("Suite generation uses suite-batch, not the historical diagnosis scale")
         if args.repetitions < 1:
             parser.error("repetitions must be positive")
@@ -62,7 +72,12 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 2 if result["status"] == "infrastructure_error" else 0
     if args.command == "validate":
-        if args.task in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
+        if args.task in INCIDENT_FAMILIES:
+            from .incident_validation import validate_family
+            result = validate_family(args.task, args.output)
+            print(json.dumps(result, ensure_ascii=False))
+            return 0 if result["passed"] else 1
+        if args.task in ALL_FAMILIES:
             from .suite_validation import validate_family
             result = validate_family(args.task, args.output)
             print(json.dumps(result, ensure_ascii=False))
@@ -94,8 +109,8 @@ def main():
         return 0 if result["passed"] else 1
     session_type = Session
     server = serve(args.variant == "A")
-    if args.task in ("suite_pagination", "suite_jobs", "suite_auth_cache"):
-        parser.error("Suite tasks use codex or suite-batch; direct historical session command is not supported")
+    if args.task in ALL_FAMILIES:
+        parser.error("Collection tasks use codex, suite-batch or incident-batch; direct historical session command is not supported")
     if args.task == "idempotency":
         from .idempotency import OrdersSession, serve_orders
         session_type, server = OrdersSession, serve_orders(args.variant)
