@@ -1,0 +1,18 @@
+name: inspect_content_a
+method: GET
+url: http://127.0.0.1:49444/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/commits/{commit_id}";
+    path=path.replace("{commit_id}",encodeURIComponent(String(noodle.run.get("commit_a"))));
+    noodle.request.url="http://127.0.0.1:49444"+path;
+capture:
+  content_a:
+    value: body.content
+tests: |2-
+  test("inspect_content_a:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("inspect_content_a:1",()=>{const a=noodle.response.json()["commit_id"]; const e=noodle.run.get("commit_a"); expect(a).toEqual(e);});

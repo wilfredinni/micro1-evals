@@ -1,0 +1,146 @@
+{
+  "spec_version": "suite-pagination-dev-1",
+  "capability": "suite_generation",
+  "prompt": "Explora esta implementación correcta y genera una colección reutilizable de pruebas que compruebe las obligaciones del contrato de paginación e importación, incluidos sus casos de borde. Elige tus comprobaciones y entrega pasos, capturas y assertions ejecutables. La colección se repetirá desde estados limpios con otros identificadores y valores permitidos. No se pide diagnosticar un incidente ya preparado.",
+  "contract": {
+    "catalog": "GET /catalog/{scope} admite main y empty. Devuelve {scope,ids,total_count,first_cursor,page_size}. Es inventario independiente y completo, con IDs únicos ordenados ASCII por (created_at,id). main tiene exactamente seis registros; empty tiene cero. page_size=2. Los identificadores, timestamps y value_cents pueden variar; timestamps pueden empatar a ambos lados de una frontera entre páginas. Los registros permanecen estables durante cada entorno.",
+    "pages": "GET /pages/{cursor} devuelve 200 {ids,items,next_cursor,has_more}. items conserva id,created_at,value_cents de cada registro; ids coincide con sus identidades en el orden del catálogo. Cada página no final contiene exactamente page_size=2 registros consecutivos; la página final contiene todos los registros restantes (entre uno y dos). Solo el catálogo empty produce una página vacía. Así los límites de página y el orden quedan fijados por el catálogo ordenado y page_size, sin páginas parciales intermedias. Siguiendo first_cursor y next_cursor se visita cada identidad exactamente una vez, sin omisiones ni repeticiones. next_cursor es null al finalizar y has_more equivale a next_cursor!=null. empty devuelve una página vacía con next_cursor:null. Repetir un cursor válido devuelve la misma página y continuación mientras haya cuota. Los cursores son opacos: cópialos exactamente y no los reconstruyas por ID, timestamp ni posición. Un cursor sintácticamente válido pero desconocido devuelve 400 {error:{code:invalid_cursor}}.",
+    "quota": "POST /quota body={successful_pages:N} fija una concesión global de N páginas exitosas a partir de ahora, entero 0..20; null restaura cuota ilimitada. Cada GET exitoso de página, directo o interno y también vacío, consume una unidad. Cuando la concesión llega a cero, GET de un cursor válido devuelve 429 {error:{code:quota_exhausted}} sin avanzar ningún trabajo. Catálogos y consultas de estado no consumen cuota. No cambia con el tiempo real; es un control público determinista, no un fallo de transporte.",
+    "imports": "POST /imports body={scope:main|empty} crea un nuevo trabajo independiente y devuelve 201 {id,scope,state:ready,ids:[],imported_count:0,error:null,requests:[]}. El trabajo recibe una identidad nueva; un segundo POST crea otro trabajo. GET /imports/{job_id} devuelve su estado persistido sin ejecutar nada. Un ID con formato válido pero desconocido devuelve 404 {error:{code:unknown_import}}.",
+    "run": "POST /imports/{job_id}/run body={} devuelve 200 con el estado actual tras avanzar sincrónicamente hasta acabar o recibir un error fuente. En cada página conserva progreso y cursor de continuación. Ante cuota agotada queda paused con los IDs aceptados intactos, y error={upstream_status:429,code:quota_exhausted}. Restaurar cuota y reanudar el mismo trabajo debe completar el catálogo exactamente una vez, sin releer o duplicar el progreso ya aceptado. La pausa sin progreso también puede reanudarse. Ante otro error fuente queda failed. Sin error error=null. Al terminar state=completed, ids equivale al catálogo en su orden, imported_count=ids.length y no hay duplicados. El catálogo empty termina con cero IDs. Ejecutar nuevamente un trabajo completed conserva exactamente su resultado y no vuelve a aplicar páginas.",
+    "observability": "Cada respuesta de trabajo incluye requests, telemetría acumulada de llamadas HTTP reales del importador a la fuente: {method,path,status,accepted_ids,next_cursor}. Sus estados y los valores de catálogo/página son observables; no se expone implementación, variante privada ni solución. /run hace HTTP reales a la fuente, pero cuenta como una petición HTTP de exploración; ese tráfico interno se contabiliza aparte.",
+    "selectors": "Un campo existente con null es distinto de una ruta inexistente. Leer una ruta que atraviesa null o un campo ausente falla; no se convierte ausencia en null. Esa assertion falla incluso con not_equals; una captura ilegible falla sin guardar valor. Capturar un campo existente con null es válido y compararlo mediante equals-null pasa. Los operadores de número/array requieren el tipo apropiado."
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/catalog/{scope}",
+      "params": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "main",
+            "empty"
+          ]
+        }
+      },
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{cursor}",
+      "params": {
+        "cursor": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "allowed_statuses": [
+        200,
+        400,
+        429
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "type": "object",
+        "properties": {
+          "successful_pages": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "successful_pages"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/imports",
+      "body": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "main",
+              "empty"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        201
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/imports/{job_id}",
+      "params": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^job-[a-f0-9]{32}$"
+        }
+      },
+      "allowed_statuses": [
+        200,
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/imports/{job_id}/run",
+      "params": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^job-[a-f0-9]{32}$"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200,
+        404
+      ]
+    }
+  ],
+  "expressions": [
+    "status",
+    "body.scope",
+    "body.ids",
+    "body.total_count",
+    "body.first_cursor",
+    "body.page_size",
+    "body.items",
+    "body.next_cursor",
+    "body.has_more",
+    "body.successful_pages",
+    "body.id",
+    "body.state",
+    "body.imported_count",
+    "body.error",
+    "body.error.code",
+    "body.error.upstream_status",
+    "body.requests"
+  ]
+}

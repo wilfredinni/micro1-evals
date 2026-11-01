@@ -1,5 +1,6 @@
 """Trusted coordinator for a fresh Codex CLI app-server session."""
 
+import copy
 import json
 from contextlib import ExitStack
 from datetime import datetime, timezone
@@ -347,7 +348,7 @@ def _manual_signal(signum, frame):
     raise KeyboardInterrupt(f"Signal {signum}")
 
 
-def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="discount"):
+def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="discount", task_override=None):
     if variant not in task_variants(task_name):
         raise ValueError("Variant is not defined for this task")
     if not math.isfinite(time_limit) or time_limit <= 0:
@@ -373,7 +374,7 @@ def run_codex(variant, output, preflight_only=False, time_limit=120, task_name="
             if version != CLI_VERSION:
                 raise InfrastructureError(f"Expected {CLI_VERSION}; found {version}")
             cwd = stack.enter_context(tempfile.TemporaryDirectory(prefix="noodle-agent-"))
-            runtime_task = public_task(task_name)
+            runtime_task = copy.deepcopy(task_override) if task_override is not None else public_task(task_name)
             client = Client(output, cwd, instructions=instructions_for(runtime_task)) if runtime_task.get('capability') in ('suite_generation', 'incident_regression') else Client(output, cwd)
             runtime_task["budgets"]["wall_time_limit_seconds"] = time_limit
             result = preflight(client, cwd, runtime_task)

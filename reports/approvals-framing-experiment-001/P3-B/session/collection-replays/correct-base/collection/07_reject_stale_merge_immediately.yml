@@ -1,0 +1,34 @@
+name: reject_stale_merge_immediately
+method: POST
+url: http://127.0.0.1:49176/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/merge";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr_denied"))));
+    noodle.request.url="http://127.0.0.1:49176"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("reject_stale_merge_immediately:0",()=>{const a=noodle.response.status; const e=409; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:1",()=>{const a=noodle.response.json()["error"]; const e="approval_required"; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:2",()=>{const a=noodle.response.json()["mr_id"]; const e=noodle.run.get("mr_denied"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:3",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("commit_b"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:4",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("content_b"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:5",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=noodle.run.get("commit_a"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:6",()=>{const a=noodle.response.json()["approval_content"]; const e=noodle.run.get("content_a"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:7",()=>{const a=noodle.response.json()["approval_active"]; const e=noodle.run.get("active_stale"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:8",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:9",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=noodle.run.get("queue_denied"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("reject_stale_merge_immediately:10",()=>{const a=noodle.response.json()["approval_history"]; const e=noodle.run.get("history_denied"); expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:11",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:12",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:13",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:14",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("reject_stale_merge_immediately:15",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
