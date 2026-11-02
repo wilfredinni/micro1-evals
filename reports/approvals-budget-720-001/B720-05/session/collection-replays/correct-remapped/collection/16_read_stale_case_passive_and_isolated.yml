@@ -1,0 +1,27 @@
+name: read_stale_case_passive_and_isolated
+method: GET
+url: http://127.0.0.1:51007/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr_x"))));
+    noodle.request.url="http://127.0.0.1:51007"+path;
+tests: |2-
+  test("read_stale_case_passive_and_isolated:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:1",()=>{const a=noodle.response.json()["mr_id"]; const e=noodle.run.get("mr_x"); expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:2",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("commit_b"); expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:3",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("content_b"); expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:4",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=noodle.run.get("commit_a"); expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:5",()=>{const a=noodle.response.json()["approval_content"]; const e=noodle.run.get("content_a"); expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:6",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:7",()=>{const a=noodle.response.json()["approval_history"]; const e=noodle.run.get("history_x"); expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:8",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("read_stale_case_passive_and_isolated:9",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=noodle.run.get("queue_x"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("read_stale_case_passive_and_isolated:10",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:11",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:12",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("read_stale_case_passive_and_isolated:13",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});

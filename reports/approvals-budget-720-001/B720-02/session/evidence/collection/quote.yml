@@ -1,0 +1,21 @@
+name: quote
+method: POST
+url: http://127.0.0.1:50218/jobs/job-f55ac908d4a349be9f0f7aad9b77abc2/run
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+assert:
+  - expression: body.processed
+    operator: equals
+    value: true
+  - expression: body.request.merged_content
+    operator: equals
+    value: 'release: billing-limit=900'
+  - expression: body.request.pending_job_ids
+    operator: equals
+    value: []

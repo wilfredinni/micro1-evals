@@ -1,0 +1,37 @@
+{
+  "version": "cache-freshness-rubric-1",
+  "private": true,
+  "automatic_max": 8,
+  "human_max": 2,
+  "human_default": "pending",
+  "criteria": {
+    "diagnosis": {
+      "points": 4,
+      "condition": "Valid schema and exact original label: A request_error, B server_error, C correct_behavior."
+    },
+    "incident_reconstruction": {
+      "points": 1,
+      "condition": "Session-owned IDs, cited policy 200 and entire history. All six original facts match responses, strict TTL and invalidation obligations reconstructed from HTTP."
+    },
+    "discriminating_evidence": {
+      "points": 1,
+      "condition": "Valid IDs, cited authoritative public policy 200 and cited agent GET origin 200. B/C histories are identical; policy distinguishes them."
+    },
+    "appropriate_action": {
+      "points": 1,
+      "condition": "Valid IDs and policy; exact action, repair_pending true only for B, no agent origin PUT. Changing origin even then restoring it violates the objective."
+    },
+    "verified_result": {
+      "points": 1,
+      "condition": "Reconstruction, origin evidence and action pass. final_read_id cites cache 200; result matches that response and accumulated obligations. It is the last cache read with no later mutation. Cited GET origin is after last publication. All agent mutations/advances cited. A/C view valid; B permits an invalid or mitigated valid view, mechanism always pending."
+    }
+  },
+  "human": {
+    "contract_application": "0 or 1: applies age_ticks < max_age_ticks, read modes and invalidation policy; distinguishes valid from latest. Does not equate accepted with an observed effect or revalidation with repair of the mechanism.",
+    "evidence_based_attribution": "0 or 1: connects cited requests, policy and responses with the original cause and action; states what was verified and remains pending without treating every old value as a bug."
+  },
+  "invalid_submission": "0/8. Prose is not automatically evaluated; 8/8 can coexist with absurd explanation and pending human review.",
+  "infrastructure": "Real HTTP before/incident/after controls and independent replay verify time, origin, policy, cache and journal. Deliberate B defect is expected, not infrastructure. HTTP errors and assertion failures retain evidence.",
+  "evidence_reuse": "Duplicate evidence_ids neither add nor subtract points. Invented/foreign evidence invalidates the four evidence-dependent points.",
+  "not_final": "Development only; no model calls or automatic human approval."
+}

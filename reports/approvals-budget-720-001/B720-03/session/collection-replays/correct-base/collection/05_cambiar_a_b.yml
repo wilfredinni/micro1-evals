@@ -1,0 +1,38 @@
+name: cambiar_a_b
+method: POST
+url: http://127.0.0.1:50564/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/head";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr_primera"))));
+    noodle.request.url="http://127.0.0.1:50564"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("commit_b")});
+capture:
+  trabajo_uno:
+    value: body.job_id
+  cola_uno:
+    value: body.pending_job_ids
+  activa_tras_cambio:
+    value: body.approval_active
+tests: |2-
+  test("cambiar_a_b:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("cambiar_a_b:1",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("commit_b"); expect(a).toEqual(e);});
+  test("cambiar_a_b:2",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("contenido_b"); expect(a).toEqual(e);});
+  test("cambiar_a_b:3",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=noodle.run.get("commit_a"); expect(a).toEqual(e);});
+  test("cambiar_a_b:4",()=>{const a=noodle.response.json()["approval_content"]; const e=noodle.run.get("contenido_a"); expect(a).toEqual(e);});
+  test("cambiar_a_b:5",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("cambiar_a_b:6",()=>{const a=noodle.response.json()["job_id"]; const e=null; expect(a).not.toEqual(e);});
+  test("cambiar_a_b:7",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("cambiar_a_b:8",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("cambiar_a_b:9",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("cambiar_a_b:10",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("cambiar_a_b:11",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("cambiar_a_b:12",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});

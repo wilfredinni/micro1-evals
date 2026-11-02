@@ -1,0 +1,36 @@
+name: queue_second_head_change
+method: POST
+url: http://127.0.0.1:50853/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/head";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("main_mr"))));
+    noodle.request.url="http://127.0.0.1:50853"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("next_id")});
+capture:
+  final_job:
+    value: body.job_id
+  two_pending:
+    value: body.pending_job_ids
+tests: |2-
+  test("queue_second_head_change:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("queue_second_head_change:1",()=>{const a=noodle.response.json()["job_id"]; const e=null; expect(a).not.toEqual(e);});
+  test("queue_second_head_change:2",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("return_job"); expect(a).not.toEqual(e);});
+  test("queue_second_head_change:3",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("next_id"); expect(a).toEqual(e);});
+  test("queue_second_head_change:4",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=noodle.run.get("initial_id"); expect(a).toEqual(e);});
+  test("queue_second_head_change:5",()=>{const a=noodle.response.json()["approval_content"]; const e=noodle.run.get("initial_content"); expect(a).toEqual(e);});
+  test("queue_second_head_change:6",()=>{const a=noodle.response.json()["approval_history"]; const e=noodle.run.get("initial_history"); expect(a).toEqual(e);});
+  test("queue_second_head_change:7",()=>{const a=noodle.response.json()["approval_active"]; const e=false; expect(a).toEqual(e);});
+  test("queue_second_head_change:8",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("queue_second_head_change:9",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("queue_second_head_change:10",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("queue_second_head_change:11",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=2; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("queue_second_head_change:12",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
