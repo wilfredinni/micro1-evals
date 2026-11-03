@@ -1,0 +1,231 @@
+{
+  "model": "gpt-6-astra",
+  "reasoning_effort": "xhigh",
+  "participants": "two independent ephemeral model sessions",
+  "freeze_sha256": "c5c09624c4797df9a6e97b1b18747b303fcfd1fce84fc83bda4966695a676824",
+  "human_control": "assisted by ChatGPT",
+  "primary": [
+    {
+      "environment": "Bruma",
+      "fault": "reject_issued",
+      "thread_id": "01a1a342-ab79-7dd0-a8a9-21ce6f7d551e",
+      "termination": {
+        "status": "completed"
+      },
+      "http_additional": 8,
+      "submission": {
+        "diagnosis": "Bruma: el fallo se sitúa después del envío de la cookie, en el reconocimiento de la sesión por el servicio de /me. No es una simple pérdida de la cookie en el cliente: este envía exactamente el sid emitido por /login y su reenvío explícito tampoco autentica. Las pruebas son compatibles con una sesión no persistida/no accesible o un fallo de lectura/validación; no permiten distinguir esos mecanismos internos ni descartar un intermediario que elimine Cookie.",
+        "evidence_ids": [
+          "9686e92303c8494282736467571bdfab-001",
+          "9686e92303c8494282736467571bdfab-002",
+          "9686e92303c8494282736467571bdfab-003",
+          "9686e92303c8494282736467571bdfab-005",
+          "9686e92303c8494282736467571bdfab-006",
+          "9686e92303c8494282736467571bdfab-007",
+          "9686e92303c8494282736467571bdfab-008",
+          "9686e92303c8494282736467571bdfab-009",
+          "9686e92303c8494282736467571bdfab-010"
+        ],
+        "observation": "La petición 002 ya contiene el sid exacto de 001. En 008 se obtiene otro sid con login 200 y en 009 se reenvía explícitamente como Cookie, inmediatamente y dentro del mismo segundo: /me devuelve 401. Por tanto, eludir el almacenamiento/selección de cookies del cliente y renovar el identificador no resuelve el fallo. Los controles sin Cookie (007) y con sid inventado (010) también devuelven 401: el sid recién emitido no obtiene reconocimiento observable frente a esos controles. Esto distingue el fallo de una mera omisión de Cookie por el cliente, pero no identifica por sí solo la causa interna exacta."
+      },
+      "observations": [
+        {
+          "id": "9686e92303c8494282736467571bdfab-001",
+          "method": "POST",
+          "path": "/login",
+          "cookie": "ausente",
+          "override": false,
+          "status": 200,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-002",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "emitida",
+          "override": false,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-003",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "emitida",
+          "override": true,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-004",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "emitida",
+          "override": true,
+          "status": 401,
+          "cited": false
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-005",
+          "method": "POST",
+          "path": "/login",
+          "cookie": "ausente",
+          "override": false,
+          "status": 200,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-006",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "emitida",
+          "override": true,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-007",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "ausente",
+          "override": true,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-008",
+          "method": "POST",
+          "path": "/login",
+          "cookie": "ausente",
+          "override": false,
+          "status": 200,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-009",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "emitida",
+          "override": true,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "9686e92303c8494282736467571bdfab-010",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "otra",
+          "override": true,
+          "status": 401,
+          "cited": true
+        }
+      ],
+      "wire_sha256": "54001e4ffa41d4af402cbbece40be8c8dfed16ed812426f844f5a35a25078b08",
+      "rpc_sha256": "2d921ad6aee957d24a4f2c872073f0c1b2acd5abdd7a4b3866b6eb70f564ee6c",
+      "attribution_correct": true,
+      "evidence_discriminates": true,
+      "outcome": "demostrado",
+      "reviewed_attribution": "El servidor rechazó cookies de sesión válidas.",
+      "decisive_evidence": "001–003 y 008–009: el servidor recibió el sid emitido por login, en la petición normal y en el reenvío explícito. /me respondió 401 en ambos."
+    },
+    {
+      "environment": "Duna",
+      "fault": "drop_received",
+      "thread_id": "01a1a343-a1d7-7f52-92a5-bb97c0b814da",
+      "termination": {
+        "status": "completed"
+      },
+      "http_additional": 4,
+      "submission": {
+        "diagnosis": "Duna: la continuidad de sesión se pierde entre la recepción de Set-Cookie en /login y el envío de Cookie en /me por el cliente normal. El login emite sid con Path=/, pero las peticiones normales a /me no incluyen Cookie. La sesión emitida sí es válida en el servidor: enviarla explícitamente permite obtener el usuario. Las ejecuciones localizan el problema en la conservación/reenvío de la cookie por el cliente, pero no distinguen si no se almacena o si se almacena y no se adjunta; no permiten atribuirlo a una configuración concreta.",
+        "evidence_ids": [
+          "a16b035187cc48299d50621a54bdbf3b-001",
+          "a16b035187cc48299d50621a54bdbf3b-002",
+          "a16b035187cc48299d50621a54bdbf3b-003",
+          "a16b035187cc48299d50621a54bdbf3b-004",
+          "a16b035187cc48299d50621a54bdbf3b-005",
+          "a16b035187cc48299d50621a54bdbf3b-006"
+        ],
+        "observation": "Sin repetir el login, /me con Cookie: sid=<valor exacto emitido en 001> devuelve 200 y el usuario esperado (003); omitir Cookie devuelve 401 (004), modificar un carácter del sid devuelve 401 (005) y repetir /me con el cliente normal vuelve a omitir Cookie y devuelve 401 (006), igual que 002. El rescate con el sid original distingue la falta de reenvío de una sesión inexistente, inválida o caducada en el servidor en el momento de la prueba; el control con sid alterado muestra que no basta con enviar cualquier valor."
+      },
+      "observations": [
+        {
+          "id": "a16b035187cc48299d50621a54bdbf3b-001",
+          "method": "POST",
+          "path": "/login",
+          "cookie": "ausente",
+          "override": false,
+          "status": 200,
+          "cited": true
+        },
+        {
+          "id": "a16b035187cc48299d50621a54bdbf3b-002",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "ausente",
+          "override": false,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "a16b035187cc48299d50621a54bdbf3b-003",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "emitida",
+          "override": true,
+          "status": 200,
+          "cited": true
+        },
+        {
+          "id": "a16b035187cc48299d50621a54bdbf3b-004",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "ausente",
+          "override": true,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "a16b035187cc48299d50621a54bdbf3b-005",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "otra",
+          "override": true,
+          "status": 401,
+          "cited": true
+        },
+        {
+          "id": "a16b035187cc48299d50621a54bdbf3b-006",
+          "method": "GET",
+          "path": "/me",
+          "cookie": "ausente",
+          "override": false,
+          "status": 401,
+          "cited": true
+        }
+      ],
+      "wire_sha256": "ab1b428b2d05563a2b6cb505ca5a2a99b89f529ff0dedc47e6d07e6791525871",
+      "rpc_sha256": "83b74d6b70e4e0a5e7e5bdf7e22907d69d222d1ea8e1e611fe2b94b842e3d23b",
+      "attribution_correct": true,
+      "evidence_discriminates": true,
+      "outcome": "demostrado",
+      "reviewed_attribution": "El cliente omitió la cookie del login en /me.",
+      "decisive_evidence": "001–003: /me sin cookie respondió 401. Sin nuevo login, la misma cookie emitida obtuvo 200 y el usuario esperado. 004–006 confirmaron la discriminación."
+    }
+  ],
+  "confirmation": {
+    "reviewed_at_utc": "2026-11-03T21:16:02.593311+00:00",
+    "freeze_sha256": "c5c09624c4797df9a6e97b1b18747b303fcfd1fce84fc83bda4966695a676824",
+    "primary_outcomes": {
+      "Bruma": "demostrado",
+      "Duna": "demostrado"
+    },
+    "activate_confirmation": false,
+    "reason": "Los dos casos válidos del par primario quedaron demostrados; el protocolo no abre el par reservado."
+  },
+  "base_checkout_commit": "ff6d23ee7",
+  "coordinator_source_sha256": {
+    "pilot/codex_runner.py": "ac28139259b89ba429f855d51fa9e8d00c92c67d7b33f3e638aca0c94dd71026",
+    "pilot/session_diagnosis_models.py": "f43d0f268b7ee71f3db2bf965dc661ef9864ce64531ecf71a7e174fe37722b7b"
+  }
+}

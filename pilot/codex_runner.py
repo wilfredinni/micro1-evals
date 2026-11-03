@@ -53,11 +53,11 @@ CONFIG = {
 }
 
 
-def command():
+def command(config_dir=None):
     result = ["codex", "app-server", "--stdio"]
     for key, value in CONFIG.items():
         result += ["-c", f"{key}={json.dumps(value)}"]
-    config_path = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
+    config_path = Path(config_dir or os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
     if config_path.exists():
         user_config = tomllib.loads(config_path.read_text(encoding="utf-8"))
         # Empty TOML tables merge; explicitly disable every configured host MCP.
@@ -98,8 +98,8 @@ def sandbox_profile(paths=None):
     return "\n".join(lines) + "\n"
 
 
-def verify_filesystem_isolation(profile, paths):
-    candidates = []
+def verify_filesystem_isolation(profile, paths, extra_files=()):
+    candidates = list(extra_files)
     for name in paths["worktrees"]:
         root = Path(name)
         candidates += [root / "pilot" / "evaluation.py", root / "CONCURRENT-DEVELOPMENT.md", root / ".git"]
@@ -162,7 +162,7 @@ def verify_start(result):
 
 
 class Client:
-    def __init__(self, directory, cwd, instructions=INSTRUCTIONS):
+    def __init__(self, directory, cwd, instructions=INSTRUCTIONS, *, codex_home=None, private_probes=()):
         self.directory = Path(directory)
         self.events = queue.Queue()
         self.sequence = 0
@@ -170,11 +170,19 @@ class Client:
         self.stderr = (self.directory / "codex-stderr.log").open("x", encoding="utf-8")
         if not shutil.which("sandbox-exec"):
             raise InfrastructureError("This runner requires macOS sandbox-exec for filesystem isolation")
-        profile = Path(cwd) / "isolation.sb"
+        profile = (Path(cwd) if codex_home is None else Path(codex_home).parent) / "isolation.sb"
         paths = isolation_paths()
+        if codex_home is not None:
+            original = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).resolve()
+            # Only the authenticated CLI and its executable come from the original profile.
+            paths["blocked_roots"] += [str(p) for p in original.iterdir() if p.name not in ("auth.json", "packages")]
+            paths["blocked_roots"] += [str(Path.home() / "Library/Application Support" / name)
+                                       for name in ("Codex", "com.openai.codex")]
         policy = sandbox_profile(paths)
         profile.write_text(policy, encoding="utf-8")
-        probes = verify_filesystem_isolation(profile, paths)
+        probes = verify_filesystem_isolation(profile, paths, private_probes)
+        if not {str(p) for p in private_probes} <= set(probes):
+            raise InfrastructureError("Missing explicit private-file isolation probe")
         write_json(self.directory / "isolation.json", {"profile": policy, "config": CONFIG,
                                                        "base_instructions": instructions,
                                                        "private_paths": paths, "denied_read_probes": probes,
@@ -183,7 +191,9 @@ class Client:
         env = {k: v for k, v in os.environ.items() if k in {
             "HOME", "CODEX_HOME", "PATH", "TMPDIR", "USER", "LOGNAME", "SHELL",
             "SSL_CERT_FILE", "SSL_CERT_DIR"}}
-        self.process = subprocess.Popen(["sandbox-exec", "-f", str(profile), *command()], cwd=cwd, env=env,
+        if codex_home is not None:
+            env["CODEX_HOME"] = str(codex_home)
+        self.process = subprocess.Popen(["sandbox-exec", "-f", str(profile), *command(codex_home)], cwd=cwd, env=env,
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=self.stderr, text=True, bufsize=1)
         self.reader = threading.Thread(target=self._read, daemon=True)
@@ -284,15 +294,15 @@ def execute_turn(client, session, thread_id, task, metadata, time_limit):
     client.sequence += 1
     turn_request_id = client.sequence
     started = time.monotonic()
-    session.adapter.deadline = started + time_limit
+    session.adapter.deadline = None if time_limit is None else started + time_limit
     metadata["agent_started_monotonic_seconds"] = started
     metadata["agent_deadline_monotonic_seconds"] = session.adapter.deadline
     metadata["agent_turns"] = 1
     try:
         client.send({"id": turn_request_id, "method": "turn/start", "params": parameters})
         while True:
-            remaining = session.adapter.deadline - time.monotonic()
-            if remaining <= 0:
+            remaining = None if session.adapter.deadline is None else session.adapter.deadline - time.monotonic()
+            if remaining is not None and remaining <= 0:
                 raise BudgetExhausted("wall_time")
             try:
                 message = client.receive(timeout=remaining)
@@ -311,12 +321,15 @@ def execute_turn(client, session, thread_id, task, metadata, time_limit):
                 tool = params.get("tool")
                 if tool not in {t["name"] for t in session.task["tools"]}:
                     raise InfrastructureError("Unexpected tool outside the adapter")
-                if time.monotonic() >= session.adapter.deadline:
+                if session.adapter.deadline is not None and time.monotonic() >= session.adapter.deadline:
                     raise BudgetExhausted("wall_time")
                 tool_result = session.dispatch(tool, params.get("arguments"))
                 client.send({"id": message["id"], "result": {
                     "contentItems": [{"type": "inputText", "text": json.dumps(tool_result, ensure_ascii=False)}],
                     "success": "error" not in tool_result}})
+                # Untimed diagnosis permits submission even after all HTTP calls are used.
+                if time_limit is None and (session.termination or {}).get("resource") == "http_requests":
+                    session.termination = None
                 if session.termination or session.infrastructure_error:
                     return session.termination or {"status": "infrastructure_error", "reason": session.infrastructure_error}
             elif "id" in message and method:

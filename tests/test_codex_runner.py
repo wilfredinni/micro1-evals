@@ -2,15 +2,38 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from pilot.adapter import InfrastructureError
-from pilot.codex_runner import (CONFIG, EFFORT, MODEL, isolation_paths, sandbox_profile,
+from pilot.codex_runner import (CONFIG, EFFORT, MODEL, execute_turn, isolation_paths, sandbox_profile,
                                 start_parameters, verify_filesystem_isolation, verify_start)
 from pilot.session import ROOT
 
 
 class IsolationTests(unittest.TestCase):
+    def test_untimed_turn_can_submit_after_exhausting_http(self):
+        client, session = Mock(sequence=0), Mock()
+        session.task = {"tools": [{"name": "run_request"}, {"name": "submit_result"}]}
+        session.infrastructure_error = session.termination = None
+        session.submitted = False
+
+        def dispatch(tool, args):
+            if tool == "run_request":
+                session.termination = {"status": "budget_exhausted", "resource": "http_requests"}
+                return {"error": {"type": "budget_exhausted"}}
+            session.submitted = True
+            return {"accepted": True}
+
+        session.dispatch.side_effect = dispatch
+        client.receive.side_effect = [
+            {"method": "item/tool/call", "id": n, "params": {"threadId": "t", "tool": tool, "arguments": {}}}
+            for n, tool in enumerate(("run_request", "submit_result"), 10)
+        ] + [{"method": "turn/completed", "params": {"turn": {"status": "completed"}}}]
+        result = execute_turn(client, session, "t", {}, {}, None)
+        self.assertEqual(result["status"], "completed")
+        self.assertIsNone(session.adapter.deadline)
+        self.assertTrue(all(call.kwargs == {"timeout": None} for call in client.receive.call_args_list))
+
     def test_only_public_dynamic_tools_and_no_environment(self):
         params = start_parameters("/tmp/empty-agent-workspace")
         self.assertEqual(params["environments"], [])
