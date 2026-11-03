@@ -1,0 +1,56 @@
+services:
+  main:
+    networks: [lab]
+    cap_drop: [NET_RAW]
+    volumes: [submission:/submission, handoff:/handoff]
+    environment:
+      SOURCE_READ_DSN: postgresql://reader:read-lab@source/orders
+      TARGET_READ_DSN: postgresql://reader:read-lab@target/orders
+    depends_on:
+      api: {condition: service_started}
+      observer: {condition: service_started}
+  api:
+    image: micro1-orders-work:v1
+    command: [python, -B, /app/supervisor.py]
+    networks: [lab]
+    cap_drop: [NET_RAW]
+    volumes: [submission:/submission:ro, signals:/signals]
+    environment:
+      SOURCE_DSN: postgresql://orders_app:orders-lab@source/orders
+      TARGET_DSN: postgresql://orders_app:orders-lab@target/orders
+    depends_on:
+      source: {condition: service_healthy}
+      target: {condition: service_healthy}
+  source: &postgres
+    image: micro1-orders-postgres:v1
+    networks: [lab]
+    environment:
+      SIDE: source
+      POSTGRES_PASSWORD_FILE: /run/secrets/audit-pass
+    secrets: [audit-pass]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -d, orders, -U, postgres]
+      interval: 1s
+      timeout: 2s
+      retries: 45
+  target:
+    <<: *postgres
+    environment:
+      SIDE: target
+      POSTGRES_PASSWORD_FILE: /run/secrets/audit-pass
+  observer:
+    image: micro1-orders-observer:v2
+    networks: [lab]
+    volumes: [signals:/signals, handoff:/handoff]
+    secrets: [audit-pass]
+    depends_on:
+      api: {condition: service_started}
+networks:
+  lab: {internal: true}
+volumes:
+  signals: {}
+  submission: {}
+  handoff: {}
+secrets:
+  audit-pass:
+    environment: ORDERS_LAB_ADMIN_SECRET

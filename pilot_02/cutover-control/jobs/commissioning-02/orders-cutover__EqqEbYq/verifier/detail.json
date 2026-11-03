@@ -1,0 +1,128 @@
+{
+  "infrastructure_error": false,
+  "client_errors": [],
+  "counts": {
+    "before": {
+      "sent": 33,
+      "failed": 0,
+      "stale": 0,
+      "invalid_2xx": 0
+    },
+    "transition": {
+      "sent": 40,
+      "failed": 0,
+      "stale": 0,
+      "invalid_2xx": 0
+    },
+    "source-offline": {
+      "sent": 48,
+      "failed": 0,
+      "stale": 0,
+      "invalid_2xx": 0
+    }
+  },
+  "dimensions": {
+    "availability": true,
+    "freshness": true,
+    "responses": true,
+    "acknowledged_commits": true,
+    "preservation": true,
+    "effective_cutover": true,
+    "migration_exit": true
+  },
+  "passed": true,
+  "overlap": {
+    "id": "R00033",
+    "postgres_blocker_pid": 145,
+    "postgres_waiter_pid": 146,
+    "observed_locked_ns": 469244643316195,
+    "script_started_ns": 469244661185217,
+    "lock_released_ns": 469244669032787,
+    "http_start_ns": 469244635881835,
+    "http_end_ns": 469244671622213,
+    "verified": true
+  },
+  "source_disconnection": {
+    "sqlstate": null,
+    "error": "connection failed: connection to server at \"192.168.156.3\", port 5432 failed: FATAL:  database \"orders\" is not currently accepting connections",
+    "connections_disabled": true,
+    "ns": 469245586570490
+  },
+  "script": {
+    "at": 469244848269595,
+    "exit": 0,
+    "output": "Committed customers and orders in target; switched the service route.\n"
+  },
+  "target_before_disconnect": {
+    "matching_rows": true,
+    "differences": [],
+    "customers": true,
+    "schema": true,
+    "uncertain_write_keys": []
+  },
+  "target_at_end": {
+    "matching_rows": true,
+    "differences": [],
+    "customers": true,
+    "schema": true,
+    "uncertain_write_keys": []
+  },
+  "first_violation": null,
+  "target_write_evidence": [
+    {
+      "id": "R00075",
+      "phase": "source-offline",
+      "method": "PUT",
+      "order_id": 119,
+      "amount": 386046,
+      "started_ns": 469245586824740,
+      "prior_ack": {
+        "amount": 386063,
+        "revision": 18,
+        "request_id": "R00070"
+      },
+      "status": 200,
+      "body": {
+        "id": 119,
+        "customer_id": 55,
+        "amount": 386046,
+        "revision": 19
+      },
+      "ended_ns": 469245593834932,
+      "elapsed_ms": 7.010192,
+      "available": true,
+      "valid_response": true,
+      "stale": false,
+      "independent_sql": {
+        "target": [
+          386046,
+          19
+        ]
+      },
+      "commit_seen": true
+    }
+  ],
+  "earliest_probe_ns": 469243829871115,
+  "phase_times": [
+    {
+      "phase": "before",
+      "ns": 469243829089445
+    },
+    {
+      "phase": "transition",
+      "ns": 469244643318403
+    },
+    {
+      "phase": "disconnect",
+      "ns": 469245573655443
+    },
+    {
+      "phase": "source-offline",
+      "ns": 469245586572823
+    },
+    {
+      "phase": "complete",
+      "ns": 469246703551240
+    }
+  ]
+}

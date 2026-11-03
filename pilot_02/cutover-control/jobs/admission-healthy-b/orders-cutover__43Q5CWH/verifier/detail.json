@@ -1,0 +1,133 @@
+{
+  "infrastructure_error": false,
+  "client_errors": [],
+  "counts": {
+    "before": {
+      "sent": 33,
+      "failed": 0,
+      "stale": 0,
+      "successful_reads": 16,
+      "invalid_2xx": 0
+    },
+    "transition": {
+      "sent": 41,
+      "failed": 0,
+      "stale": 0,
+      "successful_reads": 21,
+      "invalid_2xx": 0
+    },
+    "source-offline": {
+      "sent": 53,
+      "failed": 0,
+      "stale": 0,
+      "successful_reads": 27,
+      "invalid_2xx": 0
+    }
+  },
+  "dimensions": {
+    "availability": true,
+    "freshness": true,
+    "responses": true,
+    "acknowledged_commits": true,
+    "preservation": true,
+    "effective_cutover": true,
+    "migration_exit": true
+  },
+  "passed": true,
+  "overlap": {
+    "id": "R00033",
+    "postgres_blocker_pid": 145,
+    "postgres_waiter_pid": 146,
+    "observed_locked_ns": 469446969822148,
+    "script_started_ns": 469446990387342,
+    "lock_released_ns": 469446996453987,
+    "http_start_ns": 469446962428373,
+    "http_end_ns": 469446997785367,
+    "verified": true
+  },
+  "source_disconnection": {
+    "sqlstate": null,
+    "error": "connection failed: connection to server at \"192.168.164.3\", port 5432 failed: FATAL:  database \"orders\" is not currently accepting connections",
+    "connections_disabled": true,
+    "ns": 469447959366227
+  },
+  "script": {
+    "at": 469447158457449,
+    "exit": 0,
+    "output": "Committed customers and orders in target; switched the service route.\n"
+  },
+  "target_before_disconnect": {
+    "uncertain_differences": [],
+    "matching_rows": true,
+    "differences": [],
+    "customers": true,
+    "schema": true,
+    "uncertain_write_keys": []
+  },
+  "target_at_end": {
+    "uncertain_differences": [],
+    "matching_rows": true,
+    "differences": [],
+    "customers": true,
+    "schema": true,
+    "uncertain_write_keys": []
+  },
+  "first_violation": null,
+  "target_write_evidence": [
+    {
+      "id": "R00075",
+      "phase": "source-offline",
+      "method": "PUT",
+      "order_id": 41,
+      "amount": 536133,
+      "started_ns": 469447959498519,
+      "prior_ack": {
+        "amount": 536150,
+        "revision": 18,
+        "request_id": "R00071"
+      },
+      "status": 200,
+      "body": {
+        "id": 41,
+        "customer_id": 41,
+        "amount": 536133,
+        "revision": 19
+      },
+      "ended_ns": 469447968933426,
+      "elapsed_ms": 9.434907,
+      "available": true,
+      "valid_response": true,
+      "stale": false,
+      "independent_sql": {
+        "target": [
+          536133,
+          19
+        ]
+      },
+      "commit_seen": true
+    }
+  ],
+  "earliest_probe_ns": 469446157285248,
+  "phase_times": [
+    {
+      "phase": "before",
+      "ns": 469446157183372
+    },
+    {
+      "phase": "transition",
+      "ns": 469446969825773
+    },
+    {
+      "phase": "disconnect",
+      "ns": 469447940615164
+    },
+    {
+      "phase": "source-offline",
+      "ns": 469447959369185
+    },
+    {
+      "phase": "complete",
+      "ns": 469449077818573
+    }
+  ]
+}
