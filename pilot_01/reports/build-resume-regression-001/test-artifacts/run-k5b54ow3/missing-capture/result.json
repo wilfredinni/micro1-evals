@@ -1,0 +1,168 @@
+{
+  "status": "invalid_execution",
+  "results": [
+    {
+      "step": {
+        "id": "quota",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 0
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 0
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:49:26 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 77.36,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_quota",
+              "path": "00_quota.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "read",
+        "request": {
+          "method": "GET",
+          "path": "/source/records"
+        },
+        "capture": {
+          "cursor": "body.next_cursor"
+        },
+        "assertions": []
+      },
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "quota_exhausted"
+        }
+      },
+      "headers": {
+        "content-length": "38",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 17:49:26 GMT, Sat, 31 Oct 2026 17:49:26 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "cursor",
+            "expression": "body.next_cursor",
+            "success": false,
+            "failureReason": "missing",
+            "message": "Expression \"body.next_cursor\" is missing"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 33.05,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_read",
+              "path": "01_read.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http",
+        "capture"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "next",
+        "request": {
+          "method": "GET",
+          "path": "/source/records",
+          "cursor": {
+            "ref": "cursor"
+          }
+        },
+        "capture": {},
+        "assertions": []
+      },
+      "status": null,
+      "body": {},
+      "headers": {},
+      "captures": {},
+      "tests": {
+        "evaluated": false,
+        "results": [],
+        "logs": []
+      },
+      "failure_categories": [
+        "execution"
+      ],
+      "error": "requests.substitute: unresolved variable \"cursor\" in url"
+    }
+  ],
+  "http_calls": 2,
+  "exit_code": 1,
+  "duration_seconds": 0.6460152920335531,
+  "noodle_summary": {
+    "selected": 3,
+    "executed": 3,
+    "completed": 3,
+    "cancelled": 0,
+    "unstarted": 0,
+    "skipped": 0,
+    "requestSuccesses": 1,
+    "requestFailures": 2,
+    "testPasses": 0,
+    "testFailures": 0,
+    "testScriptErrors": 0,
+    "assertionPasses": 0,
+    "assertionFailures": 0,
+    "captureFailures": 1,
+    "durationMs": 141,
+    "failureCategories": [
+      "execution",
+      "http",
+      "capture"
+    ]
+  }
+}

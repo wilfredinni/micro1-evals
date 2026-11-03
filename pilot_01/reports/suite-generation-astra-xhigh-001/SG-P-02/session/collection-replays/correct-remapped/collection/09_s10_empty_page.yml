@@ -1,0 +1,19 @@
+name: s10_empty_page
+method: GET
+url: http://127.0.0.1:57995/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/pages/{cursor}";
+    path=path.replace("{cursor}",encodeURIComponent(String(noodle.run.get("c_empty_first"))));
+    noodle.request.url="http://127.0.0.1:57995"+path;
+tests: |2-
+  test("s10_empty_page:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("s10_empty_page:1",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("c_empty_ids"); expect(a).toEqual(e);});
+  test("s10_empty_page:2",()=>{const a=noodle.response.json()["items"]; const e=noodle.run.get("c_empty_ids"); expect(a).toEqual(e);});
+  test("s10_empty_page:3",()=>{const a=noodle.response.json()["ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("s10_empty_page:4",()=>{const a=noodle.response.json()["next_cursor"]; const e=noodle.run.get("c_terminal_null"); expect(a).toEqual(e);});
+  test("s10_empty_page:5",()=>{const a=noodle.response.json()["has_more"]; const e=false; expect(a).toEqual(e);});

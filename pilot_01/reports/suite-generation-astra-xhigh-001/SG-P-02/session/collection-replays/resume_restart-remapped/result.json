@@ -1,0 +1,4756 @@
+{
+  "status": "assertion_failed",
+  "results": [
+    {
+      "step": {
+        "id": "s01_quota_five",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 5
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.successful_pages",
+            "expected": 5
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 5
+        }
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 5
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:21 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s01_quota_five:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "00_s01_quota_five",
+              "path": "00_s01_quota_five.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s01_quota_five:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "00_s01_quota_five",
+              "path": "00_s01_quota_five.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 42.25,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_s01_quota_five",
+              "path": "00_s01_quota_five.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s02_catalog_main",
+        "request": {
+          "method": "GET",
+          "path": "/catalog/{scope}",
+          "params": {
+            "scope": "main"
+          }
+        },
+        "capture": {
+          "c_main_ids": "body.ids",
+          "c_main_total": "body.total_count",
+          "c_main_first": "body.first_cursor",
+          "c_page_size": "body.page_size"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.total_count",
+            "expected": 6
+          },
+          {
+            "op": "equals",
+            "actual": "body.page_size",
+            "expected": 2
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": 6
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "nonempty",
+            "actual": "body.ids"
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.first_cursor",
+            "expected": null
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/catalog/{scope}",
+        "params": {
+          "scope": "main"
+        }
+      },
+      "status": 200,
+      "body": {
+        "scope": "main",
+        "ids": [
+          "item-d2",
+          "item-f7",
+          "item-h1",
+          "item-j4",
+          "item-n8",
+          "item-x3"
+        ],
+        "total_count": 6,
+        "first_cursor": "83a87d002b254181b0c8cb033a6f59e9",
+        "page_size": 2
+      },
+      "headers": {
+        "content-length": "178",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:21 GMT, Sat, 31 Oct 2026 22:08:21 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_main_ids",
+            "expression": "body.ids",
+            "success": true,
+            "type": "array",
+            "value": [
+              "item-d2",
+              "item-f7",
+              "item-h1",
+              "item-j4",
+              "item-n8",
+              "item-x3"
+            ]
+          },
+          {
+            "variable": "c_main_total",
+            "expression": "body.total_count",
+            "success": true,
+            "type": "number",
+            "value": 6
+          },
+          {
+            "variable": "c_main_first",
+            "expression": "body.first_cursor",
+            "success": true,
+            "type": "string",
+            "value": "83a87d002b254181b0c8cb033a6f59e9"
+          },
+          {
+            "variable": "c_page_size",
+            "expression": "body.page_size",
+            "success": true,
+            "type": "number",
+            "value": 2
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s02_catalog_main:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s02_catalog_main:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 30.31,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_s02_catalog_main",
+              "path": "01_s02_catalog_main.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s03_catalog_empty",
+        "request": {
+          "method": "GET",
+          "path": "/catalog/{scope}",
+          "params": {
+            "scope": "empty"
+          }
+        },
+        "capture": {
+          "c_empty_ids": "body.ids",
+          "c_empty_first": "body.first_cursor"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "empty"
+          },
+          {
+            "op": "equals",
+            "actual": "body.total_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.page_size",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": 0
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.first_cursor",
+            "expected": null
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.first_cursor",
+            "expected": {
+              "ref": "c_main_first"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/catalog/{scope}",
+        "params": {
+          "scope": "empty"
+        }
+      },
+      "status": 200,
+      "body": {
+        "scope": "empty",
+        "ids": [],
+        "total_count": 0,
+        "first_cursor": "6a1d3f6115804669aa4d27470c2de2c2",
+        "page_size": 2
+      },
+      "headers": {
+        "content-length": "115",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:21 GMT, Sat, 31 Oct 2026 22:08:21 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_empty_ids",
+            "expression": "body.ids",
+            "success": true,
+            "type": "array",
+            "value": []
+          },
+          {
+            "variable": "c_empty_first",
+            "expression": "body.first_cursor",
+            "success": true,
+            "type": "string",
+            "value": "6a1d3f6115804669aa4d27470c2de2c2"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s03_catalog_empty:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s03_catalog_empty:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s03_catalog_empty:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s03_catalog_empty:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s03_catalog_empty:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s03_catalog_empty:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s03_catalog_empty:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.85,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_s03_catalog_empty",
+              "path": "02_s03_catalog_empty.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s04_unknown_cursor",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": "00000000000000000000000000000000"
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 400
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "invalid_cursor"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": "00000000000000000000000000000000"
+        }
+      },
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_cursor"
+        }
+      },
+      "headers": {
+        "content-length": "37",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:21 GMT, Sat, 31 Oct 2026 22:08:21 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s04_unknown_cursor:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_s04_unknown_cursor",
+              "path": "03_s04_unknown_cursor.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s04_unknown_cursor:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_s04_unknown_cursor",
+              "path": "03_s04_unknown_cursor.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.01,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "03_s04_unknown_cursor",
+              "path": "03_s04_unknown_cursor.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s05_unknown_import",
+        "request": {
+          "method": "GET",
+          "path": "/imports/{job_id}",
+          "params": {
+            "job_id": "job-00000000000000000000000000000000"
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 404
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "unknown_import"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/imports/{job_id}",
+        "params": {
+          "job_id": "job-00000000000000000000000000000000"
+        }
+      },
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "unknown_import"
+        }
+      },
+      "headers": {
+        "content-length": "37",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:21 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s05_unknown_import:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_s05_unknown_import",
+              "path": "04_s05_unknown_import.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s05_unknown_import:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_s05_unknown_import",
+              "path": "04_s05_unknown_import.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.42,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "04_s05_unknown_import",
+              "path": "04_s05_unknown_import.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s06_first_page",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": {
+              "ref": "c_main_first"
+            }
+          }
+        },
+        "capture": {
+          "c_p1_ids": "body.ids",
+          "c_p1_items": "body.items",
+          "c_p1_next": "body.next_cursor"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.items",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "unique",
+            "actual": "body.items"
+          },
+          {
+            "op": "equals",
+            "actual": "body.has_more",
+            "expected": true
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.next_cursor",
+            "expected": null
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.next_cursor",
+            "expected": {
+              "ref": "c_main_first"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "c_main_first"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "item-d2",
+          "item-f7"
+        ],
+        "items": [
+          {
+            "id": "item-d2",
+            "created_at": "2026-10-21T15:00:04Z",
+            "value_cents": 780
+          },
+          {
+            "id": "item-f7",
+            "created_at": "2026-10-21T15:00:05Z",
+            "value_cents": 41
+          }
+        ],
+        "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277",
+        "has_more": true
+      },
+      "headers": {
+        "content-length": "264",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT, Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_p1_ids",
+            "expression": "body.ids",
+            "success": true,
+            "type": "array",
+            "value": [
+              "item-d2",
+              "item-f7"
+            ]
+          },
+          {
+            "variable": "c_p1_items",
+            "expression": "body.items",
+            "success": true,
+            "type": "array",
+            "value": [
+              {
+                "id": "item-d2",
+                "created_at": "2026-10-21T15:00:04Z",
+                "value_cents": 780
+              },
+              {
+                "id": "item-f7",
+                "created_at": "2026-10-21T15:00:05Z",
+                "value_cents": 41
+              }
+            ]
+          },
+          {
+            "variable": "c_p1_next",
+            "expression": "body.next_cursor",
+            "success": true,
+            "type": "string",
+            "value": "dc95b7ac8a6944b38acdfa68b2d56277"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s06_first_page:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s06_first_page:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 25.4,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "05_s06_first_page",
+              "path": "05_s06_first_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s07_repeat_first_page",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": {
+              "ref": "c_main_first"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_p1_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.items",
+            "expected": {
+              "ref": "c_p1_items"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.next_cursor",
+            "expected": {
+              "ref": "c_p1_next"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.has_more",
+            "expected": true
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "c_main_first"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "item-d2",
+          "item-f7"
+        ],
+        "items": [
+          {
+            "id": "item-d2",
+            "created_at": "2026-10-21T15:00:04Z",
+            "value_cents": 780
+          },
+          {
+            "id": "item-f7",
+            "created_at": "2026-10-21T15:00:05Z",
+            "value_cents": 41
+          }
+        ],
+        "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277",
+        "has_more": true
+      },
+      "headers": {
+        "content-length": "264",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT, Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s07_repeat_first_page:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_s07_repeat_first_page",
+              "path": "06_s07_repeat_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s07_repeat_first_page:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_s07_repeat_first_page",
+              "path": "06_s07_repeat_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s07_repeat_first_page:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_s07_repeat_first_page",
+              "path": "06_s07_repeat_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s07_repeat_first_page:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_s07_repeat_first_page",
+              "path": "06_s07_repeat_first_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s07_repeat_first_page:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_s07_repeat_first_page",
+              "path": "06_s07_repeat_first_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.6,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "06_s07_repeat_first_page",
+              "path": "06_s07_repeat_first_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s08_second_page",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": {
+              "ref": "c_p1_next"
+            }
+          }
+        },
+        "capture": {
+          "c_p2_ids": "body.ids",
+          "c_p2_next": "body.next_cursor"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.items",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "unique",
+            "actual": "body.items"
+          },
+          {
+            "op": "equals",
+            "actual": "body.has_more",
+            "expected": true
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.next_cursor",
+            "expected": null
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.next_cursor",
+            "expected": {
+              "ref": "c_main_first"
+            }
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.next_cursor",
+            "expected": {
+              "ref": "c_p1_next"
+            }
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_p1_ids"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "c_p1_next"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "item-h1",
+          "item-j4"
+        ],
+        "items": [
+          {
+            "id": "item-h1",
+            "created_at": "2026-10-21T15:00:05Z",
+            "value_cents": 320
+          },
+          {
+            "id": "item-j4",
+            "created_at": "2026-10-21T15:00:06Z",
+            "value_cents": 975
+          }
+        ],
+        "next_cursor": "3fc5889022a544dda7fd32d7db61f57e",
+        "has_more": true
+      },
+      "headers": {
+        "content-length": "265",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT, Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_p2_ids",
+            "expression": "body.ids",
+            "success": true,
+            "type": "array",
+            "value": [
+              "item-h1",
+              "item-j4"
+            ]
+          },
+          {
+            "variable": "c_p2_next",
+            "expression": "body.next_cursor",
+            "success": true,
+            "type": "string",
+            "value": "3fc5889022a544dda7fd32d7db61f57e"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s08_second_page:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s08_second_page:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.2,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "07_s08_second_page",
+              "path": "07_s08_second_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s09_final_page",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": {
+              "ref": "c_p2_next"
+            }
+          }
+        },
+        "capture": {
+          "c_terminal_null": "body.next_cursor"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.items",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "unique",
+            "actual": "body.items"
+          },
+          {
+            "op": "equals",
+            "actual": "body.next_cursor",
+            "expected": null
+          },
+          {
+            "op": "equals",
+            "actual": "body.has_more",
+            "expected": false
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_p1_ids"
+            }
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_p2_ids"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "c_p2_next"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "item-n8",
+          "item-x3"
+        ],
+        "items": [
+          {
+            "id": "item-n8",
+            "created_at": "2026-10-21T15:00:06Z",
+            "value_cents": 60
+          },
+          {
+            "id": "item-x3",
+            "created_at": "2026-10-21T15:00:07Z",
+            "value_cents": 215
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false
+      },
+      "headers": {
+        "content-length": "235",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT, Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_terminal_null",
+            "expression": "body.next_cursor",
+            "success": true,
+            "type": "null",
+            "value": null
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s09_final_page:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s09_final_page:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 25.21,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "08_s09_final_page",
+              "path": "08_s09_final_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s10_empty_page",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": {
+              "ref": "c_empty_first"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.items",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.next_cursor",
+            "expected": {
+              "ref": "c_terminal_null"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.has_more",
+            "expected": false
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "c_empty_first"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ids": [],
+        "items": [],
+        "next_cursor": null,
+        "has_more": false
+      },
+      "headers": {
+        "content-length": "64",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT, Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s10_empty_page:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s10_empty_page:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s10_empty_page:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s10_empty_page:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s10_empty_page:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s10_empty_page:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.73,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "09_s10_empty_page",
+              "path": "09_s10_empty_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s11_create_main",
+        "request": {
+          "method": "POST",
+          "path": "/imports",
+          "body": {
+            "scope": "main"
+          }
+        },
+        "capture": {
+          "c_main_job": "body.id"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 201
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "ready"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "equals",
+            "actual": "body.requests",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "main"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "job-4bd7703b84c94618ae3bf2d9590473b5",
+        "scope": "main",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "144",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_main_job",
+            "expression": "body.id",
+            "success": true,
+            "type": "string",
+            "value": "job-4bd7703b84c94618ae3bf2d9590473b5"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s11_create_main:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s11_create_main:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s11_create_main:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s11_create_main:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s11_create_main:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s11_create_main:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s11_create_main:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.65,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "10_s11_create_main",
+              "path": "10_s11_create_main.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s12_create_empty",
+        "request": {
+          "method": "POST",
+          "path": "/imports",
+          "body": {
+            "scope": "empty"
+          }
+        },
+        "capture": {
+          "c_empty_job": "body.id"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 201
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "empty"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "ready"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "equals",
+            "actual": "body.requests",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "empty"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "job-068c741851f64f3191972b19c1bb39c8",
+        "scope": "empty",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "145",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_empty_job",
+            "expression": "body.id",
+            "success": true,
+            "type": "string",
+            "value": "job-068c741851f64f3191972b19c1bb39c8"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s12_create_empty:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s12_create_empty:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.98,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "11_s12_create_empty",
+              "path": "11_s12_create_empty.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s13_pause_without_progress",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "params": {
+            "job_id": {
+              "ref": "c_main_job"
+            }
+          },
+          "body": {}
+        },
+        "capture": {
+          "c_zero_error": "body.error",
+          "c_zero_requests": "body.requests"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "paused"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.upstream_status",
+            "expected": 429
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "quota_exhausted"
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.requests",
+            "expected": 1
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "c_main_job"
+          }
+        },
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "id": "job-4bd7703b84c94618ae3bf2d9590473b5",
+        "scope": "main",
+        "state": "paused",
+        "ids": [],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "316",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_zero_error",
+            "expression": "body.error",
+            "success": true,
+            "type": "object",
+            "value": {
+              "upstream_status": 429,
+              "code": "quota_exhausted"
+            }
+          },
+          {
+            "variable": "c_zero_requests",
+            "expression": "body.requests",
+            "success": true,
+            "type": "array",
+            "value": [
+              {
+                "method": "GET",
+                "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+                "status": 429,
+                "accepted_ids": [],
+                "next_cursor": null
+              }
+            ]
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s13_pause_without_progress:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s13_pause_without_progress:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.52,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "12_s13_pause_without_progress",
+              "path": "12_s13_pause_without_progress.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s14_grant_one",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 1
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.successful_pages",
+            "expected": 1
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 1
+        }
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 1
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s14_grant_one:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "13_s14_grant_one",
+              "path": "13_s14_grant_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s14_grant_one:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "13_s14_grant_one",
+              "path": "13_s14_grant_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.6,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "13_s14_grant_one",
+              "path": "13_s14_grant_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s15_read_without_running",
+        "request": {
+          "method": "GET",
+          "path": "/imports/{job_id}",
+          "params": {
+            "job_id": {
+              "ref": "c_main_job"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "paused"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": {
+              "ref": "c_zero_error"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.requests",
+            "expected": {
+              "ref": "c_zero_requests"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/imports/{job_id}",
+        "params": {
+          "job_id": {
+            "ref": "c_main_job"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "job-4bd7703b84c94618ae3bf2d9590473b5",
+        "scope": "main",
+        "state": "paused",
+        "ids": [],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "316",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s15_read_without_running:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s15_read_without_running:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.06,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "14_s15_read_without_running",
+              "path": "14_s15_read_without_running.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s16_pause_after_one_page",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "params": {
+            "job_id": {
+              "ref": "c_main_job"
+            }
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "paused"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_p1_ids"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_p1_ids"
+            }
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": {
+              "ref": "c_page_size"
+            }
+          },
+          {
+            "op": "gt",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": {
+              "ref": "c_zero_error"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.requests",
+            "expected": 3
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "c_main_job"
+          }
+        },
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "id": "job-4bd7703b84c94618ae3bf2d9590473b5",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "item-d2",
+          "item-f7"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 2
+      },
+      "headers": {
+        "content-length": "638",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s16_pause_after_one_page:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s16_pause_after_one_page:10",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.87,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "15_s16_pause_after_one_page",
+              "path": "15_s16_pause_after_one_page.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s17_second_main_is_independent",
+        "request": {
+          "method": "POST",
+          "path": "/imports",
+          "body": {
+            "scope": "main"
+          }
+        },
+        "capture": {
+          "c_other_main_job": "body.id"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 201
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "ready"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "equals",
+            "actual": "body.requests",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          },
+          {
+            "op": "not_equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_empty_job"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {
+          "scope": "main"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "job-a63ec841fa5b48b49355300ee2d01d71",
+        "scope": "main",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "144",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_other_main_job",
+            "expression": "body.id",
+            "success": true,
+            "type": "string",
+            "value": "job-a63ec841fa5b48b49355300ee2d01d71"
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s17_second_main_is_independent:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s17_second_main_is_independent:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.78,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "16_s17_second_main_is_independent",
+              "path": "16_s17_second_main_is_independent.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s18_grant_remaining_two",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 2
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.successful_pages",
+            "expected": 2
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 2
+        }
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 2
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s18_grant_remaining_two:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "17_s18_grant_remaining_two",
+              "path": "17_s18_grant_remaining_two.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s18_grant_remaining_two:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "17_s18_grant_remaining_two",
+              "path": "17_s18_grant_remaining_two.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.27,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "17_s18_grant_remaining_two",
+              "path": "17_s18_grant_remaining_two.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s19_resume_to_completion",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "params": {
+            "job_id": {
+              "ref": "c_main_job"
+            }
+          },
+          "body": {}
+        },
+        "capture": {
+          "c_completed_ids": "body.ids",
+          "c_completed_count": "body.imported_count",
+          "c_completed_error": "body.error",
+          "c_completed_requests": "body.requests"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "completed"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_main_ids"
+            }
+          },
+          {
+            "op": "set_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_main_ids"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_main_total"
+            }
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": {
+              "ref": "c_main_total"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.requests",
+            "expected": 5
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "c_main_job"
+          }
+        },
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "id": "job-4bd7703b84c94618ae3bf2d9590473b5",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "item-d2",
+          "item-f7",
+          "item-d2",
+          "item-f7",
+          "item-h1",
+          "item-j4"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+            "status": 200,
+            "accepted_ids": [
+              "item-h1",
+              "item-j4"
+            ],
+            "next_cursor": "3fc5889022a544dda7fd32d7db61f57e"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/3fc5889022a544dda7fd32d7db61f57e",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 6
+      },
+      "headers": {
+        "content-length": "1160",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "c_completed_ids",
+            "expression": "body.ids",
+            "success": true,
+            "type": "array",
+            "value": [
+              "item-d2",
+              "item-f7",
+              "item-d2",
+              "item-f7",
+              "item-h1",
+              "item-j4"
+            ]
+          },
+          {
+            "variable": "c_completed_count",
+            "expression": "body.imported_count",
+            "success": true,
+            "type": "number",
+            "value": 6
+          },
+          {
+            "variable": "c_completed_error",
+            "expression": "body.error",
+            "success": true,
+            "type": "object",
+            "value": {
+              "upstream_status": 429,
+              "code": "quota_exhausted"
+            }
+          },
+          {
+            "variable": "c_completed_requests",
+            "expression": "body.requests",
+            "success": true,
+            "type": "array",
+            "value": [
+              {
+                "method": "GET",
+                "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+                "status": 429,
+                "accepted_ids": [],
+                "next_cursor": null
+              },
+              {
+                "method": "GET",
+                "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+                "status": 200,
+                "accepted_ids": [
+                  "item-d2",
+                  "item-f7"
+                ],
+                "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+              },
+              {
+                "method": "GET",
+                "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+                "status": 429,
+                "accepted_ids": [],
+                "next_cursor": null
+              },
+              {
+                "method": "GET",
+                "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+                "status": 200,
+                "accepted_ids": [
+                  "item-d2",
+                  "item-f7"
+                ],
+                "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+              },
+              {
+                "method": "GET",
+                "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+                "status": 200,
+                "accepted_ids": [
+                  "item-h1",
+                  "item-j4"
+                ],
+                "next_cursor": "3fc5889022a544dda7fd32d7db61f57e"
+              },
+              {
+                "method": "GET",
+                "path": "/pages/3fc5889022a544dda7fd32d7db61f57e",
+                "status": 429,
+                "accepted_ids": [],
+                "next_cursor": null
+              }
+            ]
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s19_resume_to_completion:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:3",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:4",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:5",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:7",
+            "passed": false,
+            "message": "Expected value to satisfy toBe",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:9",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s19_resume_to_completion:10",
+            "passed": false,
+            "message": "Expected value to satisfy toHaveLength",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.06,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "18_s19_resume_to_completion",
+              "path": "18_s19_resume_to_completion.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s20_restore_unlimited",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": null
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.successful_pages",
+            "expected": null
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": null
+        }
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": null
+      },
+      "headers": {
+        "content-length": "26",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s20_restore_unlimited:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "19_s20_restore_unlimited",
+              "path": "19_s20_restore_unlimited.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s20_restore_unlimited:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "19_s20_restore_unlimited",
+              "path": "19_s20_restore_unlimited.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.56,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "19_s20_restore_unlimited",
+              "path": "19_s20_restore_unlimited.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s21_complete_empty",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "params": {
+            "job_id": {
+              "ref": "c_empty_job"
+            }
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_empty_job"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "empty"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "completed"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_empty_ids"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.ids",
+            "expected": 0
+          },
+          {
+            "op": "unique",
+            "actual": "body.ids"
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": null
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.requests",
+            "expected": 1
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "c_empty_job"
+          }
+        },
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "id": "job-068c741851f64f3191972b19c1bb39c8",
+        "scope": "empty",
+        "state": "completed",
+        "ids": [],
+        "error": null,
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/6a1d3f6115804669aa4d27470c2de2c2",
+            "status": 200,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 0
+      },
+      "headers": {
+        "content-length": "273",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s21_complete_empty:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s21_complete_empty:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 27.1,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "20_s21_complete_empty",
+              "path": "20_s21_complete_empty.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s22_set_zero_from_unlimited",
+        "request": {
+          "method": "POST",
+          "path": "/quota",
+          "body": {
+            "successful_pages": 0
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.successful_pages",
+            "expected": 0
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 0
+        }
+      },
+      "status": 200,
+      "body": {
+        "successful_pages": 0
+      },
+      "headers": {
+        "content-length": "23",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s22_set_zero_from_unlimited:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "21_s22_set_zero_from_unlimited",
+              "path": "21_s22_set_zero_from_unlimited.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s22_set_zero_from_unlimited:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "21_s22_set_zero_from_unlimited",
+              "path": "21_s22_set_zero_from_unlimited.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.7,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "21_s22_set_zero_from_unlimited",
+              "path": "21_s22_set_zero_from_unlimited.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s23_valid_cursor_exhausted",
+        "request": {
+          "method": "GET",
+          "path": "/pages/{cursor}",
+          "params": {
+            "cursor": {
+              "ref": "c_main_first"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 429
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "quota_exhausted"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pages/{cursor}",
+        "params": {
+          "cursor": {
+            "ref": "c_main_first"
+          }
+        }
+      },
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "quota_exhausted"
+        }
+      },
+      "headers": {
+        "content-length": "38",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT, Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s23_valid_cursor_exhausted:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_s23_valid_cursor_exhausted",
+              "path": "22_s23_valid_cursor_exhausted.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s23_valid_cursor_exhausted:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_s23_valid_cursor_exhausted",
+              "path": "22_s23_valid_cursor_exhausted.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 103.29,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "22_s23_valid_cursor_exhausted",
+              "path": "22_s23_valid_cursor_exhausted.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "s24_completed_is_noop",
+        "request": {
+          "method": "POST",
+          "path": "/imports/{job_id}/run",
+          "params": {
+            "job_id": {
+              "ref": "c_main_job"
+            }
+          },
+          "body": {}
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.id",
+            "expected": {
+              "ref": "c_main_job"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.scope",
+            "expected": "main"
+          },
+          {
+            "op": "equals",
+            "actual": "body.state",
+            "expected": "completed"
+          },
+          {
+            "op": "equals",
+            "actual": "body.ids",
+            "expected": {
+              "ref": "c_completed_ids"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.imported_count",
+            "expected": {
+              "ref": "c_completed_count"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.error",
+            "expected": {
+              "ref": "c_completed_error"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.requests",
+            "expected": {
+              "ref": "c_completed_requests"
+            }
+          },
+          {
+            "op": "count_equals",
+            "actual": "body.requests",
+            "expected": 5
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/imports/{job_id}/run",
+        "params": {
+          "job_id": {
+            "ref": "c_main_job"
+          }
+        },
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "id": "job-4bd7703b84c94618ae3bf2d9590473b5",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "item-d2",
+          "item-f7",
+          "item-d2",
+          "item-f7",
+          "item-h1",
+          "item-j4"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "dc95b7ac8a6944b38acdfa68b2d56277"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/dc95b7ac8a6944b38acdfa68b2d56277",
+            "status": 200,
+            "accepted_ids": [
+              "item-h1",
+              "item-j4"
+            ],
+            "next_cursor": "3fc5889022a544dda7fd32d7db61f57e"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/3fc5889022a544dda7fd32d7db61f57e",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/83a87d002b254181b0c8cb033a6f59e9",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 6
+      },
+      "headers": {
+        "content-length": "1286",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:08:22 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "s24_completed_is_noop:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:3",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:7",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "s24_completed_is_noop:8",
+            "passed": false,
+            "message": "Expected value to satisfy toHaveLength",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.36,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "23_s24_completed_is_noop",
+              "path": "23_s24_completed_is_noop.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    }
+  ],
+  "http_calls": 24,
+  "duration_seconds": 1.563988083973527
+}

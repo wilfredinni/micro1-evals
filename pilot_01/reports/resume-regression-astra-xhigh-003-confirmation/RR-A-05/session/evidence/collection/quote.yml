@@ -1,0 +1,20 @@
+name: quote
+method: GET
+url: http://127.0.0.1:50681/imports/job-2f59b96e2a924c7bb8ef200af56b6d9c
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.state
+    operator: equals
+    value: failed
+  - expression: body.error.upstream_status
+    operator: equals
+    value: 422
+  - expression: body.error.code
+    operator: equals
+    value: unsupported_pagination

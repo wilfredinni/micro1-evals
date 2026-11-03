@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "fixture",
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "capture": {
+        "object_a_id": "body.object_a_id",
+        "object_b_id": "body.object_b_id",
+        "missing_id": "body.missing_id",
+        "new_id": "body.new_id",
+        "replacement_a": "body.replacement_a",
+        "replacement_b": "body.replacement_b",
+        "new_value": "body.new_value",
+        "unmatched_etag": "body.unmatched_etag"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "read_a",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        }
+      },
+      "capture": {
+        "original_a": "body.object",
+        "etag_a": "body.object.etag"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "read_b",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_b_id"
+          }
+        }
+      },
+      "capture": {
+        "original_b": "body.object",
+        "etag_b": "body.object.etag"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "read_missing",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "missing_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 404
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "object_not_found"
+        }
+      ]
+    },
+    {
+      "id": "match_missing",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "missing_id"
+          }
+        },
+        "headers": {
+          "If-Match": {
+            "ref": "unmatched_etag"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "new_value"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 404
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "object_not_found"
+        }
+      ]
+    },
+    {
+      "id": "create_new",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "new_id"
+          }
+        },
+        "headers": {
+          "If-None-Match": "*"
+        },
+        "body": {
+          "value": {
+            "ref": "new_value"
+          }
+        }
+      },
+      "capture": {
+        "created": "body.object"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 201
+        },
+        {
+          "op": "equals",
+          "actual": "body.object.value",
+          "expected": {
+            "ref": "new_value"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read_created",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "new_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.object",
+          "expected": {
+            "ref": "created"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deny_create_existing",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        },
+        "headers": {
+          "If-None-Match": "*"
+        },
+        "body": {
+          "value": {
+            "ref": "replacement_a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 412
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "precondition_failed"
+        }
+      ]
+    },
+    {
+      "id": "deny_incompatible_version",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        },
+        "headers": {
+          "If-Match": {
+            "ref": "unmatched_etag"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement_a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 412
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "precondition_failed"
+        }
+      ]
+    },
+    {
+      "id": "preserved_after_mismatch",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.object",
+          "expected": {
+            "ref": "original_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read_fault_on",
+      "request": {
+        "method": "POST",
+        "path": "/storage/read-availability",
+        "body": {
+          "available": false
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.read_available",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "unverifiable_existing",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 503
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "read_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "unverifiable_missing",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "missing_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 503
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "read_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "unverifiable_create_only",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        },
+        "headers": {
+          "If-None-Match": "*"
+        },
+        "body": {
+          "value": {
+            "ref": "replacement_a"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 503
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "read_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "unverifiable_incompatible",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_b_id"
+          }
+        },
+        "headers": {
+          "If-Match": {
+            "ref": "unmatched_etag"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement_b"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 503
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "read_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "unverifiable_matching",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_b_id"
+          }
+        },
+        "headers": {
+          "If-Match": {
+            "ref": "etag_b"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement_b"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 503
+        },
+        {
+          "op": "equals",
+          "actual": "body.error.code",
+          "expected": "read_unavailable"
+        }
+      ]
+    },
+    {
+      "id": "read_fault_off",
+      "request": {
+        "method": "POST",
+        "path": "/storage/read-availability",
+        "body": {
+          "available": true
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.read_available",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "persisted_a_after_fault",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        }
+      },
+      "capture": {
+        "current_etag_a": "body.object.etag"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.object",
+          "expected": {
+            "ref": "original_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "immutable_fixture_again",
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "capture": {
+        "fixture_b_id": "body.object_b_id",
+        "fixture_b_value": "body.initial_b",
+        "fixture_b_etag": "body.etag_b"
+      },
+      "assertions": []
+    },
+    {
+      "id": "persisted_b_after_fault",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_b_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "body.object.id",
+          "expected": {
+            "ref": "fixture_b_id"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.object.value",
+          "expected": {
+            "ref": "fixture_b_value"
+          }
+        },
+        {
+          "op": "equals",
+          "actual": "body.object.etag",
+          "expected": {
+            "ref": "fixture_b_etag"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legitimate_update",
+      "request": {
+        "method": "PUT",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        },
+        "headers": {
+          "If-Match": {
+            "ref": "current_etag_a"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement_a"
+          }
+        }
+      },
+      "capture": {
+        "updated": "body.object"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.object.value",
+          "expected": {
+            "ref": "replacement_a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "read_updated",
+      "request": {
+        "method": "GET",
+        "path": "/objects/{object_id}",
+        "params": {
+          "object_id": {
+            "ref": "object_a_id"
+          }
+        }
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "actual": "status",
+          "expected": 200
+        },
+        {
+          "op": "equals",
+          "actual": "body.object",
+          "expected": {
+            "ref": "updated"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+IR-1 resolved by independent revalidation. Five collections, each on two correct and two defective environments. Original weak probe, result self-comparison and boolean-versus-number false-credit trap rejected; reference and equivalent non-null/other-content negations accepted. Noodle/HTTP evidence retained. No models or human approvals.

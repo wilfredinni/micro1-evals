@@ -1,0 +1,22 @@
+name: late_replay_original_job
+method: POST
+url: http://127.0.0.1:58524/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:58524"+path;
+    noodle.request.headers.set("Idempotency-Key",String(noodle.run.get("key_a")));
+    noodle.request.body.setJson({"format":noodle.run.get("fmt"),"dataset_id":noodle.run.get("dataset")});
+tests: |2-
+  test("late_replay_original_job:0",()=>{const a=noodle.response.status; const e=202; expect(a).toEqual(e);});
+  test("late_replay_original_job:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("job_a"); expect(a).toEqual(e);});
+  test("late_replay_original_job:2",()=>{const a=noodle.response.json()["accepted_tick"]; const e=noodle.run.get("accepted_a"); expect(a).toEqual(e);});
+  test("late_replay_original_job:3",()=>{const a=noodle.response.json()["ready_at_tick"]; const e=noodle.run.get("ready_a"); expect(a).toEqual(e);});

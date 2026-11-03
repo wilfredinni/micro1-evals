@@ -1,0 +1,12 @@
+name: persisted
+method: GET
+url: http://127.0.0.1:49799/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("resumed_job"))));
+    noodle.request.url="http://127.0.0.1:49799"+path;

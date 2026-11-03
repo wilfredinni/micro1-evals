@@ -1,0 +1,19 @@
+name: advance_to_nonzero_epoch
+method: POST
+url: http://127.0.0.1:58768/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/clock";
+    noodle.request.url="http://127.0.0.1:58768"+path;
+    noodle.request.body.setJson({"ticks":noodle.run.get("max_age_ticks")});
+tests: |2-
+  test("advance_to_nonzero_epoch:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("advance_to_nonzero_epoch:1",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("max_age_ticks"); expect(a).toEqual(e);});

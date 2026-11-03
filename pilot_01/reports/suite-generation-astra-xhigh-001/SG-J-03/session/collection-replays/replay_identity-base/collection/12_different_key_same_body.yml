@@ -1,0 +1,34 @@
+name: different_key_same_body
+method: POST
+url: http://127.0.0.1:59549/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:59549"+path;
+    noodle.request.headers.set("Idempotency-Key",String(noodle.run.get("key_b")));
+    noodle.request.body.setJson({"dataset_id":noodle.run.get("dataset"),"format":noodle.run.get("format")});
+capture:
+  job_b:
+    value: body.job_id
+  b_ready:
+    value: body.ready_at_tick
+tests: |2-
+  test("different_key_same_body:0",()=>{const a=noodle.response.status; const e=202; expect(a).toEqual(e);});
+  test("different_key_same_body:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("job_a"); expect(a).not.toEqual(e);});
+  test("different_key_same_body:2",()=>{const a=noodle.response.json()["idempotency_key"]; const e=noodle.run.get("key_b"); expect(a).toEqual(e);});
+  test("different_key_same_body:3",()=>{const a=noodle.response.json()["dataset_id"]; const e=noodle.run.get("dataset"); expect(a).toEqual(e);});
+  test("different_key_same_body:4",()=>{const a=noodle.response.json()["format"]; const e=noodle.run.get("format"); expect(a).toEqual(e);});
+  test("different_key_same_body:5",()=>{const a=noodle.response.json()["accepted_tick"]; const e=1; expect(a).toEqual(e);});
+  test("different_key_same_body:6",()=>{const a=noodle.response.json()["tick"]; const e=1; expect(a).toEqual(e);});
+  test("different_key_same_body:7",()=>{const a=noodle.response.json()["state"]; const e="queued"; expect(a).toEqual(e);});
+  test("different_key_same_body:8",()=>{const a=noodle.response.json()["remaining_ticks"]; const e=noodle.run.get("processing"); expect(a).toEqual(e);});
+  test("different_key_same_body:9",()=>{const a=noodle.response.json()["ready_at_tick"]; const e=noodle.run.get("a_ready"); expect(a).toBeGreaterThan(e);});
+  test("different_key_same_body:10",()=>{const a=noodle.response.json()["remaining_ticks"]; const e=noodle.run.get("running_remaining"); expect(a).toBeGreaterThan(e);});

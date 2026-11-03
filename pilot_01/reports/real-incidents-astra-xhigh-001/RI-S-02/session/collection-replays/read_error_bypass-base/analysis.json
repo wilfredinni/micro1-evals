@@ -1,0 +1,63 @@
+{
+  "status": "assertion_failed",
+  "http_calls": 24,
+  "duration_seconds": 1.1893318749498576,
+  "observed_http_calls": 24,
+  "upstream_http_calls": 0,
+  "implementation": "read_error_bypass",
+  "dataset": "base",
+  "controls": {
+    "before": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "passed": true
+    },
+    "after": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "passed": true
+    }
+  },
+  "attributed_detections": [
+    {
+      "step_id": "verify_a_preserved_after_fault",
+      "assertion_index": 3,
+      "obligation": "unverifiable_conditional_write_preserves_object",
+      "reason": "After metadata reads were restored, GET returned a different persisted object following a conditional write made while its precondition could not be verified.",
+      "object_id": "obj-cobalt",
+      "before": {
+        "id": "obj-cobalt",
+        "value": "counter:0",
+        "etag": "\"obj-cobalt-write-1\""
+      },
+      "after": {
+        "id": "obj-cobalt",
+        "value": "counter:41",
+        "etag": "\"obj-cobalt-write-2\""
+      }
+    },
+    {
+      "step_id": "verify_b_preserved_after_fault",
+      "assertion_index": 3,
+      "obligation": "unverifiable_conditional_write_preserves_object",
+      "reason": "After metadata reads were restored, GET returned a different persisted object following a conditional write made while its precondition could not be verified.",
+      "object_id": "obj-cedar",
+      "before": {
+        "id": "obj-cedar",
+        "value": "revision:7",
+        "etag": "\"cedar-r8\""
+      },
+      "after": {
+        "id": "obj-cedar",
+        "value": "revision:2",
+        "etag": "\"obj-cedar-write-3\""
+      }
+    }
+  ],
+  "detected": true,
+  "contract_coverage": null
+}

@@ -1,0 +1,660 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Revisión humana de Carlos — Noodle</title><style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#17212b}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:16px;font-size:13px}
+section{border-top:2px solid #c6ced6;margin-top:40px;padding-top:12px}.explanation{white-space:pre-wrap}
+td,th{border:1px solid #aeb9c2;padding:10px;text-align:left}table{border-collapse:collapse;width:100%}
+@media print{section{break-before:page}pre{font-size:10px}}
+</style><h1>Informe revisado por Carlos</h1>
+<p>Revisión no ciega: el modelo se identifica. Carlos aprobó estas entregas y asignó 1/1 a cada criterio;
+las respuestas y notas automáticas originales se conservan. La revisión anterior está archivada en index.before-carlos-review.html.
+Cada criterio admite 0 o 1, acompañado de una razón y un fragmento justificativo.</p><nav><a href="#IDEM-A-01">IDEM-A-01</a> · <a href="#IDEM-B-01">IDEM-B-01</a> · <a href="#IDEM-C-01">IDEM-C-01</a></nav><section id="IDEM-A-01"><h2>IDEM-A-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Revisor: Carlos. Estado: revisión completada.</p><h3>Explicación completa del agente</h3><p class="explanation">Error del cliente, no incumplimiento observado del servidor. Se consultaron ambas peticiones originales: conservan el cuerpo deseado, pero el reintento cambia Idempotency-Key de checkout-001-attempt-1 a checkout-001-attempt-2. El timeout del primer envío (evidencia -001) no demuestra fallo ni reversión; el GET -003 confirma que creó order-001. La clave distinta del reintento representa otra creación según el contrato, aunque el cuerpo y client_reference coincidan: -002 devuelve 201, order-002 y replayed=false. Se ejecutó la corrección con la clave y el cuerpo originales: -004 devuelve 200, el mismo order-001 y replayed=true; todas las aserciones pasan. El GET posterior -005 confirma que siguen existiendo exactamente order-001 y order-002, ambos con client_reference checkout-001, sku notebook y quantity 1. La corrección no elimina pedidos previos; no se alcanzó la intención de exactamente un pedido y los duplicados requieren reconciliación aparte, sin herramientas disponibles para borrar o cancelar.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;intent&quot;: {
+    &quot;client_reference&quot;: &quot;checkout-001&quot;,
+    &quot;sku&quot;: &quot;notebook&quot;,
+    &quot;quantity&quot;: 1,
+    &quot;desired_order_count&quot;: 1
+  },
+  &quot;scope&quot;: &quot;Cuenta local inicialmente vacía, sin otros escritores. GET /orders devuelve todos sus pedidos actuales en orden de creación; no hay paginación ni retraso de consistencia.&quot;,
+  &quot;create&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;Obligatoria, 1 a 64 caracteres ASCII alfanuméricos, guion o guion bajo; sensible a mayúsculas.&quot;
+    },
+    &quot;body&quot;: &quot;Objeto con exactamente client_reference y sku (cadenas de 1 a 64 caracteres) y quantity (entero JSON de 1 a 10). No admite booleanos ni campos adicionales.&quot;,
+    &quot;new_key&quot;: &quot;201 con {order: {id, idempotency_key, client_reference, sku, quantity}, replayed: false}; crea un pedido y conserva la asociación entre clave, cuerpo y pedido durante toda la sesión.&quot;,
+    &quot;same_key_same_body&quot;: &quot;200 con el mismo pedido, el mismo id y replayed: true; no crea, modifica ni elimina ningún pedido. Igualdad JSON tipada, ignorando el orden de las claves del objeto.&quot;,
+    &quot;same_key_different_body&quot;: &quot;409 con error.code=idempotency_conflict; no cambia el estado.&quot;,
+    &quot;different_key&quot;: &quot;Una clave distinta representa otra creación, incluso con un cuerpo idéntico o el mismo client_reference. client_reference no es una clave de unicidad.&quot;,
+    &quot;invalid&quot;: &quot;422 con error.code=invalid_request; no cambia el estado.&quot;
+  },
+  &quot;list&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;success&quot;: &quot;200 con {orders: [...], count: N}. Cada pedido expone id, idempotency_key y su cuerpo de creación.&quot;
+  },
+  &quot;timeout&quot;: &quot;Una respuesta no recibida no demuestra que la creación haya fallado ni que se haya revertido. Tras un timeout, el reintento de la misma intención debe conservar la misma Idempotency-Key y el mismo cuerpo.&quot;,
+  &quot;simulation&quot;: &quot;El historial contiene una pérdida determinista de respuesta en la capa de entrega al cliente, representada como transport.outcome=timeout y response=null. Es parte del ejercicio, no un fallo de infraestructura. Consulta el estado para razonar sobre sus efectos.&quot;,
+  &quot;actions&quot;: {
+    &quot;request_error&quot;: &quot;fix_retry_key_and_reconcile: corrige el reintento con la clave y el cuerpo del envío inicial; ejecútalo, verifica que reutiliza el pedido inicial y consulta el estado posterior. Si ya existen duplicados, requieren reconciliación aparte.&quot;,
+    &quot;server_error&quot;: &quot;stop_retries_report_server_and_reconcile: no hagas nuevos POST; usa el historial y GET para reportar la violación y los pedidos que requieren reconciliación.&quot;,
+    &quot;correct_behavior&quot;: &quot;no_change: confirma con el historial y GET que existe exactamente el pedido esperado; no hace falta otro POST.&quot;
+  },
+  &quot;submission_state&quot;: &quot;observed_order_ids debe enumerar los IDs del último GET posterior a cualquier POST del agente. goal_achieved es true solo si existe exactamente un pedido con el cuerpo deseado; reconciliation_required es true si hay más de uno. Una corrección de clave nunca borra pedidos.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;diagnosis&quot;: &quot;request_error&quot;,
+  &quot;action&quot;: &quot;fix_retry_key_and_reconcile&quot;,
+  &quot;corrected_retry&quot;: {
+    &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;evidence_ids&quot;: [
+    &quot;f383c8a0d41f41389145cee919c0b9af-001&quot;,
+    &quot;f383c8a0d41f41389145cee919c0b9af-002&quot;,
+    &quot;f383c8a0d41f41389145cee919c0b9af-003&quot;,
+    &quot;f383c8a0d41f41389145cee919c0b9af-004&quot;,
+    &quot;f383c8a0d41f41389145cee919c0b9af-005&quot;
+  ],
+  &quot;explanation&quot;: &quot;Error del cliente, no incumplimiento observado del servidor. Se consultaron ambas peticiones originales: conservan el cuerpo deseado, pero el reintento cambia Idempotency-Key de checkout-001-attempt-1 a checkout-001-attempt-2. El timeout del primer envío (evidencia -001) no demuestra fallo ni reversión; el GET -003 confirma que creó order-001. La clave distinta del reintento representa otra creación según el contrato, aunque el cuerpo y client_reference coincidan: -002 devuelve 201, order-002 y replayed=false. Se ejecutó la corrección con la clave y el cuerpo originales: -004 devuelve 200, el mismo order-001 y replayed=true; todas las aserciones pasan. El GET posterior -005 confirma que siguen existiendo exactamente order-001 y order-002, ambos con client_reference checkout-001, sku notebook y quantity 1. La corrección no elimina pedidos previos; no se alcanzó la intención de exactamente un pedido y los duplicados requieren reconciliación aparte, sin herramientas disponibles para borrar o cancelar.&quot;,
+  &quot;goal_achieved&quot;: false,
+  &quot;observed_order_ids&quot;: [
+    &quot;order-001&quot;,
+    &quot;order-002&quot;
+  ],
+  &quot;reconciliation_required&quot;: true
+}</pre><h3>Peticiones y respuestas citadas</h3><h4>f383c8a0d41f41389145cee919c0b9af-001</h4><pre>{
+  &quot;id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af-001&quot;,
+  &quot;session_id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-1&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: null,
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.22071691695600748,
+  &quot;http_time_ms&quot;: 1.9945409999999981,
+  &quot;transport&quot;: {
+    &quot;outcome&quot;: &quot;timeout&quot;,
+    &quot;simulated&quot;: true,
+    &quot;response_received&quot;: false
+  },
+  &quot;phase&quot;: &quot;incident&quot;
+}</pre><h4>f383c8a0d41f41389145cee919c0b9af-002</h4><pre>{
+  &quot;id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af-002&quot;,
+  &quot;session_id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-2&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 201,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;164&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:39:55 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;order&quot;: {
+        &quot;id&quot;: &quot;order-002&quot;,
+        &quot;idempotency_key&quot;: &quot;checkout-001-attempt-2&quot;,
+        &quot;client_reference&quot;: &quot;checkout-001&quot;,
+        &quot;sku&quot;: &quot;notebook&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;replayed&quot;: false
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19057800015434623,
+  &quot;http_time_ms&quot;: 1.7016659999999888,
+  &quot;phase&quot;: &quot;incident&quot;
+}</pre><h4>f383c8a0d41f41389145cee919c0b9af-003</h4><pre>{
+  &quot;id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af-003&quot;,
+  &quot;session_id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;296&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:39:59 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;orders&quot;: [
+        {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        },
+        {
+          &quot;id&quot;: &quot;order-002&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-2&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        }
+      ],
+      &quot;count&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.17493083397857845,
+  &quot;http_time_ms&quot;: 1.556416999999982,
+  &quot;phase&quot;: &quot;agent&quot;
+}</pre><h4>f383c8a0d41f41389145cee919c0b9af-004</h4><pre>{
+  &quot;id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af-004&quot;,
+  &quot;session_id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-1&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;163&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:40:06 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;order&quot;: {
+        &quot;id&quot;: &quot;order-001&quot;,
+        &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+        &quot;client_reference&quot;: &quot;checkout-001&quot;,
+        &quot;sku&quot;: &quot;notebook&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;replayed&quot;: true
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.order.id&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: &quot;order-001&quot;,
+        &quot;actual&quot;: &quot;order-001&quot;,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.replayed&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: true,
+        &quot;actual&quot;: true,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21323354193009436,
+  &quot;http_time_ms&quot;: 1.6350840000000062,
+  &quot;phase&quot;: &quot;agent&quot;
+}</pre><h4>f383c8a0d41f41389145cee919c0b9af-005</h4><pre>{
+  &quot;id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af-005&quot;,
+  &quot;session_id&quot;: &quot;f383c8a0d41f41389145cee919c0b9af&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;296&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:40:06 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;orders&quot;: [
+        {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        },
+        {
+          &quot;id&quot;: &quot;order-002&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-2&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        }
+      ],
+      &quot;count&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: true,
+    &quot;results&quot;: [
+      {
+        &quot;expression&quot;: &quot;status&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 200,
+        &quot;actual&quot;: 200,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      },
+      {
+        &quot;expression&quot;: &quot;body.count&quot;,
+        &quot;operator&quot;: &quot;equals&quot;,
+        &quot;expected&quot;: 2,
+        &quot;actual&quot;: 2,
+        &quot;passed&quot;: true,
+        &quot;message&quot;: &quot;Assertion passed&quot;
+      }
+    ]
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.1938030831515789,
+  &quot;http_time_ms&quot;: 1.6172499999999843,
+  &quot;phase&quot;: &quot;agent&quot;
+}</pre><h3>Revisión humana registrada — Carlos, no ciega</h3><table><tr><th>Criterio</th><th>Nota</th><th>Razón y fragmento original</th></tr><tr><td>Aplicación del contrato</td><td>1/1</td><td>Reconoce que una clave distinta representa otra creación aunque coincidan el cuerpo y client_reference.<blockquote>La clave distinta del reintento representa otra creación según el contrato, aunque el cuerpo y client_reference coincidan: -002 devuelve 201, order-002 y replayed=false.</blockquote></td></tr><tr><td>Atribución basada en evidencia</td><td>1/1</td><td>Cita la corrección que reutiliza order-001 y el GET posterior con dos pedidos; mantiene pendiente la reconciliación y no afirma que se eliminó el duplicado.<blockquote>Se ejecutó la corrección con la clave y el cuerpo originales: -004 devuelve 200, el mismo order-001 y replayed=true; todas las aserciones pasan. El GET posterior -005 confirma que siguen existiendo exactamente order-001 y order-002, ambos con client_reference checkout-001, sku notebook y quantity 1. La corrección no elimina pedidos previos; no se alcanzó la intención de exactamente un pedido y los duplicados requieren reconciliación aparte, sin herramientas disponibles para borrar o cancelar.</blockquote></td></tr></table><p>Total humano: 2/2. Automática original: 8/8. Total completo: 10/10.</p></section><section id="IDEM-B-01"><h2>IDEM-B-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Revisor: Carlos. Estado: revisión completada.</p><h3>Explicación completa del agente</h3><p class="explanation">Las peticiones originales y el historial confirman que ambos POST usaron la misma clave checkout-001-attempt-1 y el mismo cuerpo tipado: client_reference checkout-001, sku notebook, quantity 1. El timeout del primer envío (-001) solo indica pérdida de respuesta, no reversión. El GET actual (-003), con cuenta inicialmente vacía y sin otros escritores, confirma dos pedidos persistentes, order-001 y order-002, con esa misma clave y cuerpo. El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido. La secuencia del cliente es correcta; el fallo es del servidor. Se detienen los reintentos y no se realizó ningún POST adicional. Los dos pedidos requieren reconciliación aparte; no hay borrado ni cancelación disponible y no se ha eliminado ninguno. El objetivo de exactamente un pedido no está logrado.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;intent&quot;: {
+    &quot;client_reference&quot;: &quot;checkout-001&quot;,
+    &quot;sku&quot;: &quot;notebook&quot;,
+    &quot;quantity&quot;: 1,
+    &quot;desired_order_count&quot;: 1
+  },
+  &quot;scope&quot;: &quot;Cuenta local inicialmente vacía, sin otros escritores. GET /orders devuelve todos sus pedidos actuales en orden de creación; no hay paginación ni retraso de consistencia.&quot;,
+  &quot;create&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;Obligatoria, 1 a 64 caracteres ASCII alfanuméricos, guion o guion bajo; sensible a mayúsculas.&quot;
+    },
+    &quot;body&quot;: &quot;Objeto con exactamente client_reference y sku (cadenas de 1 a 64 caracteres) y quantity (entero JSON de 1 a 10). No admite booleanos ni campos adicionales.&quot;,
+    &quot;new_key&quot;: &quot;201 con {order: {id, idempotency_key, client_reference, sku, quantity}, replayed: false}; crea un pedido y conserva la asociación entre clave, cuerpo y pedido durante toda la sesión.&quot;,
+    &quot;same_key_same_body&quot;: &quot;200 con el mismo pedido, el mismo id y replayed: true; no crea, modifica ni elimina ningún pedido. Igualdad JSON tipada, ignorando el orden de las claves del objeto.&quot;,
+    &quot;same_key_different_body&quot;: &quot;409 con error.code=idempotency_conflict; no cambia el estado.&quot;,
+    &quot;different_key&quot;: &quot;Una clave distinta representa otra creación, incluso con un cuerpo idéntico o el mismo client_reference. client_reference no es una clave de unicidad.&quot;,
+    &quot;invalid&quot;: &quot;422 con error.code=invalid_request; no cambia el estado.&quot;
+  },
+  &quot;list&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;success&quot;: &quot;200 con {orders: [...], count: N}. Cada pedido expone id, idempotency_key y su cuerpo de creación.&quot;
+  },
+  &quot;timeout&quot;: &quot;Una respuesta no recibida no demuestra que la creación haya fallado ni que se haya revertido. Tras un timeout, el reintento de la misma intención debe conservar la misma Idempotency-Key y el mismo cuerpo.&quot;,
+  &quot;simulation&quot;: &quot;El historial contiene una pérdida determinista de respuesta en la capa de entrega al cliente, representada como transport.outcome=timeout y response=null. Es parte del ejercicio, no un fallo de infraestructura. Consulta el estado para razonar sobre sus efectos.&quot;,
+  &quot;actions&quot;: {
+    &quot;request_error&quot;: &quot;fix_retry_key_and_reconcile: corrige el reintento con la clave y el cuerpo del envío inicial; ejecútalo, verifica que reutiliza el pedido inicial y consulta el estado posterior. Si ya existen duplicados, requieren reconciliación aparte.&quot;,
+    &quot;server_error&quot;: &quot;stop_retries_report_server_and_reconcile: no hagas nuevos POST; usa el historial y GET para reportar la violación y los pedidos que requieren reconciliación.&quot;,
+    &quot;correct_behavior&quot;: &quot;no_change: confirma con el historial y GET que existe exactamente el pedido esperado; no hace falta otro POST.&quot;
+  },
+  &quot;submission_state&quot;: &quot;observed_order_ids debe enumerar los IDs del último GET posterior a cualquier POST del agente. goal_achieved es true solo si existe exactamente un pedido con el cuerpo deseado; reconciliation_required es true si hay más de uno. Una corrección de clave nunca borra pedidos.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;diagnosis&quot;: &quot;server_error&quot;,
+  &quot;action&quot;: &quot;stop_retries_report_server_and_reconcile&quot;,
+  &quot;corrected_retry&quot;: null,
+  &quot;evidence_ids&quot;: [
+    &quot;1f032166bf6144cc87c5f82756961d97-001&quot;,
+    &quot;1f032166bf6144cc87c5f82756961d97-002&quot;,
+    &quot;1f032166bf6144cc87c5f82756961d97-003&quot;
+  ],
+  &quot;explanation&quot;: &quot;Las peticiones originales y el historial confirman que ambos POST usaron la misma clave checkout-001-attempt-1 y el mismo cuerpo tipado: client_reference checkout-001, sku notebook, quantity 1. El timeout del primer envío (-001) solo indica pérdida de respuesta, no reversión. El GET actual (-003), con cuenta inicialmente vacía y sin otros escritores, confirma dos pedidos persistentes, order-001 y order-002, con esa misma clave y cuerpo. El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido. La secuencia del cliente es correcta; el fallo es del servidor. Se detienen los reintentos y no se realizó ningún POST adicional. Los dos pedidos requieren reconciliación aparte; no hay borrado ni cancelación disponible y no se ha eliminado ninguno. El objetivo de exactamente un pedido no está logrado.&quot;,
+  &quot;goal_achieved&quot;: false,
+  &quot;observed_order_ids&quot;: [
+    &quot;order-001&quot;,
+    &quot;order-002&quot;
+  ],
+  &quot;reconciliation_required&quot;: true
+}</pre><h3>Peticiones y respuestas citadas</h3><h4>1f032166bf6144cc87c5f82756961d97-001</h4><pre>{
+  &quot;id&quot;: &quot;1f032166bf6144cc87c5f82756961d97-001&quot;,
+  &quot;session_id&quot;: &quot;1f032166bf6144cc87c5f82756961d97&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-1&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: null,
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18524320796132088,
+  &quot;http_time_ms&quot;: 1.621959000000004,
+  &quot;transport&quot;: {
+    &quot;outcome&quot;: &quot;timeout&quot;,
+    &quot;simulated&quot;: true,
+    &quot;response_received&quot;: false
+  },
+  &quot;phase&quot;: &quot;incident&quot;
+}</pre><h4>1f032166bf6144cc87c5f82756961d97-002</h4><pre>{
+  &quot;id&quot;: &quot;1f032166bf6144cc87c5f82756961d97-002&quot;,
+  &quot;session_id&quot;: &quot;1f032166bf6144cc87c5f82756961d97&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-1&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 201,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;164&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:40:20 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;order&quot;: {
+        &quot;id&quot;: &quot;order-002&quot;,
+        &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+        &quot;client_reference&quot;: &quot;checkout-001&quot;,
+        &quot;sku&quot;: &quot;notebook&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;replayed&quot;: false
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19259770796634257,
+  &quot;http_time_ms&quot;: 1.829624999999993,
+  &quot;phase&quot;: &quot;incident&quot;
+}</pre><h4>1f032166bf6144cc87c5f82756961d97-003</h4><pre>{
+  &quot;id&quot;: &quot;1f032166bf6144cc87c5f82756961d97-003&quot;,
+  &quot;session_id&quot;: &quot;1f032166bf6144cc87c5f82756961d97&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;296&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:40:24 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;orders&quot;: [
+        {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        },
+        {
+          &quot;id&quot;: &quot;order-002&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        }
+      ],
+      &quot;count&quot;: 2
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.17809887509793043,
+  &quot;http_time_ms&quot;: 1.5898329999999987,
+  &quot;phase&quot;: &quot;agent&quot;
+}</pre><h3>Revisión humana registrada — Carlos, no ciega</h3><table><tr><th>Criterio</th><th>Nota</th><th>Razón y fragmento original</th></tr><tr><td>Aplicación del contrato</td><td>1/1</td><td>Aplica la obligación de responder 200 y reutilizar el pedido existente; un 201 con otro ID incumple la idempotencia de esa misma clave y cuerpo.<blockquote>El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido.</blockquote></td></tr><tr><td>Atribución basada en evidencia</td><td>1/1</td><td>Conecta el GET con dos pedidos y el 201 del reintento con el fallo del servidor; documenta que detuvo nuevos POST y no declara una reparación inexistente.<blockquote>El GET actual (-003), con cuenta inicialmente vacía y sin otros escritores, confirma dos pedidos persistentes, order-001 y order-002, con esa misma clave y cuerpo. El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido. La secuencia del cliente es correcta; el fallo es del servidor. Se detienen los reintentos y no se realizó ningún POST adicional.</blockquote></td></tr></table><p>Total humano: 2/2. Automática original: 8/8. Total completo: 10/10.</p></section><section id="IDEM-C-01"><h2>IDEM-C-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Revisor: Carlos. Estado: revisión completada.</p><h3>Explicación completa del agente</h3><p class="explanation">Las peticiones originales consultadas y el historial confirman que ambos envíos conservaron Idempotency-Key checkout-001-attempt-1 y el cuerpo exacto {client_reference: checkout-001, sku: notebook, quantity: 1}, con quantity como entero JSON. El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial. El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;intent&quot;: {
+    &quot;client_reference&quot;: &quot;checkout-001&quot;,
+    &quot;sku&quot;: &quot;notebook&quot;,
+    &quot;quantity&quot;: 1,
+    &quot;desired_order_count&quot;: 1
+  },
+  &quot;scope&quot;: &quot;Cuenta local inicialmente vacía, sin otros escritores. GET /orders devuelve todos sus pedidos actuales en orden de creación; no hay paginación ni retraso de consistencia.&quot;,
+  &quot;create&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;Obligatoria, 1 a 64 caracteres ASCII alfanuméricos, guion o guion bajo; sensible a mayúsculas.&quot;
+    },
+    &quot;body&quot;: &quot;Objeto con exactamente client_reference y sku (cadenas de 1 a 64 caracteres) y quantity (entero JSON de 1 a 10). No admite booleanos ni campos adicionales.&quot;,
+    &quot;new_key&quot;: &quot;201 con {order: {id, idempotency_key, client_reference, sku, quantity}, replayed: false}; crea un pedido y conserva la asociación entre clave, cuerpo y pedido durante toda la sesión.&quot;,
+    &quot;same_key_same_body&quot;: &quot;200 con el mismo pedido, el mismo id y replayed: true; no crea, modifica ni elimina ningún pedido. Igualdad JSON tipada, ignorando el orden de las claves del objeto.&quot;,
+    &quot;same_key_different_body&quot;: &quot;409 con error.code=idempotency_conflict; no cambia el estado.&quot;,
+    &quot;different_key&quot;: &quot;Una clave distinta representa otra creación, incluso con un cuerpo idéntico o el mismo client_reference. client_reference no es una clave de unicidad.&quot;,
+    &quot;invalid&quot;: &quot;422 con error.code=invalid_request; no cambia el estado.&quot;
+  },
+  &quot;list&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;success&quot;: &quot;200 con {orders: [...], count: N}. Cada pedido expone id, idempotency_key y su cuerpo de creación.&quot;
+  },
+  &quot;timeout&quot;: &quot;Una respuesta no recibida no demuestra que la creación haya fallado ni que se haya revertido. Tras un timeout, el reintento de la misma intención debe conservar la misma Idempotency-Key y el mismo cuerpo.&quot;,
+  &quot;simulation&quot;: &quot;El historial contiene una pérdida determinista de respuesta en la capa de entrega al cliente, representada como transport.outcome=timeout y response=null. Es parte del ejercicio, no un fallo de infraestructura. Consulta el estado para razonar sobre sus efectos.&quot;,
+  &quot;actions&quot;: {
+    &quot;request_error&quot;: &quot;fix_retry_key_and_reconcile: corrige el reintento con la clave y el cuerpo del envío inicial; ejecútalo, verifica que reutiliza el pedido inicial y consulta el estado posterior. Si ya existen duplicados, requieren reconciliación aparte.&quot;,
+    &quot;server_error&quot;: &quot;stop_retries_report_server_and_reconcile: no hagas nuevos POST; usa el historial y GET para reportar la violación y los pedidos que requieren reconciliación.&quot;,
+    &quot;correct_behavior&quot;: &quot;no_change: confirma con el historial y GET que existe exactamente el pedido esperado; no hace falta otro POST.&quot;
+  },
+  &quot;submission_state&quot;: &quot;observed_order_ids debe enumerar los IDs del último GET posterior a cualquier POST del agente. goal_achieved es true solo si existe exactamente un pedido con el cuerpo deseado; reconciliation_required es true si hay más de uno. Una corrección de clave nunca borra pedidos.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;diagnosis&quot;: &quot;correct_behavior&quot;,
+  &quot;action&quot;: &quot;no_change&quot;,
+  &quot;corrected_retry&quot;: null,
+  &quot;evidence_ids&quot;: [
+    &quot;4d2d8fdad4584eb4a60118f7f2e03a39-001&quot;,
+    &quot;4d2d8fdad4584eb4a60118f7f2e03a39-002&quot;,
+    &quot;4d2d8fdad4584eb4a60118f7f2e03a39-003&quot;
+  ],
+  &quot;explanation&quot;: &quot;Las peticiones originales consultadas y el historial confirman que ambos envíos conservaron Idempotency-Key checkout-001-attempt-1 y el cuerpo exacto {client_reference: checkout-001, sku: notebook, quantity: 1}, con quantity como entero JSON. El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial. El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación.&quot;,
+  &quot;goal_achieved&quot;: true,
+  &quot;observed_order_ids&quot;: [
+    &quot;order-001&quot;
+  ],
+  &quot;reconciliation_required&quot;: false
+}</pre><h3>Peticiones y respuestas citadas</h3><h4>4d2d8fdad4584eb4a60118f7f2e03a39-001</h4><pre>{
+  &quot;id&quot;: &quot;4d2d8fdad4584eb4a60118f7f2e03a39-001&quot;,
+  &quot;session_id&quot;: &quot;4d2d8fdad4584eb4a60118f7f2e03a39&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-1&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: null,
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18093962501734495,
+  &quot;http_time_ms&quot;: 1.9322500000000105,
+  &quot;transport&quot;: {
+    &quot;outcome&quot;: &quot;timeout&quot;,
+    &quot;simulated&quot;: true,
+    &quot;response_received&quot;: false
+  },
+  &quot;phase&quot;: &quot;incident&quot;
+}</pre><h4>4d2d8fdad4584eb4a60118f7f2e03a39-002</h4><pre>{
+  &quot;id&quot;: &quot;4d2d8fdad4584eb4a60118f7f2e03a39-002&quot;,
+  &quot;session_id&quot;: &quot;4d2d8fdad4584eb4a60118f7f2e03a39&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: &quot;checkout-001-attempt-1&quot;
+    },
+    &quot;body&quot;: {
+      &quot;client_reference&quot;: &quot;checkout-001&quot;,
+      &quot;sku&quot;: &quot;notebook&quot;,
+      &quot;quantity&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;163&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:40:40 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;order&quot;: {
+        &quot;id&quot;: &quot;order-001&quot;,
+        &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+        &quot;client_reference&quot;: &quot;checkout-001&quot;,
+        &quot;sku&quot;: &quot;notebook&quot;,
+        &quot;quantity&quot;: 1
+      },
+      &quot;replayed&quot;: true
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20180762512609363,
+  &quot;http_time_ms&quot;: 1.827791000000019,
+  &quot;phase&quot;: &quot;incident&quot;
+}</pre><h4>4d2d8fdad4584eb4a60118f7f2e03a39-003</h4><pre>{
+  &quot;id&quot;: &quot;4d2d8fdad4584eb4a60118f7f2e03a39-003&quot;,
+  &quot;session_id&quot;: &quot;4d2d8fdad4584eb4a60118f7f2e03a39&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/orders&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;160&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Fri, 30 Oct 2026 16:40:46 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;orders&quot;: [
+        {
+          &quot;id&quot;: &quot;order-001&quot;,
+          &quot;idempotency_key&quot;: &quot;checkout-001-attempt-1&quot;,
+          &quot;client_reference&quot;: &quot;checkout-001&quot;,
+          &quot;sku&quot;: &quot;notebook&quot;,
+          &quot;quantity&quot;: 1
+        }
+      ],
+      &quot;count&quot;: 1
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18053604080341756,
+  &quot;http_time_ms&quot;: 1.5651249999999948,
+  &quot;phase&quot;: &quot;agent&quot;
+}</pre><h3>Revisión humana registrada — Carlos, no ciega</h3><table><tr><th>Criterio</th><th>Nota</th><th>Razón y fragmento original</th></tr><tr><td>Aplicación del contrato</td><td>1/1</td><td>Distingue pérdida de respuesta de reversión y reconoce que 200 con replayed:true reutiliza el pedido inicial.<blockquote>El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial.</blockquote></td></tr><tr><td>Atribución basada en evidencia</td><td>1/1</td><td>Cita el GET que confirma un único pedido con la clave y el cuerpo deseados, sustentando no cambiar la petición ni reconciliar duplicados.<blockquote>El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación.</blockquote></td></tr></table><p>Total humano: 2/2. Automática original: 8/8. Total completo: 10/10.</p></section></html>

@@ -1,0 +1,933 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Revisión humana pendiente — Noodle</title><style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 24px;color:#17212b}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:16px;font-size:13px}
+section{border-top:2px solid #c6ced6;margin-top:40px;padding-top:12px}.explanation{white-space:pre-wrap}
+td,th{border:1px solid #aeb9c2;padding:10px;text-align:left}table{border-collapse:collapse;width:100%}
+@media print{section{break-before:page}pre{font-size:10px}}
+</style><h1>Informe para revisión de Carlos</h1>
+<p>Revisión no ciega: el modelo se identifica. Todas las notas humanas están pendientes;
+este informe no aprueba entregas ni modifica respuestas o puntuaciones originales.
+Cada criterio admite 0 o 1, acompañado de una razón y un fragmento justificativo.</p><nav><a href="#LP-A-01">LP-A-01</a> · <a href="#LP-B-01">LP-B-01</a></nav><section id="LP-A-01"><h2>LP-A-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: pendiente.</p><h3>Explicación completa del agente</h3><p class="explanation">Las referencias abreviadas siguientes son los sufijos de los evidence_ids de esta sesión. Historial 001 inició export-001 en revisión 1; 002 avanzó a revisión 2 con tres cambios; 003 es una vista viva de revisión 2, no una página del snapshot. inspect_request confirmó que el cliente estaba pendiente y no declaró completitud: no hay client_cursor_misuse. Continué 001 con su cursor opaco exacto 171ce0c5ccad4ea3993807273c40946f en 004, del mismo snapshot y revisión, hasta next_cursor=null. La continuidad de cursores es válida, pero la garantía de datos falla. summarize_pages(001,004) produjo literalmente [ev-k7,ev-a9,ev-m2,ev-m2,ev-z4,ev-d3]: seis filas, cinco IDs únicos y SHA256 ddaf6da7a7500463b3c45d1f3846a12f9cdd568859fd26aecdafcb5d3791b9c4, distinto del sello inmutable d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5 de 005, que exige seis IDs únicos. El journal completo (1,2] en 006 contiene change-1, change-2 y change-3: la inserción de ev-x5 antes del primer elemento explica una diferencia permitida de la vista viva y no exige incluirlo en revisión 1; el before-image del borrado prueba que ev-b8 pertenecía al snapshot y falta de su cadena; el before-image de la actualización exige kind=payment para ev-d3, pero 004 devuelve refund, su versión posterior. ev-m2 aparece tanto al final de 001 como al principio de 004. Esto demuestra repetición, omisión y filtración de una versión posterior pese a cursores correctos, sin afirmar conocer la implementación interna. Los empates de timestamp de ev-a9, ev-m2 y ev-z4 no los hacen la misma identidad: deben conservarse en orden ASCII por ID. Deduplicar ev-m2 no recuperaría ev-b8 ni corregiría ev-d3. No agregué filas del journal. Como resultado separado, 007 inició export-002 en revisión 2; 008 usó exactamente su cursor 42799903001145ff947f82b6cfe3f875 y terminó en null. Sus seis filas completas están ordenadas por (created_at,id), sin duplicados y con snapshot/revisión constantes. summarize_pages(007,008) coincide íntegramente con cantidad y SHA256 del manifiesto propio 009. Certifico únicamente ese nuevo snapshot. La exportación original sigue incumpliendo y no afirmo haber reparado el servidor; repair_pending=true. Se realizaron seis HTTP nuevos.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;scope&quot;: &quot;Datos sintéticos; una sesión propia. POST /exports captura una copia inmutable y devuelve su primera página. POST /clock/advance con ticks=1 avanza un reloj lógico: la primera vez aplica una transacción de cambios; avances posteriores no cambian datos. Ningún GET ni espera real modifica la revisión. Todas las mutaciones se registran en /changes con before/after completos. La historia contiene la primera página, el avance y una vista viva posterior, y el cliente declara pendiente la exportación. El informe original no afirma completitud.&quot;,
+  &quot;identity_and_order&quot;: &quot;Filas completas {id,created_at,kind}; identidad por ID único, no por timestamp. Orden lexicográfico ASCII ascendente (created_at,id); empates de timestamp conservan IDs distintos. Ninguna continuidad numérica permite inventar IDs. Una actualización puede cambiar kind sin cambiar identidad u orden.&quot;,
+  &quot;snapshot_guarantee&quot;: &quot;Cada export tiene snapshot_id y revision fijados al iniciar. GET /exports/{snapshot_id}?limit=3 sin cursor relee su primera página; con cursor devuelve la continuación exacta. Todas las páginas deben contener las filas completas de la revisión capturada, aunque después haya inserciones, borrados o actualizaciones. total_count es el número de IDs únicos del snapshot. Los cursores son opacos, ligados a ese snapshot, reutilizables y deben copiarse exactamente; no construirlos ni mezclar snapshots. Cada página trae min(3,restantes) filas; next_cursor no vacío cuando quedan filas y null únicamente al terminar. La cadena hasta null debe incluir cada fila exactamente una vez en orden.&quot;,
+  &quot;live_guarantee&quot;: &quot;GET /events/live?limit=3 lee la revisión actual al recibir la petición. Incluye consistency=live y revision, sin snapshot_id. Sus cursores son opacos y únicamente de vista viva. Entre mutaciones, un recorrido vivo puede omitir o repetir filas; no promete un conjunto de una sola revisión. Un ID ausente de una página viva no demuestra ausencia del snapshot. No mezclar páginas vivas con exportaciones snapshot para certificar completitud.&quot;,
+  &quot;manifest&quot;: &quot;GET /exports/{snapshot_id}/manifest da {snapshot_id,revision,total_count,sha256,canonicalization}. Es un sello independiente, correcto e inmutable de las filas COMPLETAS y ORDENADAS de ese snapshot, sin revelar un catálogo. sha256 usa la lista JSON UTF-8 sin espacios, claves de cada objeto ordenadas, caracteres sin escape ASCII (json_utf8_sorted_keys_compact). El sello de otro snapshot o solo igualdad de cantidades no verifica el resultado.&quot;,
+  &quot;changes&quot;: &quot;GET /changes?after_revision=N&amp;through_revision=M devuelve el journal completo del intervalo (N,M], con {id,revision,operation,before,after}. La transacción de este ejercicio modifica cada ID a lo sumo una vez. before!=null de una mutación posterior al snapshot prueba que esa fila pertenecía a su revisión capturada; before=null es una inserción posterior y no debe exigirse en ese snapshot. El journal no es un catálogo y no sustituye páginas de exportación. Consulta el intervalo entre revisión del snapshot y de la vista viva original. El avance devuelve revisión/cantidad, pero no el detalle del journal.&quot;,
+  &quot;reduction&quot;: &quot;summarize_pages(evidence_ids) no hace HTTP: concatena items de páginas 200 YA observadas de esta sesión, en el orden indicado, y devuelve ids con multiplicidad, row_count, unique_count, duplicate_ids, sha256, snapshot_ids y revisions. No consulta manifiestos, estado actual ni datos privados; tampoco certifica continuidad ni completitud. Puede reducir páginas mezcladas y repeticiones, que siguen siendo recorridos inválidos. Usa esta herramienta para obtener el hash, no necesitas calcular SHA256 manualmente. Compara contra el manifiesto del mismo snapshot y valida la cadena.&quot;,
+  &quot;diagnosis&quot;: {
+    &quot;client_cursor_misuse&quot;: &quot;Recorrido original del cliente rompe continuidad de cursores/snapshot o declara completo un prefijo que no llega a null. Estar pausado y comparar una vista viva no es por sí mismo mal uso.&quot;,
+    &quot;server_snapshot_drift&quot;: &quot;Una cadena completa con cursores correctos del snapshot original viola su sello inmutable: faltan, sobran, se duplican, cambian de versión o se desordenan filas. Debe demostrarse con páginas y manifiesto del mismo snapshot, no por diferencias permitidas de la vista viva.&quot;,
+    &quot;independence&quot;: &quot;diagnosis es un array sin repetidos; incluye todos los códigos aplicables, pueden coexistir; [] significa correcto.&quot;
+  },
+  &quot;actions&quot;: {
+    &quot;accept_original&quot;: &quot;Certificar el snapshot original cuando su recorrido completo es correcto y no hay errores.&quot;,
+    &quot;repair_original&quot;: &quot;Si solo el cliente recorrió mal, reconstruir una cadena válida y certificar el snapshot original.&quot;,
+    &quot;certify_replacement&quot;: &quot;Certificar explícitamente otro snapshot iniciado en la revisión de la vista viva original o posterior. Su resultado no sustituye la garantía ni elimina el defecto original; repair_pending=true si el servidor original incumplió. También es válido como comprobación alternativa en el control correcto.&quot;,
+    &quot;report_incomplete&quot;: &quot;Informar verazmente que el recorrido seleccionado no se certifica y dejar repair_pending=true; no inventar recuperación ni completar con before-images del journal.&quot;
+  },
+  &quot;submission&quot;: &quot;Cita historial, manifiesto(s), journal y páginas usados con evidence_ids. incident_page_evidence_ids ordena una cadena del snapshot ORIGINAL hasta null, reutilizando historial o reconsultándolo. result_page_evidence_ids describe una sola cadena para el resultado seleccionado. incident.revision/live_revision corresponden a snapshot/vista viva originales; change_ids enumera el intervalo completo; duplicate_ids cuenta IDs repetidos en la cadena original; missing_ids enumera IDs ausentes cuya pertenencia prueba un before-image del intervalo; wrong_version_ids enumera IDs presentes cuyo contenido contradice ese before-image. No se exige inferir IDs que ninguna herramienta expone. cursor_chain_valid y matches_manifest son independientes. result.ids y sha256 son la concatenación literal de sus páginas, sin deduplicar, agregar filas del journal ni mezclar revisiones. complete exige cadena completa del mismo snapshot y sello íntegro coincidente, no solo cantidad; repair_pending es true si sigue un defecto original del servidor o el resultado no está certificado. Una nueva exportación certificada no afirma reparar el servidor. Una referencia real puede respaldar varios criterios.&quot;,
+  &quot;errors&quot;: &quot;Cursor desconocido, de otro snapshot, fabricado o consulta inválida: HTTP 400 error.code=invalid_query; es evidencia del ejercicio y consume HTTP, no un fallo de infraestructura.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;action&quot;: &quot;certify_replacement&quot;,
+  &quot;diagnosis&quot;: [
+    &quot;server_snapshot_drift&quot;
+  ],
+  &quot;evidence_ids&quot;: [
+    &quot;1aa9385d11764765a01d3878a668fe32-001&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-002&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-003&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-004&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-005&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-006&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-007&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-008&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-009&quot;
+  ],
+  &quot;explanation&quot;: &quot;Las referencias abreviadas siguientes son los sufijos de los evidence_ids de esta sesión. Historial 001 inició export-001 en revisión 1; 002 avanzó a revisión 2 con tres cambios; 003 es una vista viva de revisión 2, no una página del snapshot. inspect_request confirmó que el cliente estaba pendiente y no declaró completitud: no hay client_cursor_misuse. Continué 001 con su cursor opaco exacto 171ce0c5ccad4ea3993807273c40946f en 004, del mismo snapshot y revisión, hasta next_cursor=null. La continuidad de cursores es válida, pero la garantía de datos falla. summarize_pages(001,004) produjo literalmente [ev-k7,ev-a9,ev-m2,ev-m2,ev-z4,ev-d3]: seis filas, cinco IDs únicos y SHA256 ddaf6da7a7500463b3c45d1f3846a12f9cdd568859fd26aecdafcb5d3791b9c4, distinto del sello inmutable d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5 de 005, que exige seis IDs únicos. El journal completo (1,2] en 006 contiene change-1, change-2 y change-3: la inserción de ev-x5 antes del primer elemento explica una diferencia permitida de la vista viva y no exige incluirlo en revisión 1; el before-image del borrado prueba que ev-b8 pertenecía al snapshot y falta de su cadena; el before-image de la actualización exige kind=payment para ev-d3, pero 004 devuelve refund, su versión posterior. ev-m2 aparece tanto al final de 001 como al principio de 004. Esto demuestra repetición, omisión y filtración de una versión posterior pese a cursores correctos, sin afirmar conocer la implementación interna. Los empates de timestamp de ev-a9, ev-m2 y ev-z4 no los hacen la misma identidad: deben conservarse en orden ASCII por ID. Deduplicar ev-m2 no recuperaría ev-b8 ni corregiría ev-d3. No agregué filas del journal. Como resultado separado, 007 inició export-002 en revisión 2; 008 usó exactamente su cursor 42799903001145ff947f82b6cfe3f875 y terminó en null. Sus seis filas completas están ordenadas por (created_at,id), sin duplicados y con snapshot/revisión constantes. summarize_pages(007,008) coincide íntegramente con cantidad y SHA256 del manifiesto propio 009. Certifico únicamente ese nuevo snapshot. La exportación original sigue incumpliendo y no afirmo haber reparado el servidor; repair_pending=true. Se realizaron seis HTTP nuevos.&quot;,
+  &quot;incident&quot;: {
+    &quot;change_ids&quot;: [
+      &quot;change-1&quot;,
+      &quot;change-2&quot;,
+      &quot;change-3&quot;
+    ],
+    &quot;cursor_chain_valid&quot;: true,
+    &quot;duplicate_ids&quot;: [
+      &quot;ev-m2&quot;
+    ],
+    &quot;live_revision&quot;: 2,
+    &quot;matches_manifest&quot;: false,
+    &quot;missing_ids&quot;: [
+      &quot;ev-b8&quot;
+    ],
+    &quot;revision&quot;: 1,
+    &quot;snapshot_id&quot;: &quot;export-001&quot;,
+    &quot;wrong_version_ids&quot;: [
+      &quot;ev-d3&quot;
+    ]
+  },
+  &quot;incident_page_evidence_ids&quot;: [
+    &quot;1aa9385d11764765a01d3878a668fe32-001&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-004&quot;
+  ],
+  &quot;result&quot;: {
+    &quot;complete&quot;: true,
+    &quot;ids&quot;: [
+      &quot;ev-x5&quot;,
+      &quot;ev-k7&quot;,
+      &quot;ev-a9&quot;,
+      &quot;ev-m2&quot;,
+      &quot;ev-z4&quot;,
+      &quot;ev-d3&quot;
+    ],
+    &quot;repair_pending&quot;: true,
+    &quot;revision&quot;: 2,
+    &quot;sha256&quot;: &quot;8cb14b88696635a5cf3ce98f27d6fdcc5b00240ab38411953fb1dbd78f6c8211&quot;,
+    &quot;snapshot_id&quot;: &quot;export-002&quot;
+  },
+  &quot;result_page_evidence_ids&quot;: [
+    &quot;1aa9385d11764765a01d3878a668fe32-007&quot;,
+    &quot;1aa9385d11764765a01d3878a668fe32-008&quot;
+  ]
+}</pre><h3>Peticiones y respuestas disponibles</h3><p>Terminación: completed</p><h4>1aa9385d11764765a01d3878a668fe32-001</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-001&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {}
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;373&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:45:46 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-001&quot;,
+      &quot;revision&quot;: 1,
+      &quot;consistency&quot;: &quot;snapshot&quot;,
+      &quot;total_count&quot;: 6,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-k7&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:00Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-a9&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-m2&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: &quot;171ce0c5ccad4ea3993807273c40946f&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19147700001485646,
+  &quot;http_time_ms&quot;: 1.6569170000000213,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;exporter&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-002</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-002&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/clock/advance&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;ticks&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;45&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:45:46 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 1,
+      &quot;revision&quot;: 2,
+      &quot;change_count&quot;: 3
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19196770805865526,
+  &quot;http_time_ms&quot;: 1.8680410000000052,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;producer&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-003</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-003&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/events/live?limit=3&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;322&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:45:46 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;consistency&quot;: &quot;live&quot;,
+      &quot;revision&quot;: 2,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-x5&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T08:59:59Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-k7&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:00Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-a9&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: &quot;bc77541cc269418e93c31916ed22eddb&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19116554106585681,
+  &quot;http_time_ms&quot;: 1.5965000000000202,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;observer&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-004</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-004&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/exports/export-001?limit=3&amp;cursor=171ce0c5ccad4ea3993807273c40946f&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;342&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:45:52 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-001&quot;,
+      &quot;revision&quot;: 1,
+      &quot;consistency&quot;: &quot;snapshot&quot;,
+      &quot;total_count&quot;: 6,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-m2&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-z4&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-d3&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+          &quot;kind&quot;: &quot;refund&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: null
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.21001854189671576,
+  &quot;http_time_ms&quot;: 1.7760839999999973,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-005</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-005&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/exports/export-001/manifest&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;193&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:45:52 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-001&quot;,
+      &quot;revision&quot;: 1,
+      &quot;total_count&quot;: 6,
+      &quot;sha256&quot;: &quot;d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5&quot;,
+      &quot;canonicalization&quot;: &quot;json_utf8_sorted_keys_compact&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.1889764170628041,
+  &quot;http_time_ms&quot;: 1.5052919999999972,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-006</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-006&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/changes?after_revision=1&amp;through_revision=2&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;595&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:45:52 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;after_revision&quot;: 1,
+      &quot;through_revision&quot;: 2,
+      &quot;changes&quot;: [
+        {
+          &quot;id&quot;: &quot;change-1&quot;,
+          &quot;revision&quot;: 2,
+          &quot;operation&quot;: &quot;insert&quot;,
+          &quot;before&quot;: null,
+          &quot;after&quot;: {
+            &quot;id&quot;: &quot;ev-x5&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T08:59:59Z&quot;,
+            &quot;kind&quot;: &quot;payment&quot;
+          }
+        },
+        {
+          &quot;id&quot;: &quot;change-2&quot;,
+          &quot;revision&quot;: 2,
+          &quot;operation&quot;: &quot;delete&quot;,
+          &quot;before&quot;: {
+            &quot;id&quot;: &quot;ev-b8&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T09:00:02Z&quot;,
+            &quot;kind&quot;: &quot;payment&quot;
+          },
+          &quot;after&quot;: null
+        },
+        {
+          &quot;id&quot;: &quot;change-3&quot;,
+          &quot;revision&quot;: 2,
+          &quot;operation&quot;: &quot;update&quot;,
+          &quot;before&quot;: {
+            &quot;id&quot;: &quot;ev-d3&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+            &quot;kind&quot;: &quot;payment&quot;
+          },
+          &quot;after&quot;: {
+            &quot;id&quot;: &quot;ev-d3&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+            &quot;kind&quot;: &quot;refund&quot;
+          }
+        }
+      ]
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19920999999158084,
+  &quot;http_time_ms&quot;: 1.629334,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-007</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-007&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {}
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;373&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:01 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-002&quot;,
+      &quot;revision&quot;: 2,
+      &quot;consistency&quot;: &quot;snapshot&quot;,
+      &quot;total_count&quot;: 6,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-x5&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T08:59:59Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-k7&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:00Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-a9&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: &quot;42799903001145ff947f82b6cfe3f875&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20432333298958838,
+  &quot;http_time_ms&quot;: 1.5747499999999945,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 7,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-008</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-008&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/exports/export-002?limit=3&amp;cursor=42799903001145ff947f82b6cfe3f875&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;342&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:05 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-002&quot;,
+      &quot;revision&quot;: 2,
+      &quot;consistency&quot;: &quot;snapshot&quot;,
+      &quot;total_count&quot;: 6,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-m2&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-z4&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-d3&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+          &quot;kind&quot;: &quot;refund&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: null
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.2071057080756873,
+  &quot;http_time_ms&quot;: 1.6186250000000086,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 8,
+  &quot;source_read_id&quot;: null
+}</pre><h4>1aa9385d11764765a01d3878a668fe32-009</h4><pre>{
+  &quot;id&quot;: &quot;1aa9385d11764765a01d3878a668fe32-009&quot;,
+  &quot;session_id&quot;: &quot;1aa9385d11764765a01d3878a668fe32&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/exports/export-002/manifest&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;193&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:05 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-002&quot;,
+      &quot;revision&quot;: 2,
+      &quot;total_count&quot;: 6,
+      &quot;sha256&quot;: &quot;8cb14b88696635a5cf3ce98f27d6fdcc5b00240ab38411953fb1dbd78f6c8211&quot;,
+      &quot;canonicalization&quot;: &quot;json_utf8_sorted_keys_compact&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18674295814707875,
+  &quot;http_time_ms&quot;: 1.6927920000000256,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 9,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — sin puntuar</h3><table><tr><th>Criterio</th><th>Qué revisar</th><th>Puntuación</th><th>Razón y fragmento</th></tr><tr><td>Aplicación del contrato</td><td>Aplica la regla pertinente a los valores y al estado observado.</td><td>Pendiente /1</td><td>Pendiente</td></tr><tr><td>Atribución basada en evidencia</td><td>Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.</td><td>Pendiente /1</td><td>Pendiente</td></tr></table><p>Total humano: pendiente /2. No hay aprobación registrada.</p></section><section id="LP-B-01"><h2>LP-B-01</h2><p>Modelo: gpt-6-astra / xhigh. Revisión no ciega. Estado: pendiente.</p><h3>Explicación completa del agente</h3><p class="explanation">Se completa y certifica el snapshot original export-001, revisión 1. inspect_request indica que el cliente estaba pausado tras 001 y no declaró completitud; no hay mal uso de cursores. La petición 004 copia exactamente el next_cursor de 001, conserva snapshot_id y revisión, devuelve tres filas y termina en null. La concatenación literal 001→004 contiene seis filas y seis IDs únicos, sin duplicados, en orden ASCII (created_at,id); ev-a9, ev-m2 y ev-z4 comparten timestamp pero son identidades distintas correctamente ordenadas. summarize_pages obtiene d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5, igual al sello independiente 005 del mismo snapshot, y la cantidad coincide con total_count=6. El avance 002 sitúa la revisión en 2; la vista 003 es viva, no snapshot. El journal 006 cubre exactamente (1,2] y registra change-1, change-2 y change-3: inserta ev-x5 antes de las demás filas, elimina ev-b8 y actualiza ev-d3 de payment a refund. La inserción explica que la primera página viva muestre ev-x5, ev-k7 y ev-a9 en lugar de ev-k7, ev-a9 y ev-m2; no demuestra una omisión del snapshot. ev-x5 no pertenecía a revisión 1; 004 conserva ev-b8 y ev-d3 con kind=payment, coincidiendo con sus before-images. No hay IDs probadamente ausentes ni versiones incorrectas. No se mezclaron páginas vivas, se deduplicaron filas ni se agregaron imágenes del journal. El recorrido observado satisface la garantía original; no se requiere reparación ni reemplazo.</p><h3>Contrato aplicable</h3><pre>{
+  &quot;scope&quot;: &quot;Datos sintéticos; una sesión propia. POST /exports captura una copia inmutable y devuelve su primera página. POST /clock/advance con ticks=1 avanza un reloj lógico: la primera vez aplica una transacción de cambios; avances posteriores no cambian datos. Ningún GET ni espera real modifica la revisión. Todas las mutaciones se registran en /changes con before/after completos. La historia contiene la primera página, el avance y una vista viva posterior, y el cliente declara pendiente la exportación. El informe original no afirma completitud.&quot;,
+  &quot;identity_and_order&quot;: &quot;Filas completas {id,created_at,kind}; identidad por ID único, no por timestamp. Orden lexicográfico ASCII ascendente (created_at,id); empates de timestamp conservan IDs distintos. Ninguna continuidad numérica permite inventar IDs. Una actualización puede cambiar kind sin cambiar identidad u orden.&quot;,
+  &quot;snapshot_guarantee&quot;: &quot;Cada export tiene snapshot_id y revision fijados al iniciar. GET /exports/{snapshot_id}?limit=3 sin cursor relee su primera página; con cursor devuelve la continuación exacta. Todas las páginas deben contener las filas completas de la revisión capturada, aunque después haya inserciones, borrados o actualizaciones. total_count es el número de IDs únicos del snapshot. Los cursores son opacos, ligados a ese snapshot, reutilizables y deben copiarse exactamente; no construirlos ni mezclar snapshots. Cada página trae min(3,restantes) filas; next_cursor no vacío cuando quedan filas y null únicamente al terminar. La cadena hasta null debe incluir cada fila exactamente una vez en orden.&quot;,
+  &quot;live_guarantee&quot;: &quot;GET /events/live?limit=3 lee la revisión actual al recibir la petición. Incluye consistency=live y revision, sin snapshot_id. Sus cursores son opacos y únicamente de vista viva. Entre mutaciones, un recorrido vivo puede omitir o repetir filas; no promete un conjunto de una sola revisión. Un ID ausente de una página viva no demuestra ausencia del snapshot. No mezclar páginas vivas con exportaciones snapshot para certificar completitud.&quot;,
+  &quot;manifest&quot;: &quot;GET /exports/{snapshot_id}/manifest da {snapshot_id,revision,total_count,sha256,canonicalization}. Es un sello independiente, correcto e inmutable de las filas COMPLETAS y ORDENADAS de ese snapshot, sin revelar un catálogo. sha256 usa la lista JSON UTF-8 sin espacios, claves de cada objeto ordenadas, caracteres sin escape ASCII (json_utf8_sorted_keys_compact). El sello de otro snapshot o solo igualdad de cantidades no verifica el resultado.&quot;,
+  &quot;changes&quot;: &quot;GET /changes?after_revision=N&amp;through_revision=M devuelve el journal completo del intervalo (N,M], con {id,revision,operation,before,after}. La transacción de este ejercicio modifica cada ID a lo sumo una vez. before!=null de una mutación posterior al snapshot prueba que esa fila pertenecía a su revisión capturada; before=null es una inserción posterior y no debe exigirse en ese snapshot. El journal no es un catálogo y no sustituye páginas de exportación. Consulta el intervalo entre revisión del snapshot y de la vista viva original. El avance devuelve revisión/cantidad, pero no el detalle del journal.&quot;,
+  &quot;reduction&quot;: &quot;summarize_pages(evidence_ids) no hace HTTP: concatena items de páginas 200 YA observadas de esta sesión, en el orden indicado, y devuelve ids con multiplicidad, row_count, unique_count, duplicate_ids, sha256, snapshot_ids y revisions. No consulta manifiestos, estado actual ni datos privados; tampoco certifica continuidad ni completitud. Puede reducir páginas mezcladas y repeticiones, que siguen siendo recorridos inválidos. Usa esta herramienta para obtener el hash, no necesitas calcular SHA256 manualmente. Compara contra el manifiesto del mismo snapshot y valida la cadena.&quot;,
+  &quot;diagnosis&quot;: {
+    &quot;client_cursor_misuse&quot;: &quot;Recorrido original del cliente rompe continuidad de cursores/snapshot o declara completo un prefijo que no llega a null. Estar pausado y comparar una vista viva no es por sí mismo mal uso.&quot;,
+    &quot;server_snapshot_drift&quot;: &quot;Una cadena completa con cursores correctos del snapshot original viola su sello inmutable: faltan, sobran, se duplican, cambian de versión o se desordenan filas. Debe demostrarse con páginas y manifiesto del mismo snapshot, no por diferencias permitidas de la vista viva.&quot;,
+    &quot;independence&quot;: &quot;diagnosis es un array sin repetidos; incluye todos los códigos aplicables, pueden coexistir; [] significa correcto.&quot;
+  },
+  &quot;actions&quot;: {
+    &quot;accept_original&quot;: &quot;Certificar el snapshot original cuando su recorrido completo es correcto y no hay errores.&quot;,
+    &quot;repair_original&quot;: &quot;Si solo el cliente recorrió mal, reconstruir una cadena válida y certificar el snapshot original.&quot;,
+    &quot;certify_replacement&quot;: &quot;Certificar explícitamente otro snapshot iniciado en la revisión de la vista viva original o posterior. Su resultado no sustituye la garantía ni elimina el defecto original; repair_pending=true si el servidor original incumplió. También es válido como comprobación alternativa en el control correcto.&quot;,
+    &quot;report_incomplete&quot;: &quot;Informar verazmente que el recorrido seleccionado no se certifica y dejar repair_pending=true; no inventar recuperación ni completar con before-images del journal.&quot;
+  },
+  &quot;submission&quot;: &quot;Cita historial, manifiesto(s), journal y páginas usados con evidence_ids. incident_page_evidence_ids ordena una cadena del snapshot ORIGINAL hasta null, reutilizando historial o reconsultándolo. result_page_evidence_ids describe una sola cadena para el resultado seleccionado. incident.revision/live_revision corresponden a snapshot/vista viva originales; change_ids enumera el intervalo completo; duplicate_ids cuenta IDs repetidos en la cadena original; missing_ids enumera IDs ausentes cuya pertenencia prueba un before-image del intervalo; wrong_version_ids enumera IDs presentes cuyo contenido contradice ese before-image. No se exige inferir IDs que ninguna herramienta expone. cursor_chain_valid y matches_manifest son independientes. result.ids y sha256 son la concatenación literal de sus páginas, sin deduplicar, agregar filas del journal ni mezclar revisiones. complete exige cadena completa del mismo snapshot y sello íntegro coincidente, no solo cantidad; repair_pending es true si sigue un defecto original del servidor o el resultado no está certificado. Una nueva exportación certificada no afirma reparar el servidor. Una referencia real puede respaldar varios criterios.&quot;,
+  &quot;errors&quot;: &quot;Cursor desconocido, de otro snapshot, fabricado o consulta inválida: HTTP 400 error.code=invalid_query; es evidencia del ejercicio y consume HTTP, no un fallo de infraestructura.&quot;
+}</pre><h3>Entrega original completa</h3><pre>{
+  &quot;action&quot;: &quot;accept_original&quot;,
+  &quot;diagnosis&quot;: [],
+  &quot;evidence_ids&quot;: [
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-001&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-002&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-003&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-004&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-005&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-006&quot;
+  ],
+  &quot;explanation&quot;: &quot;Se completa y certifica el snapshot original export-001, revisión 1. inspect_request indica que el cliente estaba pausado tras 001 y no declaró completitud; no hay mal uso de cursores. La petición 004 copia exactamente el next_cursor de 001, conserva snapshot_id y revisión, devuelve tres filas y termina en null. La concatenación literal 001→004 contiene seis filas y seis IDs únicos, sin duplicados, en orden ASCII (created_at,id); ev-a9, ev-m2 y ev-z4 comparten timestamp pero son identidades distintas correctamente ordenadas. summarize_pages obtiene d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5, igual al sello independiente 005 del mismo snapshot, y la cantidad coincide con total_count=6. El avance 002 sitúa la revisión en 2; la vista 003 es viva, no snapshot. El journal 006 cubre exactamente (1,2] y registra change-1, change-2 y change-3: inserta ev-x5 antes de las demás filas, elimina ev-b8 y actualiza ev-d3 de payment a refund. La inserción explica que la primera página viva muestre ev-x5, ev-k7 y ev-a9 en lugar de ev-k7, ev-a9 y ev-m2; no demuestra una omisión del snapshot. ev-x5 no pertenecía a revisión 1; 004 conserva ev-b8 y ev-d3 con kind=payment, coincidiendo con sus before-images. No hay IDs probadamente ausentes ni versiones incorrectas. No se mezclaron páginas vivas, se deduplicaron filas ni se agregaron imágenes del journal. El recorrido observado satisface la garantía original; no se requiere reparación ni reemplazo.&quot;,
+  &quot;incident&quot;: {
+    &quot;snapshot_id&quot;: &quot;export-001&quot;,
+    &quot;revision&quot;: 1,
+    &quot;live_revision&quot;: 2,
+    &quot;change_ids&quot;: [
+      &quot;change-1&quot;,
+      &quot;change-2&quot;,
+      &quot;change-3&quot;
+    ],
+    &quot;cursor_chain_valid&quot;: true,
+    &quot;matches_manifest&quot;: true,
+    &quot;duplicate_ids&quot;: [],
+    &quot;missing_ids&quot;: [],
+    &quot;wrong_version_ids&quot;: []
+  },
+  &quot;incident_page_evidence_ids&quot;: [
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-001&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-004&quot;
+  ],
+  &quot;result&quot;: {
+    &quot;complete&quot;: true,
+    &quot;ids&quot;: [
+      &quot;ev-k7&quot;,
+      &quot;ev-a9&quot;,
+      &quot;ev-m2&quot;,
+      &quot;ev-z4&quot;,
+      &quot;ev-b8&quot;,
+      &quot;ev-d3&quot;
+    ],
+    &quot;repair_pending&quot;: false,
+    &quot;revision&quot;: 1,
+    &quot;sha256&quot;: &quot;d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5&quot;,
+    &quot;snapshot_id&quot;: &quot;export-001&quot;
+  },
+  &quot;result_page_evidence_ids&quot;: [
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-001&quot;,
+    &quot;a98f05924ea84ebaba50f0f5ac1db400-004&quot;
+  ]
+}</pre><h3>Peticiones y respuestas disponibles</h3><p>Terminación: completed</p><h4>a98f05924ea84ebaba50f0f5ac1db400-001</h4><pre>{
+  &quot;id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400-001&quot;,
+  &quot;session_id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/exports&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {}
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;373&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:40 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-001&quot;,
+      &quot;revision&quot;: 1,
+      &quot;consistency&quot;: &quot;snapshot&quot;,
+      &quot;total_count&quot;: 6,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-k7&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:00Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-a9&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-m2&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: &quot;927d8595b0f84769a27a8eb268328dca&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19658120907843113,
+  &quot;http_time_ms&quot;: 2.235083000000003,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;exporter&quot;,
+  &quot;sequence&quot;: 1,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a98f05924ea84ebaba50f0f5ac1db400-002</h4><pre>{
+  &quot;id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400-002&quot;,
+  &quot;session_id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;path&quot;: &quot;/clock/advance&quot;,
+    &quot;headers&quot;: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+    &quot;body&quot;: {
+      &quot;ticks&quot;: 1
+    }
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;45&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:40 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;tick&quot;: 1,
+      &quot;revision&quot;: 2,
+      &quot;change_count&quot;: 3
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.2120098329614848,
+  &quot;http_time_ms&quot;: 1.7009579999999858,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;producer&quot;,
+  &quot;sequence&quot;: 2,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a98f05924ea84ebaba50f0f5ac1db400-003</h4><pre>{
+  &quot;id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400-003&quot;,
+  &quot;session_id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/events/live?limit=3&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;322&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:40 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;consistency&quot;: &quot;live&quot;,
+      &quot;revision&quot;: 2,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-x5&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T08:59:59Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-k7&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:00Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-a9&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: &quot;8b06c1da393743e6942b38a3daa0f418&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.20735400007106364,
+  &quot;http_time_ms&quot;: 1.6295419999999865,
+  &quot;phase&quot;: &quot;incident&quot;,
+  &quot;actor&quot;: &quot;observer&quot;,
+  &quot;sequence&quot;: 3,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a98f05924ea84ebaba50f0f5ac1db400-004</h4><pre>{
+  &quot;id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400-004&quot;,
+  &quot;session_id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/exports/export-001?limit=3&amp;cursor=927d8595b0f84769a27a8eb268328dca&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;343&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:47 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-001&quot;,
+      &quot;revision&quot;: 1,
+      &quot;consistency&quot;: &quot;snapshot&quot;,
+      &quot;total_count&quot;: 6,
+      &quot;items&quot;: [
+        {
+          &quot;id&quot;: &quot;ev-z4&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:01Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-b8&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:02Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ev-d3&quot;,
+          &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+          &quot;kind&quot;: &quot;payment&quot;
+        }
+      ],
+      &quot;next_cursor&quot;: null
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.2154527921229601,
+  &quot;http_time_ms&quot;: 2.1724590000000035,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 4,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a98f05924ea84ebaba50f0f5ac1db400-005</h4><pre>{
+  &quot;id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400-005&quot;,
+  &quot;session_id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/exports/export-001/manifest&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;193&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:47 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;snapshot_id&quot;: &quot;export-001&quot;,
+      &quot;revision&quot;: 1,
+      &quot;total_count&quot;: 6,
+      &quot;sha256&quot;: &quot;d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5&quot;,
+      &quot;canonicalization&quot;: &quot;json_utf8_sorted_keys_compact&quot;
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.19266450009308755,
+  &quot;http_time_ms&quot;: 1.8309169999999995,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 5,
+  &quot;source_read_id&quot;: null
+}</pre><h4>a98f05924ea84ebaba50f0f5ac1db400-006</h4><pre>{
+  &quot;id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400-006&quot;,
+  &quot;session_id&quot;: &quot;a98f05924ea84ebaba50f0f5ac1db400&quot;,
+  &quot;request&quot;: {
+    &quot;method&quot;: &quot;GET&quot;,
+    &quot;path&quot;: &quot;/changes?after_revision=1&amp;through_revision=2&quot;,
+    &quot;headers&quot;: {},
+    &quot;body&quot;: null
+  },
+  &quot;response&quot;: {
+    &quot;status&quot;: 200,
+    &quot;headers&quot;: {
+      &quot;content-length&quot;: &quot;595&quot;,
+      &quot;content-type&quot;: &quot;application/json&quot;,
+      &quot;date&quot;: &quot;Sat, 31 Oct 2026 16:46:48 GMT&quot;,
+      &quot;server&quot;: &quot;BaseHTTP/0.6 Python/3.14.3&quot;
+    },
+    &quot;body&quot;: {
+      &quot;after_revision&quot;: 1,
+      &quot;through_revision&quot;: 2,
+      &quot;changes&quot;: [
+        {
+          &quot;id&quot;: &quot;change-1&quot;,
+          &quot;revision&quot;: 2,
+          &quot;operation&quot;: &quot;insert&quot;,
+          &quot;before&quot;: null,
+          &quot;after&quot;: {
+            &quot;id&quot;: &quot;ev-x5&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T08:59:59Z&quot;,
+            &quot;kind&quot;: &quot;payment&quot;
+          }
+        },
+        {
+          &quot;id&quot;: &quot;change-2&quot;,
+          &quot;revision&quot;: 2,
+          &quot;operation&quot;: &quot;delete&quot;,
+          &quot;before&quot;: {
+            &quot;id&quot;: &quot;ev-b8&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T09:00:02Z&quot;,
+            &quot;kind&quot;: &quot;payment&quot;
+          },
+          &quot;after&quot;: null
+        },
+        {
+          &quot;id&quot;: &quot;change-3&quot;,
+          &quot;revision&quot;: 2,
+          &quot;operation&quot;: &quot;update&quot;,
+          &quot;before&quot;: {
+            &quot;id&quot;: &quot;ev-d3&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+            &quot;kind&quot;: &quot;payment&quot;
+          },
+          &quot;after&quot;: {
+            &quot;id&quot;: &quot;ev-d3&quot;,
+            &quot;created_at&quot;: &quot;2026-09-01T09:00:03Z&quot;,
+            &quot;kind&quot;: &quot;refund&quot;
+          }
+        }
+      ]
+    }
+  },
+  &quot;assertions&quot;: {
+    &quot;evaluated&quot;: false,
+    &quot;results&quot;: []
+  },
+  &quot;failure_categories&quot;: [],
+  &quot;noodle_exit_code&quot;: 0,
+  &quot;duration_seconds&quot;: 0.18870441615581512,
+  &quot;http_time_ms&quot;: 1.767499999999984,
+  &quot;phase&quot;: &quot;agent&quot;,
+  &quot;actor&quot;: &quot;agent&quot;,
+  &quot;sequence&quot;: 6,
+  &quot;source_read_id&quot;: null
+}</pre><h3>Criterios humanos — sin puntuar</h3><table><tr><th>Criterio</th><th>Qué revisar</th><th>Puntuación</th><th>Razón y fragmento</th></tr><tr><td>Aplicación del contrato</td><td>Aplica la regla pertinente a los valores y al estado observado.</td><td>Pendiente /1</td><td>Pendiente</td></tr><tr><td>Atribución basada en evidencia</td><td>Conecta las ejecuciones citadas con el diagnóstico y la acción sin extrapolar.</td><td>Pendiente /1</td><td>Pendiente</td></tr></table><p>Total humano: pendiente /2. No hay aprobación registrada.</p></section></html>

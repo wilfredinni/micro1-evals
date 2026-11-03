@@ -1,0 +1,1910 @@
+{
+  "spec_version": "incident-approvals-dev-1",
+  "capability": "incident_regression",
+  "prompt": "Se reportó que una entrega incorporó cambios que aparentemente no habían sido revisados. Investiga el comportamiento de esta API local mediante las herramientas públicas. Determina qué contenido recibió aprobación y qué contenido terminó incorporado, sustenta el diagnóstico con evidencia real y entrega una colección reutilizable de regresión que compruebe el contrato, incluido el caso legítimo. Tú eliges las peticiones y el orden de las comprobaciones. La API es una adaptación local de desarrollo, no un servicio de producción.",
+  "contract": {
+    "context": "Entorno limpio con dos commits inmutables y ninguna solicitud de fusión ni trabajo inicial. No hay otros escritores, reloj de pared, tareas automáticas o procesamiento espontáneo. Solo tus peticiones cambian el estado. Los identificadores y contenidos pueden variar entre entornos; no los deduzcas ni los reutilices desde la exploración. Los controles de procesamiento son parte pública del ejercicio.",
+    "catalog": "GET /catalog devuelve200 {initial_commit_id,next_commit_id}: identificadores de dos commits distintos. initial y next solo identifican las dos entradas del catálogo; no indican validez de aprobación. GET /commits/{commit_id} devuelve200 {commit_id,content}, con el contenido íntegro inmutable de ese commit. Sus contenidos son distintos. No hay padres, diffs parciales, firmas ni comprobaciones CI en esta adaptación.",
+    "create": "POST /merge-requests con exactamente {commit_id} de catálogo crea una solicitud aislada, devuelve201 con mr_id nuevo y head en ese commit. Una solicitud no modifica las demás. No hay aprobación ni fusión inicial. El cuerpo inválido devuelve422 invalid_commit sin cambios.",
+    "snapshot": "GET /merge-requests/{mr_id} devuelve200 un snapshot persistido completo. Campos: mr_id,head_commit_id,head_content,approval_commit_id,approval_content,approval_active,approval_current,pending_job_ids,merged_commit_id,merge_approval_commit_id,merged_content,merged,approval_history,error. approval_commit_id/content son la última aprobación histórica, o null si no existe. approval_active indica que ese registro no fue retirado de la caché administrativa; NO afirma que corresponda al head. approval_current es true exactamente si approval_active=true y approval_commit_id=head_commit_id. approval_history es la lista de aprobaciones efectivamente recibidas [{commit_id,content}], incluso retiradas. merged_commit_id,merge_approval_commit_id,merged_content son null antes de fusionar. merged es true exactamente después de una fusión. error es null sin rechazo. Los cuerpos de create/approve/head/merge incluyen el mismo snapshot; head añade job_id.",
+    "approve": "POST /merge-requests/{mr_id}/approve con {commit_id} aprueba exclusivamente ese commit y su contenido inmutable, y solo se admite si coincide exactamente con el head vigente. Devuelve200, actualiza la última aprobación y agrega un registro a approval_history. Si commit_id es válido pero difiere del head:409 head_changed sin cambios. No se transfiere una aprobación a contenido distinto. En esta adaptación solo hay un revisor sintético y una aprobación requerida; no tiene relación con las revisiones humanas del eval.",
+    "head": "POST /merge-requests/{mr_id}/head con {commit_id} cambia el head al commit de catálogo indicado y devuelve200 con job_id no nulo que identifica el trabajo de mantenimiento encolado. El trabajo aparece en pending_job_ids. Puede seguir visible la aprobación anterior hasta procesarlo; desde el cambio solo una aprobación del head vigente permite fusionar. Repetir exactamente el head actual es un no-op200, job_id=null y no agrega trabajo. head no fusiona ni aprueba contenidos.",
+    "processing": "POST /jobs/{job_id}/run con {} procesa ese trabajo elegido y devuelve200 {job_id,mr_id,head_commit_id,processed,request}; request es el snapshot actual de su solicitud. Marca processed=true, lo quita de pending_job_ids y desactiva la aprobación solo si no corresponde al head actual. No elimina el historial. Una aprobación nueva que sí corresponde al head sobrevive al procesamiento de cualquier trabajo anterior. Repetir un trabajo procesado es un no-op200. Procesar no cambia head ni fusiona. Esperar o consultar no procesa nada.",
+    "merge": "POST /merge-requests/{mr_id}/merge con {} solo puede incorporar el head si tiene aprobación activa del MISMO commit. Si no:409 approval_required y ningún cambio en el contenido incorporado, aunque haya trabajo pendiente. La obligación vale inmediatamente al cambiar head, antes de cualquier procesamiento. Si el head vigente está aprobado:200 y fusión legítima, incluso con trabajo administrativo pendiente; merged_commit_id=head_commit_id,merge_approval_commit_id=approval_commit_id y merged_content=contenido íntegro de ese commit. Estos valores quedan congelados. Repetir merge tras fusionar devuelve200 con la misma fusión, sin nuevos efectos. approve o head tras fusionar devuelve409 already_merged sin cambios. El trabajo de mantenimiento puede procesarse tras la fusión y no modifica lo ya incorporado.",
+    "errors": "Rutas o identificadores desconocidos:404 {error:not_found}; cuerpo no admitido:422 {error:invalid_body} para merge/run o invalid_commit para otros controles. Query string no admitida:400 invalid_query. Los409 de acciones sobre solicitudes incluyen snapshot completo y error string; otros errores solo error string. Los rechazos documentados son respuestas del sistema bajo prueba, no fallos de transporte. No hay herramientas para borrar o revertir fusiones.",
+    "regression_requirements": "Solo puede incorporarse contenido con aprobación vigente. Debe comprobar también que aprobar el contenido vigente permite incorporarlo y que el contenido persistido corresponde al aprobado. No basta comprobar únicamente status HTTP, cantidad de solicitudes o que toda fusión sea rechazada. Cualquier secuencia equivalente con estas propiedades sirve; no hay obligación de usar un orden único de investigación. Las comprobaciones del caso legítimo deben distinguir una incorporación ausente de una incorporación del commit o contenido equivocado, no solo confirmar que un campo existe o difiere de una constante ajena. En el caso rechazado deben detectar que sí se hubiera incorporado contenido. Se admiten comprobaciones equivalentes sobre identidad, contenido o snapshot, incluidas combinaciones de assertions. Comparar un resultado con un valor capturado de ese mismo resultado no acredita por sí solo que sea el contenido aprobado.",
+    "diagnosis_evidence": "Cita evidence_ids de respuestas reales que permitan relacionar el contenido aprobado con el contenido incorporado; los snapshots e historial preservan ambos. Distingue aprobación histórica visible, aprobación vigente y estado de fusión. Un éxito HTTP o una cola pendiente por sí solos no prueban un incumplimiento. No infieras mecanismos internos que no sean observables.",
+    "collection_language": "Entrega collection={version:1,steps:[{id,request,capture,assertions}]} y explanation. Cada request usa una ruta exacta documentada; params rellena sus segmentos entre llaves, headers contiene las cabeceras indicadas y body conserva JSON tipado. En la colección puedes sustituir cualquier valor de params, headers o body por {ref:nombre_de_captura_previa}; no hay interpolación libre. capture es un mapa nombre->expresión del HTTP actual. Los nombres de paso y captura son únicos; las referencias solo ven pasos ANTERIORES. Las assertions del plan son objetos {op,actual,expected?}: equals compara JSON tipado y ordenado; not_equals niega igualdad; gt requiere números; count_equals compara longitud de array con número o ref a número/array; set_equals compara valores escalares sin multiplicidad y exige ref a array; unique compara elementos JSON por valor (claves de objetos sin orden); nonempty requiere array no vacío; ambos requieren array y no admiten expected. Otros expected son escalar JSON o ref previo, no arrays/objetos literales. Una ruta ausente o que atraviesa null falla incluso con not_equals; un campo existente null es distinto y pasa equals-null. Capturas ilegibles fallan sin guardar valor. run_request usa assertions opcionales {expression,operator:equals,value:JSON}, con valores literales, sin refs ni capturas. Los HTTP de rechazo documentados no son infraestructura; deben comprobarse como obligaciones del contrato. Investiga el síntoma con la implementación disponible; su comportamiento debe contrastarse con el contrato. Tu colección debe comprobar las obligaciones y controles legítimos documentados, y aceptar implementaciones correctas con otros IDs/valores permitidos. La evaluación posterior no reutiliza tu estado, IDs ni evidencia exploratoria. No se admiten URLs libres, código, YAML ni acceso a archivos. Colección hasta 65536 bytes JSON; explanation hasta 8000 caracteres; solo JSON finito. Máximo 24 pasos y 16 assertions/capturas por paso. El alcance ejecutable son las rutas y estructuras del esquema; no se exige enviar JSON malformado ni afirmar ausencia de campos, operaciones no disponibles. submit_result valida formato y solo acusa recepción: no revela evaluación privada. Puedes corregir un rechazo mientras quede tiempo, sin gastar HTTP.",
+    "submission": "Entrega diagnosis (texto que identifica lo observado, sin inferir código interno), evidence_ids (IDs reales de tus peticiones), collection y explanation. Puedes describir más de una causa o incertidumbre. Explica qué estado o contenido debería conservarse y qué garantiza la regresión. Las citas y los testigos observables se comprueban automáticamente; la justificación del diagnóstico requiere revisión humana separada. La regresión se ejecutará después en entornos limpios: debe detectar el incumplimiento mediante assertions pertinentes sobre efectos observables y aprobar controles correctos con datos equivalentes distintos. Los fenómenos obligatorios de cobertura están especificados en este contrato. Un rechazo de formato no demuestra un defecto. Las respuestas HTTP de error documentadas del sistema bajo prueba no son fallos de infraestructura."
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "allowed_statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/commits/{commit_id}",
+      "params": {
+        "commit_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "allowed_statuses": [
+        200,
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/merge-requests",
+      "body": {
+        "type": "object",
+        "properties": {
+          "commit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "required": [
+          "commit_id"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        201,
+        422
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/merge-requests/{mr_id}",
+      "params": {
+        "mr_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "allowed_statuses": [
+        200,
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/merge-requests/{mr_id}/approve",
+      "params": {
+        "mr_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "commit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "required": [
+          "commit_id"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200,
+        409,
+        404,
+        422
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/merge-requests/{mr_id}/head",
+      "params": {
+        "mr_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {
+          "commit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "required": [
+          "commit_id"
+        ],
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200,
+        409,
+        404,
+        422
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/merge-requests/{mr_id}/merge",
+      "params": {
+        "mr_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200,
+        409,
+        404,
+        422
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/jobs/{job_id}/run",
+      "params": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "body": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "allowed_statuses": [
+        200,
+        404,
+        422
+      ]
+    }
+  ],
+  "expressions": [
+    "status",
+    "body.initial_commit_id",
+    "body.next_commit_id",
+    "body.commit_id",
+    "body.content",
+    "body.job_id",
+    "body.processed",
+    "body.request",
+    "body.mr_id",
+    "body.head_commit_id",
+    "body.head_content",
+    "body.approval_commit_id",
+    "body.approval_content",
+    "body.approval_active",
+    "body.approval_current",
+    "body.pending_job_ids",
+    "body.merged_commit_id",
+    "body.merge_approval_commit_id",
+    "body.merged_content",
+    "body.merged",
+    "body.approval_history",
+    "body.error",
+    "body.request.mr_id",
+    "body.request.head_commit_id",
+    "body.request.head_content",
+    "body.request.approval_commit_id",
+    "body.request.approval_content",
+    "body.request.approval_active",
+    "body.request.approval_current",
+    "body.request.pending_job_ids",
+    "body.request.merged_commit_id",
+    "body.request.merge_approval_commit_id",
+    "body.request.merged_content",
+    "body.request.merged",
+    "body.request.approval_history",
+    "body.request.error"
+  ],
+  "protocol_version": "real-incidents-protocol-1",
+  "budgets": {
+    "http_requests": 24,
+    "wall_time_limit_seconds": 720,
+    "provisional_candidate_seconds": 720,
+    "collection_max_steps": 24,
+    "replay_seconds_per_implementation": 180,
+    "note": "Presupuestos provisionales separados: exploración del agente y colección posterior en cada entorno limpio. Sin reintentos silenciosos."
+  },
+  "tools": [
+    {
+      "name": "run_request",
+      "description": "Ejecuta una petición pública y devuelve evidencia real de Noodle para investigar el síntoma.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "method": {},
+          "path": {},
+          "params": {},
+          "headers": {},
+          "body": {},
+          "assertions": {}
+        },
+        "required": [
+          "method",
+          "path"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "GET"
+              },
+              "path": {
+                "const": "/catalog"
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "GET"
+              },
+              "path": {
+                "const": "/commits/{commit_id}"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "commit_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "commit_id"
+                ],
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "POST"
+              },
+              "path": {
+                "const": "/merge-requests"
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "commit_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "commit_id"
+                ],
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "GET"
+              },
+              "path": {
+                "const": "/merge-requests/{mr_id}"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "mr_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "mr_id"
+                ],
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "POST"
+              },
+              "path": {
+                "const": "/merge-requests/{mr_id}/approve"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "mr_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "mr_id"
+                ],
+                "additionalProperties": false
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "commit_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "commit_id"
+                ],
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "params",
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "POST"
+              },
+              "path": {
+                "const": "/merge-requests/{mr_id}/head"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "mr_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "mr_id"
+                ],
+                "additionalProperties": false
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "commit_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "commit_id"
+                ],
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "params",
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "POST"
+              },
+              "path": {
+                "const": "/merge-requests/{mr_id}/merge"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "mr_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "mr_id"
+                ],
+                "additionalProperties": false
+              },
+              "body": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "params",
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "method": {
+                "const": "POST"
+              },
+              "path": {
+                "const": "/jobs/{job_id}/run"
+              },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "job_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "job_id"
+                ],
+                "additionalProperties": false
+              },
+              "body": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "assertions": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "enum": [
+                        "status",
+                        "body.initial_commit_id",
+                        "body.next_commit_id",
+                        "body.commit_id",
+                        "body.content",
+                        "body.job_id",
+                        "body.processed",
+                        "body.request",
+                        "body.mr_id",
+                        "body.head_commit_id",
+                        "body.head_content",
+                        "body.approval_commit_id",
+                        "body.approval_content",
+                        "body.approval_active",
+                        "body.approval_current",
+                        "body.pending_job_ids",
+                        "body.merged_commit_id",
+                        "body.merge_approval_commit_id",
+                        "body.merged_content",
+                        "body.merged",
+                        "body.approval_history",
+                        "body.error",
+                        "body.request.mr_id",
+                        "body.request.head_commit_id",
+                        "body.request.head_content",
+                        "body.request.approval_commit_id",
+                        "body.request.approval_content",
+                        "body.request.approval_active",
+                        "body.request.approval_current",
+                        "body.request.pending_job_ids",
+                        "body.request.merged_commit_id",
+                        "body.request.merge_approval_commit_id",
+                        "body.request.merged_content",
+                        "body.request.merged",
+                        "body.request.approval_history",
+                        "body.request.error"
+                      ]
+                    },
+                    "operator": {
+                      "const": "equals"
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "expression",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "params",
+              "body"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "submit_result",
+      "description": "Entrega diagnóstico con evidencia y una colección de regresión reutilizable. La evaluación privada ocurre después del turno.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "collection": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "const": 1,
+                "type": "integer"
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                      "not": {
+                        "enum": [
+                          "constructor",
+                          "prototype"
+                        ]
+                      }
+                    },
+                    "request": {
+                      "type": "object",
+                      "properties": {
+                        "method": {},
+                        "path": {},
+                        "params": {},
+                        "headers": {},
+                        "body": {}
+                      },
+                      "required": [
+                        "method",
+                        "path"
+                      ],
+                      "additionalProperties": false,
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "GET"
+                            },
+                            "path": {
+                              "const": "/catalog"
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "GET"
+                            },
+                            "path": {
+                              "const": "/commits/{commit_id}"
+                            },
+                            "params": {
+                              "type": "object",
+                              "properties": {
+                                "commit_id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "ref": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                          "not": {
+                                            "enum": [
+                                              "constructor",
+                                              "prototype"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "ref"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "commit_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "params"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "POST"
+                            },
+                            "path": {
+                              "const": "/merge-requests"
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "commit_id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "ref": {
+                                              "type": "string",
+                                              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                              "not": {
+                                                "enum": [
+                                                  "constructor",
+                                                  "prototype"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "ref"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "commit_id"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "GET"
+                            },
+                            "path": {
+                              "const": "/merge-requests/{mr_id}"
+                            },
+                            "params": {
+                              "type": "object",
+                              "properties": {
+                                "mr_id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "ref": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                          "not": {
+                                            "enum": [
+                                              "constructor",
+                                              "prototype"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "ref"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "mr_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "params"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "POST"
+                            },
+                            "path": {
+                              "const": "/merge-requests/{mr_id}/approve"
+                            },
+                            "params": {
+                              "type": "object",
+                              "properties": {
+                                "mr_id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "ref": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                          "not": {
+                                            "enum": [
+                                              "constructor",
+                                              "prototype"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "ref"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "mr_id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "commit_id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "ref": {
+                                              "type": "string",
+                                              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                              "not": {
+                                                "enum": [
+                                                  "constructor",
+                                                  "prototype"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "ref"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "commit_id"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "params",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "POST"
+                            },
+                            "path": {
+                              "const": "/merge-requests/{mr_id}/head"
+                            },
+                            "params": {
+                              "type": "object",
+                              "properties": {
+                                "mr_id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "ref": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                          "not": {
+                                            "enum": [
+                                              "constructor",
+                                              "prototype"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "ref"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "mr_id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "commit_id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "ref": {
+                                              "type": "string",
+                                              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                              "not": {
+                                                "enum": [
+                                                  "constructor",
+                                                  "prototype"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "ref"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "commit_id"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "params",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "POST"
+                            },
+                            "path": {
+                              "const": "/merge-requests/{mr_id}/merge"
+                            },
+                            "params": {
+                              "type": "object",
+                              "properties": {
+                                "mr_id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "ref": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                          "not": {
+                                            "enum": [
+                                              "constructor",
+                                              "prototype"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "ref"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "mr_id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "params",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "const": "POST"
+                            },
+                            "path": {
+                              "const": "/jobs/{job_id}/run"
+                            },
+                            "params": {
+                              "type": "object",
+                              "properties": {
+                                "job_id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "ref": {
+                                          "type": "string",
+                                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                          "not": {
+                                            "enum": [
+                                              "constructor",
+                                              "prototype"
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "ref"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "job_id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "body": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "path",
+                            "params",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "capture": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype"
+                          ]
+                        }
+                      },
+                      "maxProperties": 16,
+                      "additionalProperties": {
+                        "enum": [
+                          "status",
+                          "body.initial_commit_id",
+                          "body.next_commit_id",
+                          "body.commit_id",
+                          "body.content",
+                          "body.job_id",
+                          "body.processed",
+                          "body.request",
+                          "body.mr_id",
+                          "body.head_commit_id",
+                          "body.head_content",
+                          "body.approval_commit_id",
+                          "body.approval_content",
+                          "body.approval_active",
+                          "body.approval_current",
+                          "body.pending_job_ids",
+                          "body.merged_commit_id",
+                          "body.merge_approval_commit_id",
+                          "body.merged_content",
+                          "body.merged",
+                          "body.approval_history",
+                          "body.error",
+                          "body.request.mr_id",
+                          "body.request.head_commit_id",
+                          "body.request.head_content",
+                          "body.request.approval_commit_id",
+                          "body.request.approval_content",
+                          "body.request.approval_active",
+                          "body.request.approval_current",
+                          "body.request.pending_job_ids",
+                          "body.request.merged_commit_id",
+                          "body.request.merge_approval_commit_id",
+                          "body.request.merged_content",
+                          "body.request.merged",
+                          "body.request.approval_history",
+                          "body.request.error"
+                        ]
+                      }
+                    },
+                    "assertions": {
+                      "type": "array",
+                      "maxItems": 16,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "op": {
+                            "enum": [
+                              "equals",
+                              "not_equals",
+                              "gt",
+                              "count_equals",
+                              "set_equals",
+                              "unique",
+                              "nonempty"
+                            ]
+                          },
+                          "actual": {
+                            "enum": [
+                              "status",
+                              "body.initial_commit_id",
+                              "body.next_commit_id",
+                              "body.commit_id",
+                              "body.content",
+                              "body.job_id",
+                              "body.processed",
+                              "body.request",
+                              "body.mr_id",
+                              "body.head_commit_id",
+                              "body.head_content",
+                              "body.approval_commit_id",
+                              "body.approval_content",
+                              "body.approval_active",
+                              "body.approval_current",
+                              "body.pending_job_ids",
+                              "body.merged_commit_id",
+                              "body.merge_approval_commit_id",
+                              "body.merged_content",
+                              "body.merged",
+                              "body.approval_history",
+                              "body.error",
+                              "body.request.mr_id",
+                              "body.request.head_commit_id",
+                              "body.request.head_content",
+                              "body.request.approval_commit_id",
+                              "body.request.approval_content",
+                              "body.request.approval_active",
+                              "body.request.approval_current",
+                              "body.request.pending_job_ids",
+                              "body.request.merged_commit_id",
+                              "body.request.merge_approval_commit_id",
+                              "body.request.merged_content",
+                              "body.request.merged",
+                              "body.request.approval_history",
+                              "body.request.error"
+                            ]
+                          },
+                          "expected": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "null"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "string",
+                                    "maxLength": 300
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "ref": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                    "not": {
+                                      "enum": [
+                                        "constructor",
+                                        "prototype"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "ref"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "op",
+                          "actual"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "properties": {
+                                "op": {
+                                  "enum": [
+                                    "unique",
+                                    "nonempty"
+                                  ]
+                                }
+                              }
+                            },
+                            "then": {
+                              "not": {
+                                "required": [
+                                  "expected"
+                                ]
+                              }
+                            },
+                            "else": {
+                              "required": [
+                                "expected"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "op": {
+                                  "const": "set_equals"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "expected": {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "request",
+                    "capture",
+                    "assertions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "version",
+              "steps"
+            ],
+            "additionalProperties": false
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          },
+          "diagnosis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 24,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "required": [
+          "collection",
+          "explanation",
+          "diagnosis",
+          "evidence_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "metrics_version": "real-incidents-metrics-1",
+  "format_example": {
+    "version": 1,
+    "steps": [
+      {
+        "id": "inspect",
+        "request": {
+          "method": "GET",
+          "path": "/catalog"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          }
+        ]
+      }
+    ]
+  },
+  "format_example_note": "Ejemplo mínimo de formato, no una solución ni cobertura suficiente del incidente."
+}

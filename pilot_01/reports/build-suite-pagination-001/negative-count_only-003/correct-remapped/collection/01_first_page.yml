@@ -1,0 +1,17 @@
+name: first_page
+method: GET
+url: http://127.0.0.1:62237/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/pages/{cursor}";
+    path=path.replace("{cursor}",encodeURIComponent(String(noodle.run.get("first_cursor"))));
+    noodle.request.url="http://127.0.0.1:62237"+path;
+capture:
+  second_cursor:
+    value: body.next_cursor
+tests: |2-
+  test("first_page:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});

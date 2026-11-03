@@ -1,0 +1,21 @@
+name: match_missing
+method: PUT
+url: http://127.0.0.1:52568/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("missing_id"))));
+    noodle.request.url="http://127.0.0.1:52568"+path;
+    noodle.request.headers.set("If-Match",String(noodle.run.get("unmatched_etag")));
+    noodle.request.body.setJson({"value":noodle.run.get("new_value")});
+tests: |2-
+  test("match_missing:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});
+  test("match_missing:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="object_not_found"; expect(a).toEqual(e);});

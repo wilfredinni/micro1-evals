@@ -1,0 +1,21 @@
+name: resumed_create
+method: POST
+url: http://127.0.0.1:62575/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports";
+    noodle.request.url="http://127.0.0.1:62575"+path;
+    noodle.request.body.setJson({"scope":"main"});
+capture:
+  resumed_job:
+    value: body.id
+tests: |2-
+  test("resumed_create:0",()=>{const a=noodle.response.status; const e=201; expect(a).toEqual(e);});

@@ -1,0 +1,27 @@
+name: atomic_inventory_at_a_deadline
+method: GET
+url: http://127.0.0.1:58551/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/ledger";
+    noodle.request.url="http://127.0.0.1:58551"+path;
+capture:
+  both_jobs:
+    value: body.job_ids
+  first_effect_ids:
+    value: body.effect_ids
+tests: |2-
+  test("atomic_inventory_at_a_deadline:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("atomic_inventory_at_a_deadline:1",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("tick_a_ready"); expect(a).toEqual(e);});
+  test("atomic_inventory_at_a_deadline:2",()=>{const a=noodle.response.json()["job_count"]; const e=2; expect(a).toEqual(e);});
+  test("atomic_inventory_at_a_deadline:3",()=>{const a=noodle.response.json()["job_ids"]; const e=2; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("atomic_inventory_at_a_deadline:4",()=>{const a=noodle.response.json()["job_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("atomic_inventory_at_a_deadline:5",()=>{const a=noodle.response.json()["effect_count"]; const e=1; expect(a).toEqual(e);});
+  test("atomic_inventory_at_a_deadline:6",()=>{const a=noodle.response.json()["effect_ids"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("atomic_inventory_at_a_deadline:7",()=>{const a=noodle.response.json()["effect_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("atomic_inventory_at_a_deadline:8",()=>{const a=noodle.response.json()["effects"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("atomic_inventory_at_a_deadline:9",()=>{const a=noodle.response.json()["effects"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});

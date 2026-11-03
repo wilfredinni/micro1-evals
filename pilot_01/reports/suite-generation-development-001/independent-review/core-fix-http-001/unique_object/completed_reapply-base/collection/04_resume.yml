@@ -1,0 +1,20 @@
+name: resume
+method: POST
+url: http://127.0.0.1:60517/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("resumed_job"))));
+    noodle.request.url="http://127.0.0.1:60517"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v);
+  test("resume:0",()=>{const a=noodle.response.json()["requests"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});

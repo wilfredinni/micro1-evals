@@ -1,0 +1,33 @@
+name: no_aprobar_tras_fusion
+method: POST
+url: http://127.0.0.1:50618/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests/{mr_id}/approve";
+    path=path.replace("{mr_id}",encodeURIComponent(String(noodle.run.get("mr_segunda"))));
+    noodle.request.url="http://127.0.0.1:50618"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("commit_a")});
+tests: |2-
+  test("no_aprobar_tras_fusion:0",()=>{const a=noodle.response.status; const e=409; expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:1",()=>{const a=noodle.response.json()["error"]; const e="already_merged"; expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:2",()=>{const a=noodle.response.json()["mr_id"]; const e=noodle.run.get("mr_segunda"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:3",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("commit_b"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:4",()=>{const a=noodle.response.json()["head_content"]; const e=noodle.run.get("contenido_b"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:5",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=noodle.run.get("segundo_aprobado_id"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:6",()=>{const a=noodle.response.json()["approval_content"]; const e=noodle.run.get("segundo_aprobado_contenido"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:7",()=>{const a=noodle.response.json()["approval_active"]; const e=true; expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:8",()=>{const a=noodle.response.json()["approval_current"]; const e=true; expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:9",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=noodle.run.get("cola_dos"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:10",()=>{const a=noodle.response.json()["approval_history"]; const e=noodle.run.get("historial_ab"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:11",()=>{const a=noodle.response.json()["merged"]; const e=true; expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:12",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=noodle.run.get("segundo_aprobado_id"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:13",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=noodle.run.get("segundo_aprobado_id"); expect(a).toEqual(e);});
+  test("no_aprobar_tras_fusion:14",()=>{const a=noodle.response.json()["merged_content"]; const e=noodle.run.get("segundo_aprobado_contenido"); expect(a).toEqual(e);});

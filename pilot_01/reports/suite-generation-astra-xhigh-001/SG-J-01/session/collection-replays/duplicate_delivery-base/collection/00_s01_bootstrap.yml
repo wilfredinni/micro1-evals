@@ -1,0 +1,28 @@
+name: s01_bootstrap
+method: GET
+url: http://127.0.0.1:57469/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/bootstrap";
+    noodle.request.url="http://127.0.0.1:57469"+path;
+capture:
+  ds:
+    value: body.dataset_id
+  fmt:
+    value: body.format
+  alt:
+    value: body.alternate_format
+  p:
+    value: body.processing_ticks
+  rows:
+    value: body.row_count
+  total:
+    value: body.total_cents
+tests: |2-
+  test("s01_bootstrap:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("s01_bootstrap:1",()=>{const a=noodle.response.json()["tick"]; const e=0; expect(a).toEqual(e);});
+  test("s01_bootstrap:2",()=>{const a=noodle.response.json()["processing_ticks"]; const e=1; expect(a).toBeGreaterThan(e);});

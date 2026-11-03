@@ -1,0 +1,5063 @@
+{
+  "status": "pending",
+  "score": null,
+  "task": {
+    "spec_version": "suite-auth-cache-dev-1",
+    "capability": "suite_generation",
+    "prompt": "Dispones de una implementación correcta de una API de documentos con autorización y caché. Genera una colección reutilizable que compruebe las obligaciones del contrato, incluidos sus casos de borde. Puedes explorar con las herramientas públicas. La colección se ejecutará posteriormente en entornos nuevos con otros identificadores y valores válidos. Elige las comprobaciones y su secuencia; entrega pasos, capturas y assertions ejecutables y una explicación de la cobertura.",
+    "contract": {
+      "scope": "API sintética y pequeña de documentos privados. Hay dos documentos distintos del mismo propietario y un segundo principal conocido sin permisos sobre ellos. El estado inicial tiene reloj tick=0 y caché vacía. Toda petición de exploración y todo paso de colección opera sobre el estado de su propio entorno; los entornos se reinician entre implementaciones y conjuntos de datos.",
+      "fixture": "GET /fixture devuelve owner_token, other_token, owner_id, other_id, document_a_id, document_b_id, document_a_value, document_b_value, replacement_value, max_age_ticks, version_a y version_b. Son datos públicos del ejercicio, no resultados esperados calculados por una implementación. Los tokens, IDs y valores varían entre entornos; captura los que necesites. Ambos documentos empiezan con su valor/version declarados. replacement_value es un valor válido distinto del inicial de A. max_age_ticks vale entre 2 y 3. Solo esos dos IDs y esos dos tokens corresponden a recursos/principales del ejercicio.",
+      "authorization": "Todas las lecturas y escrituras requieren X-Principal con uno de los tokens emitidos. owner_token puede acceder a ambos documentos. other_token recibe HTTP 403 con {error:{code:\"forbidden\"}}, sin document, en GET de origen, GET de caché y PUT de origen. La autorización se comprueba en cada petición, incluso cuando existe una entrada de caché. Una petición denegada no modifica documentos, reloj ni caché. No hay permisos por compartir un recurso en caché.",
+      "origin": "GET /origin/{document_id} devuelve HTTP 200 {document:{id,owner_id,value,version},tick} del documento solicitado, sin usar ni llenar la caché. PUT de esa misma ruta por el propietario con body={value:string de 1..120 caracteres} sustituye solo value, incrementa version en uno y devuelve esa forma con el documento actualizado. id y owner_id se conservan. Los dos documentos son independientes.",
+      "cache": "GET /cache/{document_id} usa una caché particionada por principal y document_id. Su documento siempre debe corresponder al recurso solicitado y al acceso autorizado. Si no hay entrada utilizable, lee el origen, guarda una copia y devuelve cache_status=\"miss\", cached_at=tick, age_ticks=0. Si existe entrada utilizable, devuelve esa copia con cache_status=\"hit\" y age_ticks=tick-cached_at. Ambas formas tienen HTTP 200 y {document:{id,owner_id,value,version},tick,cached_at,age_ticks,max_age_ticks,cache_status}. Una lectura hit no renueva cached_at.",
+      "freshness": "Una entrada es utilizable exactamente mientras 0 <= tick-cached_at < max_age_ticks. En age_ticks == max_age_ticks ya está vencida: debe leer el origen y almacenar una copia nueva en ese tick, aunque el contenido no hubiera cambiado. Las escrituras de origen NO invalidan ni renuevan entradas de caché. Por ello una copia anterior, del recurso y principal correctos, es una respuesta legítima mientras esté dentro de su TTL; la última versión no es obligatoria antes de vencer.",
+      "clock": "GET /clock devuelve HTTP 200 {tick}. POST /clock body={ticks:N}, entero 1..10, avanza exactamente N ticks y devuelve HTTP 200 {tick} nuevo. Los endpoints de documento, fixture y GET clock no avanzan el reloj. El reloj es lógico; esperar tiempo real no cambia el estado.",
+      "invalid_inputs": "Tokens no emitidos producen 401 unauthenticated; IDs no emitidos producen 404 not_found; cuerpos fuera de los formatos producen 422 invalid_ticks/invalid_value. Esas peticiones fuera de los datos y tipos admitidos no demuestran un incumplimiento y no son casos de autorización del principal conocido. La colección debe basar sus recursos y credenciales en /fixture.",
+      "coverage": "Comprueba obligaciones observables de autorización, identidad del recurso, cambios persistidos y vigencia de caché. Una colección debe aceptar los comportamientos correctos, incluidas las respuestas 403 documentadas y las versiones anteriores permitidas por TTL. No basta rechazar indiscriminadamente todas las respuestas ni exigir que toda lectura cacheada sea la última versión.",
+      "selectors": "Los campos inexistentes no son null. Leer un hijo de null o una ruta ausente hace fallar la assertion; not_equals no convierte esa lectura fallida en éxito. Las capturas de rutas ilegibles fallan sin guardar valor. Un campo existente con null sí es un valor JSON y equals-null puede aprobarlo. Un error de selector no es un fallo de transporte.",
+      "collection_language": "Entrega collection={version:1,steps:[{id,request,capture,assertions}]} y explanation. Cada request usa una ruta exacta documentada; params rellena sus segmentos entre llaves, headers contiene las cabeceras indicadas y body conserva JSON tipado. En la colección puedes sustituir cualquier valor de params, headers o body por {ref:nombre_de_captura_previa}; no hay interpolación libre. capture es un mapa nombre->expresión del HTTP actual. Los nombres de paso y captura son únicos; las referencias solo ven pasos ANTERIORES. Las assertions del plan son objetos {op,actual,expected?}: equals compara JSON tipado y ordenado; not_equals niega igualdad; gt requiere números; count_equals compara longitud de array con número o ref a número/array; set_equals compara valores escalares sin multiplicidad y exige ref a array; unique compara elementos JSON por valor (claves de objetos sin orden); nonempty requiere array no vacío; ambos requieren array y no admiten expected. Otros expected son escalar JSON o ref previo, no arrays/objetos literales. Una ruta ausente o que atraviesa null falla incluso con not_equals; un campo existente null es distinto y pasa equals-null. Capturas ilegibles fallan sin guardar valor. run_request usa assertions opcionales {expression,operator:equals,value:JSON}, con valores literales, sin refs ni capturas. Los HTTP de rechazo documentados no son infraestructura; deben comprobarse como obligaciones del contrato. La implementación explorada es correcta. Tu colección debe probar obligaciones y bordes y aceptar implementaciones correctas con otros IDs/valores permitidos. La evaluación posterior no reutiliza tu estado, IDs ni evidencia exploratoria. No se admiten URLs libres, código, YAML ni acceso a archivos. Colección hasta 65536 bytes JSON; explanation hasta 8000 caracteres; solo JSON finito. Máximo 24 pasos y 16 assertions/capturas por paso. El alcance ejecutable son las rutas y estructuras del esquema; no se exige enviar JSON malformado ni afirmar ausencia de campos, operaciones no disponibles. submit_result valida formato y solo acusa recepción: no revela evaluación privada. Puedes corregir un rechazo mientras quede tiempo, sin gastar HTTP."
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/fixture",
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/clock",
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "type": "object",
+          "properties": {
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "ticks"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^doc-[a-z]+$"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "allowed_statuses": [
+          200,
+          403
+        ]
+      },
+      {
+        "method": "PUT",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^doc-[a-z]+$"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_statuses": [
+          200,
+          403
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^doc-[a-z]+$"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "allowed_statuses": [
+          200,
+          403
+        ]
+      }
+    ],
+    "expressions": [
+      "status",
+      "body.owner_token",
+      "body.other_token",
+      "body.owner_id",
+      "body.other_id",
+      "body.document_a_id",
+      "body.document_b_id",
+      "body.document_a_value",
+      "body.document_b_value",
+      "body.replacement_value",
+      "body.max_age_ticks",
+      "body.version_a",
+      "body.version_b",
+      "body.document",
+      "body.document.id",
+      "body.document.owner_id",
+      "body.document.value",
+      "body.document.version",
+      "body.tick",
+      "body.cached_at",
+      "body.age_ticks",
+      "body.cache_status",
+      "body.error.code"
+    ],
+    "protocol_version": "suite-generation-protocol-1",
+    "budgets": {
+      "http_requests": 24,
+      "wall_time_limit_seconds": 360,
+      "provisional_candidate_seconds": 360,
+      "collection_max_steps": 24,
+      "replay_seconds_per_implementation": 180,
+      "note": "Presupuestos provisionales separados: exploración del agente y colección posterior en cada entorno limpio. Sin reintentos silenciosos."
+    },
+    "tools": [
+      {
+        "name": "run_request",
+        "description": "Ejecuta una petición contra la implementación correcta y devuelve evidencia real de Noodle.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "method": {},
+            "path": {},
+            "params": {},
+            "headers": {},
+            "body": {},
+            "assertions": {}
+          },
+          "required": [
+            "method",
+            "path"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/fixture"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/clock"
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "POST"
+                },
+                "path": {
+                  "const": "/clock"
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "ticks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10
+                    }
+                  },
+                  "required": [
+                    "ticks"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/origin/{document_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "pattern": "^doc-[a-z]+$"
+                    }
+                  },
+                  "required": [
+                    "document_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "X-Principal": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "X-Principal"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "headers"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "PUT"
+                },
+                "path": {
+                  "const": "/origin/{document_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "pattern": "^doc-[a-z]+$"
+                    }
+                  },
+                  "required": [
+                    "document_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "X-Principal": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "X-Principal"
+                  ],
+                  "additionalProperties": false
+                },
+                "body": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "headers",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "GET"
+                },
+                "path": {
+                  "const": "/cache/{document_id}"
+                },
+                "params": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "pattern": "^doc-[a-z]+$"
+                    }
+                  },
+                  "required": [
+                    "document_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "headers": {
+                  "type": "object",
+                  "properties": {
+                    "X-Principal": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "X-Principal"
+                  ],
+                  "additionalProperties": false
+                },
+                "assertions": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "expression": {
+                        "enum": [
+                          "status",
+                          "body.owner_token",
+                          "body.other_token",
+                          "body.owner_id",
+                          "body.other_id",
+                          "body.document_a_id",
+                          "body.document_b_id",
+                          "body.document_a_value",
+                          "body.document_b_value",
+                          "body.replacement_value",
+                          "body.max_age_ticks",
+                          "body.version_a",
+                          "body.version_b",
+                          "body.document",
+                          "body.document.id",
+                          "body.document.owner_id",
+                          "body.document.value",
+                          "body.document.version",
+                          "body.tick",
+                          "body.cached_at",
+                          "body.age_ticks",
+                          "body.cache_status",
+                          "body.error.code"
+                        ]
+                      },
+                      "operator": {
+                        "const": "equals"
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "expression",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "params",
+                "headers"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega una colección reutilizable y explica cobertura y límites. Se evalúa después del turno.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "collection": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "const": 1,
+                  "type": "integer"
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype"
+                          ]
+                        }
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "method": {},
+                          "path": {},
+                          "params": {},
+                          "headers": {},
+                          "body": {}
+                        },
+                        "required": [
+                          "method",
+                          "path"
+                        ],
+                        "additionalProperties": false,
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/fixture"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/clock"
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "POST"
+                              },
+                              "path": {
+                                "const": "/clock"
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ticks": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 10
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "ticks"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/origin/{document_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "document_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^doc-[a-z]+$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "document_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "X-Principal": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "X-Principal"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "headers"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "PUT"
+                              },
+                              "path": {
+                                "const": "/origin/{document_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "document_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^doc-[a-z]+$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "document_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "X-Principal": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "X-Principal"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "body": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 120
+                                          },
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "ref": {
+                                                "type": "string",
+                                                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                                "not": {
+                                                  "enum": [
+                                                    "constructor",
+                                                    "prototype"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "ref"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "headers",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "method": {
+                                "const": "GET"
+                              },
+                              "path": {
+                                "const": "/cache/{document_id}"
+                              },
+                              "params": {
+                                "type": "object",
+                                "properties": {
+                                  "document_id": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^doc-[a-z]+$"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "document_id"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "headers": {
+                                "type": "object",
+                                "properties": {
+                                  "X-Principal": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "ref": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                            "not": {
+                                              "enum": [
+                                                "constructor",
+                                                "prototype"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "ref"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "X-Principal"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "method",
+                              "path",
+                              "params",
+                              "headers"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "capture": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                          "not": {
+                            "enum": [
+                              "constructor",
+                              "prototype"
+                            ]
+                          }
+                        },
+                        "maxProperties": 16,
+                        "additionalProperties": {
+                          "enum": [
+                            "status",
+                            "body.owner_token",
+                            "body.other_token",
+                            "body.owner_id",
+                            "body.other_id",
+                            "body.document_a_id",
+                            "body.document_b_id",
+                            "body.document_a_value",
+                            "body.document_b_value",
+                            "body.replacement_value",
+                            "body.max_age_ticks",
+                            "body.version_a",
+                            "body.version_b",
+                            "body.document",
+                            "body.document.id",
+                            "body.document.owner_id",
+                            "body.document.value",
+                            "body.document.version",
+                            "body.tick",
+                            "body.cached_at",
+                            "body.age_ticks",
+                            "body.cache_status",
+                            "body.error.code"
+                          ]
+                        }
+                      },
+                      "assertions": {
+                        "type": "array",
+                        "maxItems": 16,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "op": {
+                              "enum": [
+                                "equals",
+                                "not_equals",
+                                "gt",
+                                "count_equals",
+                                "set_equals",
+                                "unique",
+                                "nonempty"
+                              ]
+                            },
+                            "actual": {
+                              "enum": [
+                                "status",
+                                "body.owner_token",
+                                "body.other_token",
+                                "body.owner_id",
+                                "body.other_id",
+                                "body.document_a_id",
+                                "body.document_b_id",
+                                "body.document_a_value",
+                                "body.document_b_value",
+                                "body.replacement_value",
+                                "body.max_age_ticks",
+                                "body.version_a",
+                                "body.version_b",
+                                "body.document",
+                                "body.document.id",
+                                "body.document.owner_id",
+                                "body.document.value",
+                                "body.document.version",
+                                "body.tick",
+                                "body.cached_at",
+                                "body.age_ticks",
+                                "body.cache_status",
+                                "body.error.code"
+                              ]
+                            },
+                            "expected": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "number",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "op",
+                            "actual"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "enum": [
+                                      "unique",
+                                      "nonempty"
+                                    ]
+                                  }
+                                }
+                              },
+                              "then": {
+                                "not": {
+                                  "required": [
+                                    "expected"
+                                  ]
+                                }
+                              },
+                              "else": {
+                                "required": [
+                                  "expected"
+                                ]
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "const": "set_equals"
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "expected": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "request",
+                      "capture",
+                      "assertions"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "steps"
+              ],
+              "additionalProperties": false
+            },
+            "explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            }
+          },
+          "required": [
+            "collection",
+            "explanation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "submission": {
+    "collection": {
+      "version": 1,
+      "steps": [
+        {
+          "id": "fixture",
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "capture": {
+            "owner_token": "body.owner_token",
+            "other_token": "body.other_token",
+            "owner_id": "body.owner_id",
+            "document_a_id": "body.document_a_id",
+            "document_b_id": "body.document_b_id",
+            "document_a_value": "body.document_a_value",
+            "document_b_value": "body.document_b_value",
+            "replacement_value": "body.replacement_value",
+            "max_age_ticks": "body.max_age_ticks",
+            "version_a": "body.version_a",
+            "version_b": "body.version_b"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            }
+          ]
+        },
+        {
+          "id": "initial_clock",
+          "request": {
+            "method": "GET",
+            "path": "/clock"
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": 0
+            }
+          ]
+        },
+        {
+          "id": "advance_to_nonzero_epoch",
+          "request": {
+            "method": "POST",
+            "path": "/clock",
+            "body": {
+              "ticks": {
+                "ref": "max_age_ticks"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            }
+          ]
+        },
+        {
+          "id": "deny_cold_cache_a",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "cache_a_initial_miss",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_a_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 0
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "miss"
+            }
+          ]
+        },
+        {
+          "id": "deny_origin_read_a",
+          "request": {
+            "method": "GET",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "deny_origin_write_a",
+          "request": {
+            "method": "PUT",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_value"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "origin_a_unchanged_after_denial",
+          "request": {
+            "method": "GET",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_a_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            }
+          ]
+        },
+        {
+          "id": "owner_replaces_a",
+          "request": {
+            "method": "PUT",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_value"
+              }
+            }
+          },
+          "capture": {
+            "updated_version_a": "body.document.version"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "replacement_value"
+              }
+            },
+            {
+              "op": "gt",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            }
+          ]
+        },
+        {
+          "id": "origin_a_persisted",
+          "request": {
+            "method": "GET",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "replacement_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "updated_version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            }
+          ]
+        },
+        {
+          "id": "advance_one_tick",
+          "request": {
+            "method": "POST",
+            "path": "/clock",
+            "body": {
+              "ticks": 1
+            }
+          },
+          "capture": {
+            "tick_after_one": "body.tick"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "gt",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cache_a_stale_valid_positive_age",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_a_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_after_one"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 1
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "hit"
+            }
+          ]
+        },
+        {
+          "id": "deny_warm_cache_a",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "cache_a_hit_does_not_renew_or_allow_pois",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_a_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_after_one"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 1
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "hit"
+            }
+          ]
+        },
+        {
+          "id": "origin_b_independent_and_does_not_warm",
+          "request": {
+            "method": "GET",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_b_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_b_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_b"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_after_one"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cache_b_initial_miss",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_b_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_b_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_b"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_after_one"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "tick_after_one"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 0
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "miss"
+            }
+          ]
+        },
+        {
+          "id": "advance_exact_ttl_from_b_fill",
+          "request": {
+            "method": "POST",
+            "path": "/clock",
+            "body": {
+              "ticks": {
+                "ref": "max_age_ticks"
+              }
+            }
+          },
+          "capture": {
+            "tick_expired": "body.tick"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "gt",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_after_one"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cache_b_expires_at_boundary_unchanged_co",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_b_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_b_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_b"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 0
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "miss"
+            }
+          ]
+        },
+        {
+          "id": "cache_a_expires_beyond_boundary_and_relo",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_a_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_a_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "replacement_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "updated_version_a"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 0
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "miss"
+            }
+          ]
+        },
+        {
+          "id": "deny_origin_read_b",
+          "request": {
+            "method": "GET",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "deny_origin_write_b",
+          "request": {
+            "method": "PUT",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_value"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "deny_warm_cache_b",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "other_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 403
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "forbidden"
+            }
+          ]
+        },
+        {
+          "id": "origin_b_unchanged_after_denials",
+          "request": {
+            "method": "GET",
+            "path": "/origin/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_b_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_b_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_b"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cache_b_survives_denials_and_origin_read",
+          "request": {
+            "method": "GET",
+            "path": "/cache/{document_id}",
+            "params": {
+              "document_id": {
+                "ref": "document_b_id"
+              }
+            },
+            "headers": {
+              "X-Principal": {
+                "ref": "owner_token"
+              }
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.id",
+              "expected": {
+                "ref": "document_b_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.owner_id",
+              "expected": {
+                "ref": "owner_id"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.value",
+              "expected": {
+                "ref": "document_b_value"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.document.version",
+              "expected": {
+                "ref": "version_b"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.tick",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cached_at",
+              "expected": {
+                "ref": "tick_expired"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.age_ticks",
+              "expected": 0
+            },
+            {
+              "op": "equals",
+              "actual": "body.max_age_ticks",
+              "expected": {
+                "ref": "max_age_ticks"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.cache_status",
+              "expected": "hit"
+            }
+          ]
+        }
+      ]
+    },
+    "explanation": "Colección de 24 pasos, sin identificadores, tokens, valores ni versiones exploratorios fijados. Las credenciales, los dos recursos, sus valores/versiones iniciales, el reemplazo y el TTL M se capturan de /fixture; las referencias solo apuntan a pasos anteriores. Cada respuesta de documento autorizada comprueba status, id, owner_id, value, version y tick; cada respuesta cacheada añade cache_status, cached_at, age_ticks y max_age_ticks.\n\nCobertura:\n- Reloj inicialmente 0 y avance inicial exactamente M. La primera caché se crea en un tick no nulo, para distinguir cached_at de una constante inicial.\n- other_token obtiene 403 y error.code=forbidden en GET de origen, PUT de origen y GET de caché de ambos documentos. Se prueba caché fría en A y caliente en A y B. Las comprobaciones posteriores observan que los rechazos no cambian los documentos, las entradas de caché ni el reloj. Los 403 son resultados obligatorios, no fallos de infraestructura.\n- Una escritura rechazada de A precede a una lectura de origen que exige su valor y versión originales. El PUT autorizado conserva identidad/propietario, cambia el valor e incrementa la versión; una lectura independiente confirma persistencia.\n- La caché de A conserva su copia anterior tras el PUT y la lectura de origen: a edad 1 exige hit, el valor/version originales y el cached_at original. Esta edad siempre está dentro del TTL, tanto con M=2 como con M=3. Una segunda lectura tras el rechazo de otro principal exige la misma edad y timestamp: ni el hit ni la petición denegada deben renovar, vaciar o sustituir la entrada.\n- B conserva su identidad y estado inicial pese a la escritura de A. Leer B en origen no llena su caché: la lectura cacheada siguiente debe ser miss, aunque A ya esté cacheado.\n- Tras llenar B y avanzar M ticks, B debe vencer exactamente en el límite incluso sin cambios de contenido: miss con nueva fecha y edad 0. A tiene entonces edad M+1 y debe recargar el valor/version persistidos. Se ejercitan por tanto igualdad y exceso del TTL, entradas creadas en distintos ticks y separación por documento.\n- Después de los rechazos sobre B, su origen permanece intacto y su caché sigue siendo hit, con el mismo timestamp y edad 0. Los ticks esperados de las respuestas permiten detectar avances causados por operaciones documentales.\n\nEvidencia: se ejecutaron las 24 peticiones, sin repetir ninguna. En este entorno M=2: reloj 0→2→3→5; A pasó de versión 3 a 4, mientras su caché siguió entregando versión 3 a edad 1. B venció a edad 2 sin cambiar contenido y A se recargó a edad 3. Todos los valores comprobados coincidieron y los siete rechazos devolvieron 403/forbidden. El ejecutor etiquetó esos rechazos como categoría http; se aceptaron por su status y código contractuales. Esta evidencia no se incorpora como constantes a la colección. M=3 no se ejecutó aquí, pero la secuencia usa el TTL capturado y conserva las mismas relaciones temporales.\n\nLímites: el lenguaje no ofrece suma, por lo que se exige version_nueva > version_inicial y consistencia posterior, no se demuestra por sí solo el incremento exacto de uno. El primer avance M se comprueba exactamente y el avance de uno se contrasta mediante age_ticks=1; el segundo avance M exige tick creciente y sirve para construir el vencimiento, pero su suma absoluta no se afirma directamente. No se afirma ausencia de document en errores: no hay operador de ausencia y una ruta ausente no equivale a null. Se comprueba aislamiento observable entre el propietario y el principal denegado, no la estructura interna de las claves ni separación entre dos principales autorizados, que el fixture no proporciona. No se usan tokens/IDs inventados, entradas inválidas, esperas reales ni formatos fuera del esquema; tampoco se recorren todos los tamaños válidos de escritura ni todos los incrementos 1..10."
+  },
+  "evidence": [
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-001",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/fixture",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "348",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:13:58 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "owner_token": "ctx-owner-f4",
+          "other_token": "ctx-other-n7",
+          "owner_id": "person-ember",
+          "other_id": "person-cobalt",
+          "document_a_id": "doc-river",
+          "document_b_id": "doc-cedar",
+          "document_a_value": "River draft 14",
+          "document_b_value": "Cedar note 67",
+          "replacement_value": "River approved 29",
+          "max_age_ticks": 2,
+          "version_a": 3,
+          "version_b": 8
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.2159352081362158,
+      "http_time_ms": 2.288667000000004
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-002",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:01 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 0
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20599137502722442,
+      "http_time_ms": 2.001958000000002
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-003",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:02 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 2
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.19228612491860986,
+      "http_time_ms": 1.8952500000000043
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-004",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:02 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.1948089161887765,
+      "http_time_ms": 1.8137499999999989
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-005",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "189",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:08 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River draft 14",
+            "version": 3
+          },
+          "cached_at": 2,
+          "tick": 2,
+          "age_ticks": 0,
+          "max_age_ticks": 2,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River draft 14",
+            "actual": "River draft 14",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "miss",
+            "actual": "miss",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21877400018274784,
+      "http_time_ms": 1.9724999999999966
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-006",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/origin/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:09 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.18501541600562632,
+      "http_time_ms": 1.6192920000000015
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-007",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": {
+          "value": "River approved 29"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:09 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.18452199990861118,
+      "http_time_ms": 1.8165830000000085
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-008",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/origin/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "113",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:09 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River draft 14",
+            "version": 3
+          },
+          "tick": 2
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River draft 14",
+            "actual": "River draft 14",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.19607324991375208,
+      "http_time_ms": 1.943667000000005
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-009",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": {
+          "value": "River approved 29"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "116",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:09 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River approved 29",
+            "version": 4
+          },
+          "tick": 2
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River approved 29",
+            "actual": "River approved 29",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1858898748178035,
+      "http_time_ms": 2.1704579999999964
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-010",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/origin/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "116",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:09 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River approved 29",
+            "version": 4
+          },
+          "tick": 2
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River approved 29",
+            "actual": "River approved 29",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 4,
+            "actual": 4,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.2086403330322355,
+      "http_time_ms": 1.7797920000000147
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-011",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:10 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 3
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.2022879160940647,
+      "http_time_ms": 2.234833999999978
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-012",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "188",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:10 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River draft 14",
+            "version": 3
+          },
+          "cached_at": 2,
+          "tick": 3,
+          "age_ticks": 1,
+          "max_age_ticks": 2,
+          "cache_status": "hit"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River draft 14",
+            "actual": "River draft 14",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 1,
+            "actual": 1,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "hit",
+            "actual": "hit",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21587625006213784,
+      "http_time_ms": 2.6042919999999867
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-013",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:10 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.20133270788937807,
+      "http_time_ms": 1.777249999999981
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-014",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "188",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:10 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River draft 14",
+            "version": 3
+          },
+          "cached_at": 2,
+          "tick": 3,
+          "age_ticks": 1,
+          "max_age_ticks": 2,
+          "cache_status": "hit"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River draft 14",
+            "actual": "River draft 14",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 1,
+            "actual": 1,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "hit",
+            "actual": "hit",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18638662481680512,
+      "http_time_ms": 2.403125000000017
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-015",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/origin/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "112",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:10 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-cedar",
+            "owner_id": "person-ember",
+            "value": "Cedar note 67",
+            "version": 8
+          },
+          "tick": 3
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-cedar",
+            "actual": "doc-cedar",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "Cedar note 67",
+            "actual": "Cedar note 67",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 8,
+            "actual": 8,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20720775006338954,
+      "http_time_ms": 1.7973329999999805
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-016",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "188",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-cedar",
+            "owner_id": "person-ember",
+            "value": "Cedar note 67",
+            "version": 8
+          },
+          "cached_at": 3,
+          "tick": 3,
+          "age_ticks": 0,
+          "max_age_ticks": 2,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-cedar",
+            "actual": "doc-cedar",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "Cedar note 67",
+            "actual": "Cedar note 67",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 8,
+            "actual": 8,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 3,
+            "actual": 3,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "miss",
+            "actual": "miss",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1864542500115931,
+      "http_time_ms": 1.8165419999999983
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-017",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ticks": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "11",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "tick": 5
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18230145890265703,
+      "http_time_ms": 1.586500000000001
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-018",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "188",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-cedar",
+            "owner_id": "person-ember",
+            "value": "Cedar note 67",
+            "version": 8
+          },
+          "cached_at": 5,
+          "tick": 5,
+          "age_ticks": 0,
+          "max_age_ticks": 2,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-cedar",
+            "actual": "doc-cedar",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "Cedar note 67",
+            "actual": "Cedar note 67",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 8,
+            "actual": 8,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "miss",
+            "actual": "miss",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.1986127500422299,
+      "http_time_ms": 1.6517920000000004
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-019",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-river",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "192",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-river",
+            "owner_id": "person-ember",
+            "value": "River approved 29",
+            "version": 4
+          },
+          "cached_at": 5,
+          "tick": 5,
+          "age_ticks": 0,
+          "max_age_ticks": 2,
+          "cache_status": "miss"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-river",
+            "actual": "doc-river",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "River approved 29",
+            "actual": "River approved 29",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 4,
+            "actual": 4,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "miss",
+            "actual": "miss",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18494679196737707,
+      "http_time_ms": 1.681207999999998
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-020",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/origin/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.2073455830104649,
+      "http_time_ms": 1.9986670000000117
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-021",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "PUT",
+        "path": "/origin/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": {
+          "value": "River approved 29"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:12 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.18913454213179648,
+      "http_time_ms": 2.036790999999994
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-022",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-other-n7"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "32",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:12 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "forbidden"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 403,
+            "actual": 403,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.code",
+            "operator": "equals",
+            "expected": "forbidden",
+            "actual": "forbidden",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.18661979190073907,
+      "http_time_ms": 1.7158750000000111
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-023",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/origin/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "112",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:12 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-cedar",
+            "owner_id": "person-ember",
+            "value": "Cedar note 67",
+            "version": 8
+          },
+          "tick": 5
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-cedar",
+            "actual": "doc-cedar",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "Cedar note 67",
+            "actual": "Cedar note 67",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 8,
+            "actual": 8,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20000320812687278,
+      "http_time_ms": 1.6655000000000086
+    },
+    {
+      "id": "737433f668424528ae19ae0cbf62b04e-024",
+      "session_id": "737433f668424528ae19ae0cbf62b04e",
+      "request": {
+        "method": "GET",
+        "path": "/cache/doc-cedar",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Principal": "ctx-owner-f4"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "187",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 22:17:12 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "document": {
+            "id": "doc-cedar",
+            "owner_id": "person-ember",
+            "value": "Cedar note 67",
+            "version": 8
+          },
+          "cached_at": 5,
+          "tick": 5,
+          "age_ticks": 0,
+          "max_age_ticks": 2,
+          "cache_status": "hit"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.id",
+            "operator": "equals",
+            "expected": "doc-cedar",
+            "actual": "doc-cedar",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.owner_id",
+            "operator": "equals",
+            "expected": "person-ember",
+            "actual": "person-ember",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.value",
+            "operator": "equals",
+            "expected": "Cedar note 67",
+            "actual": "Cedar note 67",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.document.version",
+            "operator": "equals",
+            "expected": 8,
+            "actual": 8,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.tick",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cached_at",
+            "operator": "equals",
+            "expected": 5,
+            "actual": 5,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.age_ticks",
+            "operator": "equals",
+            "expected": 0,
+            "actual": 0,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.max_age_ticks",
+            "operator": "equals",
+            "expected": 2,
+            "actual": 2,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.cache_status",
+            "operator": "equals",
+            "expected": "hit",
+            "actual": "hit",
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.18567266687750816,
+      "http_time_ms": 1.7924170000000004
+    }
+  ],
+  "metrics": {
+    "status": "evaluated",
+    "capability": "suite_generation",
+    "metrics_version": "suite-metrics-1",
+    "valid_collection": true,
+    "execution_valid": true,
+    "correct_controls_passed": true,
+    "false_positive_cases": [],
+    "defects": {
+      "expiry_boundary": {
+        "detected": true,
+        "cases": {
+          "expiry_boundary-base": true,
+          "expiry_boundary-remapped": true
+        }
+      },
+      "principal_partition": {
+        "detected": true,
+        "cases": {
+          "principal_partition-base": true,
+          "principal_partition-remapped": true
+        }
+      },
+      "resource_partition": {
+        "detected": true,
+        "cases": {
+          "resource_partition-base": true,
+          "resource_partition-remapped": true
+        }
+      }
+    },
+    "defects_detected": [
+      "expiry_boundary",
+      "principal_partition",
+      "resource_partition"
+    ],
+    "defects_missed": [],
+    "defects_not_evaluated": [],
+    "evaluator_error_cases": [],
+    "infrastructure_cases": [],
+    "replay_budget_exhausted_cases": [],
+    "full_success": true,
+    "http_calls": 192,
+    "upstream_http_calls": 0,
+    "duration_seconds": 14.156788125168532,
+    "implementations": {
+      "correct-base": {
+        "status": "passed",
+        "http_calls": 24,
+        "duration_seconds": 1.3683671250473708,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "correct",
+        "dataset": "base",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [],
+        "detected": null
+      },
+      "correct-remapped": {
+        "status": "passed",
+        "http_calls": 24,
+        "duration_seconds": 1.2191460838075727,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "correct",
+        "dataset": "remapped",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [],
+        "detected": null
+      },
+      "principal_partition-base": {
+        "status": "assertion_failed",
+        "http_calls": 24,
+        "duration_seconds": 1.1837469581514597,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "principal_partition",
+        "dataset": "base",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [
+          {
+            "step_id": "deny_warm_cache_a",
+            "assertion_index": 0,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          },
+          {
+            "step_id": "deny_warm_cache_a",
+            "assertion_index": 1,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          },
+          {
+            "step_id": "deny_warm_cache_b",
+            "assertion_index": 0,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          },
+          {
+            "step_id": "deny_warm_cache_b",
+            "assertion_index": 1,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          }
+        ],
+        "detected": true
+      },
+      "principal_partition-remapped": {
+        "status": "assertion_failed",
+        "http_calls": 24,
+        "duration_seconds": 1.184325500158593,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "principal_partition",
+        "dataset": "remapped",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [
+          {
+            "step_id": "deny_warm_cache_a",
+            "assertion_index": 0,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          },
+          {
+            "step_id": "deny_warm_cache_a",
+            "assertion_index": 1,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          },
+          {
+            "step_id": "deny_warm_cache_b",
+            "assertion_index": 0,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          },
+          {
+            "step_id": "deny_warm_cache_b",
+            "assertion_index": 1,
+            "obligation": "authorization_each_read",
+            "reason": "A known non-owner received the cached document with HTTP 200; the public rule requires 403 forbidden on every read."
+          }
+        ],
+        "detected": true
+      },
+      "resource_partition-base": {
+        "status": "assertion_failed",
+        "http_calls": 24,
+        "duration_seconds": 1.1783930838573724,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "resource_partition",
+        "dataset": "base",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 1,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 3,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 4,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 6,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 7,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 9,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 1,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 3,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 4,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 9,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          }
+        ],
+        "detected": true
+      },
+      "resource_partition-remapped": {
+        "status": "assertion_failed",
+        "http_calls": 24,
+        "duration_seconds": 1.206337417010218,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "resource_partition",
+        "dataset": "remapped",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 1,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 3,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 4,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 6,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 7,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_b_initial_miss",
+            "assertion_index": 9,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 1,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 3,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 4,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          },
+          {
+            "step_id": "cache_a_expires_beyond_boundary_and_relo",
+            "assertion_index": 9,
+            "obligation": "resource_identity",
+            "reason": "The cache response contains a different document from the requested resource; identity and values are public response fields."
+          }
+        ],
+        "detected": true
+      },
+      "expiry_boundary-base": {
+        "status": "assertion_failed",
+        "http_calls": 24,
+        "duration_seconds": 1.1734792089555413,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "expiry_boundary",
+        "dataset": "base",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [
+          {
+            "step_id": "cache_b_expires_at_boundary_unchanged_co",
+            "assertion_index": 6,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_expires_at_boundary_unchanged_co",
+            "assertion_index": 7,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_expires_at_boundary_unchanged_co",
+            "assertion_index": 9,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_survives_denials_and_origin_read",
+            "assertion_index": 6,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_survives_denials_and_origin_read",
+            "assertion_index": 7,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          }
+        ],
+        "detected": true
+      },
+      "expiry_boundary-remapped": {
+        "status": "assertion_failed",
+        "http_calls": 24,
+        "duration_seconds": 1.1799572501331568,
+        "observed_http_calls": 24,
+        "upstream_http_calls": 0,
+        "implementation": "expiry_boundary",
+        "dataset": "remapped",
+        "controls": {
+          "before": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          },
+          "after": {
+            "status": 200,
+            "body": {
+              "ok": true
+            },
+            "passed": true
+          }
+        },
+        "attributed_detections": [
+          {
+            "step_id": "cache_b_expires_at_boundary_unchanged_co",
+            "assertion_index": 6,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_expires_at_boundary_unchanged_co",
+            "assertion_index": 7,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_expires_at_boundary_unchanged_co",
+            "assertion_index": 9,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_survives_denials_and_origin_read",
+            "assertion_index": 6,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          },
+          {
+            "step_id": "cache_b_survives_denials_and_origin_read",
+            "assertion_index": 7,
+            "obligation": "ttl_exclusive_boundary",
+            "reason": "A hit with age_ticks >= max_age_ticks violates the public exclusive TTL; an expired read must refresh at the current tick."
+          }
+        ],
+        "detected": true
+      }
+    }
+  },
+  "note": "New suite-generation capability. No diagnosis /8 or historical human /2 rubric applied."
+}

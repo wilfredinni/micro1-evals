@@ -1,0 +1,28 @@
+name: bootstrap
+method: GET
+url: http://127.0.0.1:57412/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/bootstrap";
+    noodle.request.url="http://127.0.0.1:57412"+path;
+capture:
+  dataset:
+    value: body.dataset_id
+  key:
+    value: body.request_key
+  format:
+    value: body.format
+  other_format:
+    value: body.alternate_format
+  rows:
+    value: body.row_count
+  amount:
+    value: body.total_cents
+  duration:
+    value: body.processing_ticks
+tests: |2-
+  test("bootstrap:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});

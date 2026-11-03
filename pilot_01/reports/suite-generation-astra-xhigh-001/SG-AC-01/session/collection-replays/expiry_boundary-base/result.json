@@ -1,0 +1,4580 @@
+{
+  "status": "assertion_failed",
+  "results": [
+    {
+      "step": {
+        "id": "fixture",
+        "request": {
+          "method": "GET",
+          "path": "/fixture"
+        },
+        "capture": {
+          "owner_token": "body.owner_token",
+          "other_token": "body.other_token",
+          "owner_id": "body.owner_id",
+          "doc_a": "body.document_a_id",
+          "doc_b": "body.document_b_id",
+          "value_a": "body.document_a_value",
+          "value_b": "body.document_b_value",
+          "replacement": "body.replacement_value",
+          "ttl": "body.max_age_ticks",
+          "version_a": "body.version_a",
+          "version_b": "body.version_b"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "status": 200,
+      "body": {
+        "owner_token": "ctx-owner-f4",
+        "other_token": "ctx-other-n7",
+        "owner_id": "person-ember",
+        "other_id": "person-cobalt",
+        "document_a_id": "doc-river",
+        "document_b_id": "doc-cedar",
+        "document_a_value": "River draft 14",
+        "document_b_value": "Cedar note 67",
+        "replacement_value": "River approved 29",
+        "max_age_ticks": 2,
+        "version_a": 3,
+        "version_b": 8
+      },
+      "headers": {
+        "content-length": "348",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "owner_token",
+            "expression": "body.owner_token",
+            "success": true,
+            "type": "string",
+            "value": "ctx-owner-f4"
+          },
+          {
+            "variable": "other_token",
+            "expression": "body.other_token",
+            "success": true,
+            "type": "string",
+            "value": "ctx-other-n7"
+          },
+          {
+            "variable": "owner_id",
+            "expression": "body.owner_id",
+            "success": true,
+            "type": "string",
+            "value": "person-ember"
+          },
+          {
+            "variable": "doc_a",
+            "expression": "body.document_a_id",
+            "success": true,
+            "type": "string",
+            "value": "doc-river"
+          },
+          {
+            "variable": "doc_b",
+            "expression": "body.document_b_id",
+            "success": true,
+            "type": "string",
+            "value": "doc-cedar"
+          },
+          {
+            "variable": "value_a",
+            "expression": "body.document_a_value",
+            "success": true,
+            "type": "string",
+            "value": "River draft 14"
+          },
+          {
+            "variable": "value_b",
+            "expression": "body.document_b_value",
+            "success": true,
+            "type": "string",
+            "value": "Cedar note 67"
+          },
+          {
+            "variable": "replacement",
+            "expression": "body.replacement_value",
+            "success": true,
+            "type": "string",
+            "value": "River approved 29"
+          },
+          {
+            "variable": "ttl",
+            "expression": "body.max_age_ticks",
+            "success": true,
+            "type": "number",
+            "value": 2
+          },
+          {
+            "variable": "version_a",
+            "expression": "body.version_a",
+            "success": true,
+            "type": "number",
+            "value": 3
+          },
+          {
+            "variable": "version_b",
+            "expression": "body.version_b",
+            "success": true,
+            "type": "number",
+            "value": 8
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "fixture:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "00_fixture",
+              "path": "00_fixture.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 47.51,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_fixture",
+              "path": "00_fixture.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "deny_cold_cache_a",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "other_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 403
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "forbidden"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "other_token"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden"
+        }
+      },
+      "headers": {
+        "content-length": "32",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "deny_cold_cache_a:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_deny_cold_cache_a",
+              "path": "01_deny_cold_cache_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "deny_cold_cache_a:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_deny_cold_cache_a",
+              "path": "01_deny_cold_cache_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 36.27,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_deny_cold_cache_a",
+              "path": "01_deny_cold_cache_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "origin_a_initial",
+        "request": {
+          "method": "GET",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "113",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "origin_a_initial:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_initial:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_initial:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_initial:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_initial:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_initial:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.19,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_origin_a_initial",
+              "path": "02_origin_a_initial.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_a_initial_miss",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "cached_at": 0,
+        "tick": 0,
+        "age_ticks": 0,
+        "max_age_ticks": 2,
+        "cache_status": "miss"
+      },
+      "headers": {
+        "content-length": "189",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_a_initial_miss:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_initial_miss:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.35,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "03_cache_a_initial_miss",
+              "path": "03_cache_a_initial_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_b_separate_miss",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_b"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_b"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-cedar",
+          "owner_id": "person-ember",
+          "value": "Cedar note 67",
+          "version": 8
+        },
+        "cached_at": 0,
+        "tick": 0,
+        "age_ticks": 0,
+        "max_age_ticks": 2,
+        "cache_status": "miss"
+      },
+      "headers": {
+        "content-length": "188",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_b_separate_miss:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_separate_miss:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 24.06,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "04_cache_b_separate_miss",
+              "path": "04_cache_b_separate_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "deny_origin_b",
+        "request": {
+          "method": "GET",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_b"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "other_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 403
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "forbidden"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_b"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "other_token"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden"
+        }
+      },
+      "headers": {
+        "content-length": "32",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "deny_origin_b:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_deny_origin_b",
+              "path": "05_deny_origin_b.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "deny_origin_b:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "05_deny_origin_b",
+              "path": "05_deny_origin_b.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 27.39,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "05_deny_origin_b",
+              "path": "05_deny_origin_b.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "deny_write_a",
+        "request": {
+          "method": "PUT",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "other_token"
+            }
+          },
+          "body": {
+            "value": {
+              "ref": "replacement"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 403
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "forbidden"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "other_token"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden"
+        }
+      },
+      "headers": {
+        "content-length": "32",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "deny_write_a:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_deny_write_a",
+              "path": "06_deny_write_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "deny_write_a:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "06_deny_write_a",
+              "path": "06_deny_write_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.79,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "06_deny_write_a",
+              "path": "06_deny_write_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "origin_a_unchanged_after_denial",
+        "request": {
+          "method": "GET",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "113",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "origin_a_unchanged_after_denial:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_unchanged_after_denial:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_unchanged_after_denial:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_unchanged_after_denial:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_unchanged_after_denial:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_unchanged_after_denial:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.75,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "07_origin_a_unchanged_after_denial",
+              "path": "07_origin_a_unchanged_after_denial.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "deny_warm_cache_a",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "other_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 403
+          },
+          {
+            "op": "equals",
+            "actual": "body.error.code",
+            "expected": "forbidden"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "other_token"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden"
+        }
+      },
+      "headers": {
+        "content-length": "32",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "deny_warm_cache_a:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_deny_warm_cache_a",
+              "path": "08_deny_warm_cache_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "deny_warm_cache_a:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "08_deny_warm_cache_a",
+              "path": "08_deny_warm_cache_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.34,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "08_deny_warm_cache_a",
+              "path": "08_deny_warm_cache_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "write_a",
+        "request": {
+          "method": "PUT",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          },
+          "body": {
+            "value": {
+              "ref": "replacement"
+            }
+          }
+        },
+        "capture": {
+          "updated_version": "body.document.version"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "replacement"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          },
+          {
+            "op": "gt",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        },
+        "body": {
+          "value": {
+            "ref": "replacement"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River approved 29",
+          "version": 4
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "116",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "updated_version",
+            "expression": "body.document.version",
+            "success": true,
+            "type": "number",
+            "value": 4
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "write_a:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "write_a:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "write_a:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "write_a:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "write_a:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "write_a:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.34,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "09_write_a",
+              "path": "09_write_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "origin_a_persisted",
+        "request": {
+          "method": "GET",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "replacement"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "updated_version"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River approved 29",
+          "version": 4
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "116",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "origin_a_persisted:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_persisted:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_persisted:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_persisted:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_persisted:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a_persisted:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.85,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "10_origin_a_persisted",
+              "path": "10_origin_a_persisted.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "origin_b_independent",
+        "request": {
+          "method": "GET",
+          "path": "/origin/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_b"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_b"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-cedar",
+          "owner_id": "person-ember",
+          "value": "Cedar note 67",
+          "version": 8
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "112",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "origin_b_independent:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_b_independent:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_b_independent:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_b_independent:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_b_independent:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_b_independent:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.68,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "11_origin_b_independent",
+              "path": "11_origin_b_independent.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_a_stale_at_zero",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "hit"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "cached_at": 0,
+        "tick": 0,
+        "age_ticks": 0,
+        "max_age_ticks": 2,
+        "cache_status": "hit"
+      },
+      "headers": {
+        "content-length": "188",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_a_stale_at_zero:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_zero:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.58,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "12_cache_a_stale_at_zero",
+              "path": "12_cache_a_stale_at_zero.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "advance_one",
+        "request": {
+          "method": "POST",
+          "path": "/clock",
+          "body": {
+            "ticks": 1
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 1
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "ticks": 1
+        }
+      },
+      "status": 200,
+      "body": {
+        "tick": 1
+      },
+      "headers": {
+        "content-length": "11",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "advance_one:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "13_advance_one",
+              "path": "13_advance_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "advance_one:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "13_advance_one",
+              "path": "13_advance_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.42,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "13_advance_one",
+              "path": "13_advance_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_a_stale_at_one",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 1
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "hit"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 1
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "cached_at": 0,
+        "tick": 1,
+        "age_ticks": 1,
+        "max_age_ticks": 2,
+        "cache_status": "hit"
+      },
+      "headers": {
+        "content-length": "188",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_a_stale_at_one:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_stale_at_one:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.7,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "14_cache_a_stale_at_one",
+              "path": "14_cache_a_stale_at_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_b_hit_at_one",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_b"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 1
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "hit"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 1
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_b"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-cedar",
+          "owner_id": "person-ember",
+          "value": "Cedar note 67",
+          "version": 8
+        },
+        "cached_at": 0,
+        "tick": 1,
+        "age_ticks": 1,
+        "max_age_ticks": 2,
+        "cache_status": "hit"
+      },
+      "headers": {
+        "content-length": "187",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_b_hit_at_one:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_hit_at_one:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.15,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "15_cache_b_hit_at_one",
+              "path": "15_cache_b_hit_at_one.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_a_hit_does_not_slide",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 1
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "hit"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 1
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "cached_at": 0,
+        "tick": 1,
+        "age_ticks": 1,
+        "max_age_ticks": 2,
+        "cache_status": "hit"
+      },
+      "headers": {
+        "content-length": "188",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_a_hit_does_not_slide:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_hit_does_not_slide:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 23.55,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "16_cache_a_hit_does_not_slide",
+              "path": "16_cache_a_hit_does_not_slide.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "advance_maximum_ten",
+        "request": {
+          "method": "POST",
+          "path": "/clock",
+          "body": {
+            "ticks": 10
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 11
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "ticks": 10
+        }
+      },
+      "status": 200,
+      "body": {
+        "tick": 11
+      },
+      "headers": {
+        "content-length": "12",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "advance_maximum_ten:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "17_advance_maximum_ten",
+              "path": "17_advance_maximum_ten.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "advance_maximum_ten:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "17_advance_maximum_ten",
+              "path": "17_advance_maximum_ten.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.21,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "17_advance_maximum_ten",
+              "path": "17_advance_maximum_ten.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_a_expired_refresh",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "replacement"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "updated_version"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 11
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 11
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River approved 29",
+          "version": 4
+        },
+        "cached_at": 11,
+        "tick": 11,
+        "age_ticks": 0,
+        "max_age_ticks": 2,
+        "cache_status": "miss"
+      },
+      "headers": {
+        "content-length": "194",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_a_expired_refresh:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_expired_refresh:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.17,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "18_cache_a_expired_refresh",
+              "path": "18_cache_a_expired_refresh.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "clock_read_without_advance",
+        "request": {
+          "method": "GET",
+          "path": "/clock"
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 11
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/clock"
+      },
+      "status": 200,
+      "body": {
+        "tick": 11
+      },
+      "headers": {
+        "content-length": "12",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "clock_read_without_advance:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "19_clock_read_without_advance",
+              "path": "19_clock_read_without_advance.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "clock_read_without_advance:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "19_clock_read_without_advance",
+              "path": "19_clock_read_without_advance.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.22,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "19_clock_read_without_advance",
+              "path": "19_clock_read_without_advance.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_b_expired_unchanged",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_b"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": 11
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": 11
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_b"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-cedar",
+          "owner_id": "person-ember",
+          "value": "Cedar note 67",
+          "version": 8
+        },
+        "cached_at": 11,
+        "tick": 11,
+        "age_ticks": 0,
+        "max_age_ticks": 2,
+        "cache_status": "miss"
+      },
+      "headers": {
+        "content-length": "190",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_b_expired_unchanged:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:6",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:7",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:8",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_expired_unchanged:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.48,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "20_cache_b_expired_unchanged",
+              "path": "20_cache_b_expired_unchanged.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "advance_exact_ttl",
+        "request": {
+          "method": "POST",
+          "path": "/clock",
+          "body": {
+            "ticks": {
+              "ref": "ttl"
+            }
+          }
+        },
+        "capture": {
+          "boundary_tick": "body.tick"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "gt",
+            "actual": "body.tick",
+            "expected": 12
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/clock",
+        "body": {
+          "ticks": {
+            "ref": "ttl"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "tick": 13
+      },
+      "headers": {
+        "content-length": "12",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "boundary_tick",
+            "expression": "body.tick",
+            "success": true,
+            "type": "number",
+            "value": 13
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "advance_exact_ttl:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "21_advance_exact_ttl",
+              "path": "21_advance_exact_ttl.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "advance_exact_ttl:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "21_advance_exact_ttl",
+              "path": "21_advance_exact_ttl.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.32,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "21_advance_exact_ttl",
+              "path": "21_advance_exact_ttl.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_a_exact_ttl_miss",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_a"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "replacement"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "updated_version"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": {
+              "ref": "boundary_tick"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": {
+              "ref": "boundary_tick"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_a"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River approved 29",
+          "version": 4
+        },
+        "cached_at": 11,
+        "tick": 13,
+        "age_ticks": 2,
+        "max_age_ticks": 2,
+        "cache_status": "hit"
+      },
+      "headers": {
+        "content-length": "193",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_a_exact_ttl_miss:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:6",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:7",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:8",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_a_exact_ttl_miss:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 22.76,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "22_cache_a_exact_ttl_miss",
+              "path": "22_cache_a_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "cache_b_exact_ttl_miss",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "params": {
+            "document_id": {
+              "ref": "doc_b"
+            }
+          },
+          "headers": {
+            "X-Principal": {
+              "ref": "owner_token"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "doc_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.owner_id",
+            "expected": {
+              "ref": "owner_id"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "value_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.version",
+            "expected": {
+              "ref": "version_b"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.tick",
+            "expected": {
+              "ref": "boundary_tick"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.cached_at",
+            "expected": {
+              "ref": "boundary_tick"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          },
+          {
+            "op": "equals",
+            "actual": "body.max_age_ticks",
+            "expected": {
+              "ref": "ttl"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "params": {
+          "document_id": {
+            "ref": "doc_b"
+          }
+        },
+        "headers": {
+          "X-Principal": {
+            "ref": "owner_token"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-cedar",
+          "owner_id": "person-ember",
+          "value": "Cedar note 67",
+          "version": 8
+        },
+        "cached_at": 11,
+        "tick": 13,
+        "age_ticks": 2,
+        "max_age_ticks": 2,
+        "cache_status": "hit"
+      },
+      "headers": {
+        "content-length": "189",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 22:03:32 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "cache_b_exact_ttl_miss:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:4",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:5",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:6",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:7",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:8",
+            "passed": false,
+            "message": "Expected value to satisfy toEqual",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "cache_b_exact_ttl_miss:9",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 21.97,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "23_cache_b_exact_ttl_miss",
+              "path": "23_cache_b_exact_ttl_miss.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [
+        "test"
+      ],
+      "error": null
+    }
+  ],
+  "http_calls": 24,
+  "duration_seconds": 1.2106373750139028
+}

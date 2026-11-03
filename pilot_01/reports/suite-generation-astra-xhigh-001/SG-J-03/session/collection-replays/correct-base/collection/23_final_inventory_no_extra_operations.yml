@@ -1,0 +1,24 @@
+name: final_inventory_no_extra_operations
+method: GET
+url: http://127.0.0.1:59494/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/ledger";
+    noodle.request.url="http://127.0.0.1:59494"+path;
+tests: |2-
+  test("final_inventory_no_extra_operations:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("final_inventory_no_extra_operations:1",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("late_tick"); expect(a).toEqual(e);});
+  test("final_inventory_no_extra_operations:2",()=>{const a=noodle.response.json()["job_count"]; const e=2; expect(a).toEqual(e);});
+  test("final_inventory_no_extra_operations:3",()=>{const a=noodle.response.json()["job_ids"]; const e=2; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("final_inventory_no_extra_operations:4",()=>{const a=noodle.response.json()["job_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("final_inventory_no_extra_operations:5",()=>{const a=noodle.response.json()["job_ids"]; const e=noodle.run.get("complete_jobs"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("final_inventory_no_extra_operations:6",()=>{const a=noodle.response.json()["effect_count"]; const e=2; expect(a).toEqual(e);});
+  test("final_inventory_no_extra_operations:7",()=>{const a=noodle.response.json()["effect_ids"]; const e=2; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("final_inventory_no_extra_operations:8",()=>{const a=noodle.response.json()["effect_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("final_inventory_no_extra_operations:9",()=>{const a=noodle.response.json()["effect_ids"]; const e=noodle.run.get("complete_effect_ids"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("final_inventory_no_extra_operations:10",()=>{const a=noodle.response.json()["effects"]; const e=2; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("final_inventory_no_extra_operations:11",()=>{const a=noodle.response.json()["effects"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});

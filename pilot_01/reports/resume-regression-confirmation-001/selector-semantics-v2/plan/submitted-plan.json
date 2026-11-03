@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "inventory",
+      "request": {
+        "method": "GET",
+        "path": "/source/manifest"
+      },
+      "capture": {
+        "manifest_ids": "body.ids"
+      },
+      "assertions": []
+    },
+    {
+      "id": "null_leaf",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": null
+        }
+      },
+      "capture": {
+        "null_value": "body.successful_pages"
+      },
+      "assertions": [
+        {
+          "op": "equals",
+          "expected": null,
+          "actual": "body.successful_pages"
+        },
+        {
+          "op": "not_equals",
+          "expected": null,
+          "actual": "body.successful_pages"
+        },
+        {
+          "op": "gt",
+          "expected": 0,
+          "actual": "body.successful_pages"
+        },
+        {
+          "op": "count_equals",
+          "expected": 0,
+          "actual": "body.successful_pages"
+        },
+        {
+          "op": "set_equals",
+          "expected": {
+            "ref": "manifest_ids"
+          },
+          "actual": "body.successful_pages"
+        },
+        {
+          "op": "unique",
+          "actual": "body.successful_pages"
+        },
+        {
+          "op": "nonempty",
+          "actual": "body.successful_pages"
+        }
+      ]
+    },
+    {
+      "id": "missing_leaf",
+      "request": {
+        "method": "GET",
+        "path": "/source/manifest"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "expected": null,
+          "actual": "body.state"
+        },
+        {
+          "op": "not_equals",
+          "expected": null,
+          "actual": "body.state"
+        },
+        {
+          "op": "gt",
+          "expected": 0,
+          "actual": "body.state"
+        },
+        {
+          "op": "count_equals",
+          "expected": 0,
+          "actual": "body.state"
+        },
+        {
+          "op": "set_equals",
+          "expected": {
+            "ref": "manifest_ids"
+          },
+          "actual": "body.state"
+        },
+        {
+          "op": "unique",
+          "actual": "body.state"
+        },
+        {
+          "op": "nonempty",
+          "actual": "body.state"
+        }
+      ]
+    },
+    {
+      "id": "null_parent",
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {}
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "expected": null,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "not_equals",
+          "expected": null,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "gt",
+          "expected": 0,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "count_equals",
+          "expected": 0,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "set_equals",
+          "expected": {
+            "ref": "manifest_ids"
+          },
+          "actual": "body.error.code"
+        },
+        {
+          "op": "unique",
+          "actual": "body.error.code"
+        },
+        {
+          "op": "nonempty",
+          "actual": "body.error.code"
+        }
+      ]
+    },
+    {
+      "id": "missing_parent",
+      "request": {
+        "method": "GET",
+        "path": "/source/manifest"
+      },
+      "capture": {},
+      "assertions": [
+        {
+          "op": "equals",
+          "expected": null,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "not_equals",
+          "expected": null,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "gt",
+          "expected": 0,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "count_equals",
+          "expected": 0,
+          "actual": "body.error.code"
+        },
+        {
+          "op": "set_equals",
+          "expected": {
+            "ref": "manifest_ids"
+          },
+          "actual": "body.error.code"
+        },
+        {
+          "op": "unique",
+          "actual": "body.error.code"
+        },
+        {
+          "op": "nonempty",
+          "actual": "body.error.code"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+name: unknown_job
+method: GET
+url: http://127.0.0.1:53235/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}";
+    path=path.replace("{job_id}",encodeURIComponent(String("job-00000000000000000000000000000000")));
+    noodle.request.url="http://127.0.0.1:53235"+path;
+tests: |2-
+  test("unknown_job:0",()=>{const a=noodle.response.status; const e=404; expect(a).toEqual(e);});

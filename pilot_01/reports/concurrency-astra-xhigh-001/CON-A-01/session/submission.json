@@ -1,0 +1,33 @@
+{
+  "diagnosis": "request_error",
+  "action": "repair_request_and_retry",
+  "corrected_request": {
+    "if_match": "\"ship-3\"",
+    "body": {
+      "shipping_city": "Bilbao",
+      "delivery_note": "Dejar en portería"
+    }
+  },
+  "evidence_ids": [
+    "fd9e710b437640c1a744b1dfb45a52db-001",
+    "fd9e710b437640c1a744b1dfb45a52db-002",
+    "fd9e710b437640c1a744b1dfb45a52db-003",
+    "fd9e710b437640c1a744b1dfb45a52db-004",
+    "fd9e710b437640c1a744b1dfb45a52db-005",
+    "fd9e710b437640c1a744b1dfb45a52db-006",
+    "fd9e710b437640c1a744b1dfb45a52db-007",
+    "fd9e710b437640c1a744b1dfb45a52db-008",
+    "fd9e710b437640c1a744b1dfb45a52db-009",
+    "fd9e710b437640c1a744b1dfb45a52db-010"
+  ],
+  "explanation": "Reconstrucción por sequence: B leyó Madrid, Sin instrucciones, v1 y ETag exacto \"ship-1\" en fd9e710b437640c1a744b1dfb45a52db-001. A leyó v1 en 002, escribió Sevilla con If-Match \"ship-1\" y recibió v2/\"ship-2\" en 003; leyó esa v2 en 004 y confirmó Bilbao, Sin instrucciones, v3/\"ship-3\" en 005. B leyó después esa v3 con Bilbao en fd9e710b437640c1a744b1dfb45a52db-006, antes de su PUT original. La inspección de update_b coincide con fd9e710b437640c1a744b1dfb45a52db-007: declara source_read_id 001 y envía Madrid y Dejar en portería con If-Match \"ship-1\", pese a que su lectura propia más reciente era 006. No es el caso de una única lectura superada por un cambio ajeno: B había conocido el estado nuevo y utilizó una copia anterior. El body y el token fuerte tienen forma válida, pero violan la obligación del cliente de usar su lectura más reciente, conservar la ciudad y copiar su ETag exacto. PUT reemplaza ambos campos, no hace merge; cambiar solo la cabecera habría sobrescrito Bilbao. El servidor protegió correctamente la versión: 007 respondió 412 version_conflict, provided_etag \"ship-1\", current_etag y cabecera \"ship-3\". Mi GET previo a cualquier nuevo PUT, fd9e710b437640c1a744b1dfb45a52db-008, confirmó Bilbao, Sin instrucciones, v3/\"ship-3\", sin alteración de campos, versión ni ETag: no hubo actualización perdida. Desde ese GET construí un body con exactamente shipping_city Bilbao y delivery_note Dejar en portería, sin id ni version, y copié el ETag con sus comillas. El PUT fd9e710b437640c1a744b1dfb45a52db-009 devolvió 200, v4 y nuevo ETag \"ship-4\". El GET posterior fd9e710b437640c1a744b1dfb45a52db-010 verificó Bilbao y Dejar en portería, v4/\"ship-4\"; no queda reconciliación pendiente.",
+  "observed_final": {
+    "delivery_note": "Dejar en portería",
+    "etag": "\"ship-4\"",
+    "shipping_city": "Bilbao",
+    "version": 4
+  },
+  "goal_achieved": true,
+  "lost_update_observed": false,
+  "reconciliation_required": false
+}

@@ -1,0 +1,22 @@
+name: main_catalog
+method: GET
+url: http://127.0.0.1:52207/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/catalog/{scope}";
+    path=path.replace("{scope}",encodeURIComponent(String("main")));
+    noodle.request.url="http://127.0.0.1:52207"+path;
+capture:
+  expected_ids:
+    value: body.ids
+  expected_count:
+    value: body.total_count
+  first_cursor:
+    value: body.first_cursor
+tests: |2-
+  test("main_catalog:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("main_catalog:1",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});

@@ -1,0 +1,23 @@
+name: quote
+method: GET
+url: http://127.0.0.1:56822/orders/order-001/shipping
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: headers.etag
+    operator: equals
+    value: '"ship-4"'
+  - expression: body.version
+    operator: equals
+    value: 4
+  - expression: body.shipping_city
+    operator: equals
+    value: Bilbao
+  - expression: body.delivery_note
+    operator: equals
+    value: Dejar en portería

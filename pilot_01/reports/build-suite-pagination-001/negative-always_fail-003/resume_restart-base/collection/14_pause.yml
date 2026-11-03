@@ -1,0 +1,23 @@
+name: pause
+method: POST
+url: http://127.0.0.1:63223/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("resumed_job"))));
+    noodle.request.url="http://127.0.0.1:63223"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("pause:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("pause:1",()=>{const a=noodle.response.json()["state"]; const e="paused"; expect(a).toEqual(e);});
+  test("pause:2",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(a.length).toBeGreaterThan(0);});
+  test("pause:3",()=>{const a=noodle.response.json()["error"]["code"]; const e="quota_exhausted"; expect(a).toEqual(e);});
+  test("pause:4",()=>{const a=noodle.response.json()["error"]["upstream_status"]; const e=429; expect(a).toEqual(e);});

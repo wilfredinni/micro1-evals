@@ -1,0 +1,17 @@
+name: queued_result
+method: GET
+url: http://127.0.0.1:52728/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/result";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job"))));
+    noodle.request.url="http://127.0.0.1:52728"+path;
+tests: |2-
+  test("queued_result:0",()=>{const a=noodle.response.status; const e=202; expect(a).toEqual(e);});
+  test("queued_result:1",()=>{const a=noodle.response.json()["artifact"]; const e=null; expect(a).toEqual(e);});
+  test("queued_result:2",()=>{const a=noodle.response.json()["effect_ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("queued_result:3",()=>{const a=noodle.response.json()["effect_count"]; const e=0; expect(a).toEqual(e);});

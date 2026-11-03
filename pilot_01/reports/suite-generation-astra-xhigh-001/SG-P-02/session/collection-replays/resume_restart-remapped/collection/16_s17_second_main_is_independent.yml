@@ -1,0 +1,29 @@
+name: s17_second_main_is_independent
+method: POST
+url: http://127.0.0.1:58173/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports";
+    noodle.request.url="http://127.0.0.1:58173"+path;
+    noodle.request.body.setJson({"scope":"main"});
+capture:
+  c_other_main_job:
+    value: body.id
+tests: |2-
+  test("s17_second_main_is_independent:0",()=>{const a=noodle.response.status; const e=201; expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:1",()=>{const a=noodle.response.json()["scope"]; const e="main"; expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:2",()=>{const a=noodle.response.json()["state"]; const e="ready"; expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:3",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("c_empty_ids"); expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:4",()=>{const a=noodle.response.json()["imported_count"]; const e=0; expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:5",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:6",()=>{const a=noodle.response.json()["requests"]; const e=noodle.run.get("c_empty_ids"); expect(a).toEqual(e);});
+  test("s17_second_main_is_independent:7",()=>{const a=noodle.response.json()["id"]; const e=noodle.run.get("c_main_job"); expect(a).not.toEqual(e);});
+  test("s17_second_main_is_independent:8",()=>{const a=noodle.response.json()["id"]; const e=noodle.run.get("c_empty_job"); expect(a).not.toEqual(e);});

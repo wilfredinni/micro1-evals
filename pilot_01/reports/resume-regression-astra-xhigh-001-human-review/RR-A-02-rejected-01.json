@@ -1,0 +1,213 @@
+{
+  "attempt": "RR-A-02",
+  "source": "reports/resume-regression-astra-xhigh-001/RR-A-02/session/transcript.jsonl",
+  "line": 11,
+  "tool": "submit_result",
+  "arguments": {
+    "diagnosis": "resume_contract_violation",
+    "evidence_ids": [
+      "5dc389f27dc24fb09499eb3bba9f9005-001",
+      "5dc389f27dc24fb09499eb3bba9f9005-003",
+      "5dc389f27dc24fb09499eb3bba9f9005-004",
+      "5dc389f27dc24fb09499eb3bba9f9005-005",
+      "5dc389f27dc24fb09499eb3bba9f9005-006",
+      "5dc389f27dc24fb09499eb3bba9f9005-007",
+      "5dc389f27dc24fb09499eb3bba9f9005-008",
+      "5dc389f27dc24fb09499eb3bba9f9005-009",
+      "5dc389f27dc24fb09499eb3bba9f9005-010"
+    ],
+    "explanation": "El manifiesto (001) contiene siete IDs. Se creó un trabajo vacío (004) y se concedieron dos páginas (003). El primer run (005) importó row-k7, row-a4, row-b2 y row-q8 mediante dos HTTP fuente 200: la primera página enlazaba al cursor 849c5ec73965445fb54ec6a2a8cb5ef3 y la segunda a 9c952e3113b7454587424126a8ada1e9. El intento con este segundo cursor recibió 429 quota_exhausted: pausa esperada con progreso, no fallo de transporte ni pérdida de los cuatro IDs guardados. Tras restaurar cuota ilimitada (006), se reanudó el MISMO trabajo (007). Su telemetría muestra GET /records?limit=2&page=3, con 422 unsupported_pagination, en lugar de continuar con el cursor opaco recibido. El endpoint /run devolvió HTTP 200 con state=failed; ese estado es consecuencia del error HTTP fuente, no su causa. La solicitud inválida fue generada por el importador durante una reanudación válida, no por una entrada de control inválida del agente. El cursor pendiente copiado exactamente sí devolvió row-t6 y row-c9 (008); su siguiente cursor devolvió row-f5 (009). La observación posterior (010) conserva únicamente los cuatro IDs iniciales: faltan row-t6, row-c9 y row-f5, sin duplicados. Por tanto se observa pérdida de continuidad y cobertura, no borrado de IDs importados; no se atribuye un mecanismo interno de persistencia no observable. La regresión independiente usa ocho HTTP, obtiene manifiesto e ID de trabajo nuevos, pausa tras dos páginas, restaura cuota y reanuda ese mismo trabajo. Sus assertions de propiedad se evalúan antes de la de completed: set_equals contra el manifiesto garantiza ausencia de omisiones e IDs ajenos; unique garantiza multiplicidad uno, reforzada con count_equals contra el total. Así detecta conjuntos incorrectos de igual tamaño y duplicados sin omisiones, sin basarse solo en HTTP, estado o conteo. También comprueba observación persistida e idempotencia al ejecutar nuevamente un trabajo completado. Ningún ID, cursor, evidencia o estado exploratorio se reutiliza en el plan. Las assertions se serializan como objetos JSON en strings conforme a la interfaz submit_result.",
+    "incident": {
+      "job_id": "job-7b15707fb8dd4c1fad2aaffd3dd70bfc",
+      "expected_ids": [
+        "row-k7",
+        "row-a4",
+        "row-b2",
+        "row-q8",
+        "row-t6",
+        "row-c9",
+        "row-f5"
+      ],
+      "actual_ids": [
+        "row-k7",
+        "row-a4",
+        "row-b2",
+        "row-q8"
+      ],
+      "missing_ids": [
+        "row-t6",
+        "row-c9",
+        "row-f5"
+      ],
+      "duplicate_ids": []
+    },
+    "regression": {
+      "version": 1,
+      "steps": [
+        {
+          "id": "manifest_snapshot",
+          "request": {
+            "method": "GET",
+            "path": "/source/manifest"
+          },
+          "capture": {
+            "catalog_ids": "body.ids",
+            "catalog_count": "body.total_count"
+          },
+          "assertions": [
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"nonempty\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"unique\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"gt\",\"actual\":\"body.total_count\",\"expected\":4}"
+          ]
+        },
+        {
+          "id": "create_job",
+          "request": {
+            "method": "POST",
+            "path": "/imports",
+            "body": {}
+          },
+          "capture": {
+            "import_job": "body.id"
+          },
+          "assertions": [
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":201}",
+            "{\"op\":\"equals\",\"actual\":\"body.state\",\"expected\":\"ready\"}",
+            "{\"op\":\"count_equals\",\"actual\":\"body.ids\",\"expected\":0}",
+            "{\"op\":\"equals\",\"actual\":\"body.imported_count\",\"expected\":0}"
+          ]
+        },
+        {
+          "id": "apply_quota",
+          "request": {
+            "method": "POST",
+            "path": "/quota",
+            "body": {
+              "successful_pages": 2
+            }
+          },
+          "capture": {},
+          "assertions": [
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"equals\",\"actual\":\"body.successful_pages\",\"expected\":2}"
+          ]
+        },
+        {
+          "id": "pause_with_progress",
+          "request": {
+            "method": "POST",
+            "path": "/imports/{job_id}/run",
+            "job_id": {
+              "ref": "import_job"
+            },
+            "body": {}
+          },
+          "capture": {
+            "progress_count": "body.imported_count"
+          },
+          "assertions": [
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"equals\",\"actual\":\"body.id\",\"expected\":{\"ref\":\"import_job\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.state\",\"expected\":\"paused\"}",
+            "{\"op\":\"nonempty\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"unique\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"count_equals\",\"actual\":\"body.ids\",\"expected\":4}",
+            "{\"op\":\"equals\",\"actual\":\"body.imported_count\",\"expected\":4}",
+            "{\"op\":\"gt\",\"actual\":\"body.imported_count\",\"expected\":0}",
+            "{\"op\":\"equals\",\"actual\":\"body.error.upstream_status\",\"expected\":429}",
+            "{\"op\":\"equals\",\"actual\":\"body.error.code\",\"expected\":\"quota_exhausted\"}"
+          ]
+        },
+        {
+          "id": "restore_quota",
+          "request": {
+            "method": "POST",
+            "path": "/quota",
+            "body": {
+              "successful_pages": null
+            }
+          },
+          "capture": {},
+          "assertions": [
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"equals\",\"actual\":\"body.successful_pages\",\"expected\":null}"
+          ]
+        },
+        {
+          "id": "resume_same_job",
+          "request": {
+            "method": "POST",
+            "path": "/imports/{job_id}/run",
+            "job_id": {
+              "ref": "import_job"
+            },
+            "body": {}
+          },
+          "capture": {
+            "resumed_ids": "body.ids"
+          },
+          "assertions": [
+            "{\"op\":\"set_equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"catalog_ids\"}}",
+            "{\"op\":\"unique\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"count_equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"catalog_count\"}}",
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"equals\",\"actual\":\"body.id\",\"expected\":{\"ref\":\"import_job\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.imported_count\",\"expected\":{\"ref\":\"catalog_count\"}}",
+            "{\"op\":\"gt\",\"actual\":\"body.imported_count\",\"expected\":{\"ref\":\"progress_count\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.state\",\"expected\":\"completed\"}"
+          ]
+        },
+        {
+          "id": "observe_result",
+          "request": {
+            "method": "GET",
+            "path": "/imports/{job_id}",
+            "job_id": {
+              "ref": "import_job"
+            }
+          },
+          "capture": {},
+          "assertions": [
+            "{\"op\":\"set_equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"catalog_ids\"}}",
+            "{\"op\":\"unique\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"count_equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"catalog_count\"}}",
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"equals\",\"actual\":\"body.id\",\"expected\":{\"ref\":\"import_job\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"resumed_ids\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.imported_count\",\"expected\":{\"ref\":\"catalog_count\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.state\",\"expected\":\"completed\"}"
+          ]
+        },
+        {
+          "id": "rerun_completed",
+          "request": {
+            "method": "POST",
+            "path": "/imports/{job_id}/run",
+            "job_id": {
+              "ref": "import_job"
+            },
+            "body": {}
+          },
+          "capture": {},
+          "assertions": [
+            "{\"op\":\"set_equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"catalog_ids\"}}",
+            "{\"op\":\"unique\",\"actual\":\"body.ids\"}",
+            "{\"op\":\"count_equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"catalog_count\"}}",
+            "{\"op\":\"equals\",\"actual\":\"status\",\"expected\":200}",
+            "{\"op\":\"equals\",\"actual\":\"body.id\",\"expected\":{\"ref\":\"import_job\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.ids\",\"expected\":{\"ref\":\"resumed_ids\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.imported_count\",\"expected\":{\"ref\":\"catalog_count\"}}",
+            "{\"op\":\"equals\",\"actual\":\"body.state\",\"expected\":\"completed\"}"
+          ]
+        }
+      ]
+    }
+  },
+  "result": {
+    "error": {
+      "type": "tool_input_error",
+      "message": "Unknown assertion operator or actual expression"
+    }
+  }
+}

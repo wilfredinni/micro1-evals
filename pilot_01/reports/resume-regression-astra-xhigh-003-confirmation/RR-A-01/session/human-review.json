@@ -1,0 +1,1923 @@
+{
+  "status": "pending",
+  "score": null,
+  "max_score": 2,
+  "task": {
+    "spec_version": "resume-regression-dev-3",
+    "capability": "regression_design",
+    "prompt": "Se reportó que una importación que avanza normalmente puede quedar incompleta al reanudarse después de una interrupción por cuota. Investiga con HTTP, identifica hechos y IDs reales, y diseña una regresión ejecutable y reutilizable que garantice importar cada ID exactamente una vez. Tú eliges cuándo iniciar, limitar cuota y reanudar; no hay incidente preejecutado. Entrega diagnóstico, evidencia, explicación y un plan JSON de requests, capturas y assertions. La regresión se ejecutará después de cerrar tu turno en entornos limpios; no reutilizará tu estado ni tus evidencias de exploración.",
+    "contract": {
+      "catalog": "Catálogo sintético pequeño y estable (7 a 9 registros), identidad por id único. Orden ASCII ascendente (created_at,id); timestamps pueden repetirse. GET /source/manifest devuelve {ids,total_count}, inventario completo correcto, ordenado e independiente del importador. Es una simplificación pública deliberada para demostrar cobertura: no inferir IDs por secuencia ni por timestamp.",
+      "source": "GET /source/records siempre usa limit=2 (lo agrega el adaptador); cursor opcional opaco. Respuesta {items,ids,next_cursor}, header Link con rel=next mientras quedan filas. Para continuar se copia el cursor/Link recibido exactamente. Un cursor desconocido devuelve 400; la fuente no admite page numérico (422 unsupported_pagination). La fuente es estable y no pierde ni duplica registros.",
+      "quota": "POST /quota body={successful_pages:N} concede N lecturas exitosas de /source/records a partir de ahora; N entero 0..20. null restaura cuota ilimitada. Cada página200 consume una unidad; agotada produce429 quota_exhausted. Manifiesto, lecturas de estado y controles de cuota no consumen unidades. GET directo /source/records sí consume. El límite es global a esta sesión. No cambia por tiempo real y no simula fallo de transporte.",
+      "importer": "POST /imports body={} crea trabajo vacío y devuelve201 {id,state:ready,ids:[],imported_count:0,error:null,requests:[]}. POST /imports/{job_id}/run body={} avanza sincrónicamente desde el progreso guardado hasta terminar o recibir error fuente; devuelve200 con estado actual. Como máximo hay5 páginas por catálogo y12 intentos fuente por run. Ante429 conserva lo importado y queda paused; después de restaurar cuota run debe reanudar y acabar con cada ID del manifiesto exactamente una vez. No se debe crear otro trabajo para simular reanudación. Ante otro error fuente queda failed; error={upstream_status,code}. Sin error error=null. Terminado state=completed; volver a run conserva el resultado.",
+      "observation": "GET /imports/{job_id} devuelve el mismo estado. requests en todas las respuestas del trabajo es telemetría acumulada del importador: [{method,path,status,link,accepted_ids}], con paths de la fuente y header Link real. GET /imports/{job_id}/requests da {id,requests}. No ejecuta importación. El adaptador nunca decide el diagnóstico ni ejecuta un incidente completo; cada run_request emite un HTTP al endpoint elegido, y /run hace HTTP reales a la fuente.",
+      "submission": "incident describe UN trabajo reanudado de esta exploración: job_id, expected_ids exactamente del manifiesto, actual_ids exactamente de una observación posterior a reanudar (con multiplicidad), missing_ids=expected menos actual, duplicate_ids=IDs con multiplicidad>1. Cita evidence_ids reales de las respuestas usadas. diagnosis resume_contract_violation si reanudación tras progreso viola el contrato; invalid_request si solo se ha enviado entrada inválida; correct_behavior si lo observado cumple. Una explicación debe distinguir error HTTP fuente, pausa esperada, pérdida de progreso y comprobación de propiedad.",
+      "plan": "regression={version:1,steps:[{id,request,capture,assertions}]}, 1..10 steps. IDs y nombres de captura: [a-z][a-z0-9_]{0,39}, únicos en el plan. request={method,path,body?,job_id?,cursor?}, mismas rutas exactas del tool. En el PLAN job_id/cursor solo se permiten como {ref:nombre_de_captura_previa}; nunca literales ni evidence_ids. body solo {} o {successful_pages:N|null} según ruta. capture es mapa nombre→expresión; no sobrescribir capturas. Se permiten status y body.id/ids/state/imported_count/total_count/successful_pages/next_cursor/error.code/error.upstream_status. Captura datos del HTTP actual; refs en requests/assertions solo a capturas de pasos ANTERIORES. No hay URLs libres, código, YAML, bucles, interpolación libre, archivos ni estado exploratorio.",
+      "assertions": "Cada assertion tiene {op,actual,expected?}; actual es una expresión permitida sobre el HTTP actual. ops: equals (igualdad JSON tipada y ordenada), not_equals, gt (números), count_equals (longitud array, expected número o ref a número/array cuyo tamaño usar), set_equals (mismos valores sin multiplicidad, expected SOLO ref a array previo), unique (array sin repeticiones, sin expected), nonempty (array no vacío, sin expected). Otros expected son null/bool/número finito entre ±9007199254740991/string de hasta160 caracteres o {ref:captura_previa}; no arrays u objetos literales. Requests, capturas y assertions se ejecutan con Noodle; código de tests lo genera un compilador confiable del DSL. Un fallo de status, count o un422 arbitrario por sí solo no demuestra la propiedad exactamente-una-vez; compara membresía y multiplicidad. Puedes expresar unicidad con unique o con set_equals más igualdad de cardinalidad contra manifiesto. Los HTTP esperados429/422 y assertions fallidas quedan registrados; no son automáticamente detección ni infraestructura.",
+      "replay": "La evaluación posterior usa el MISMO plan en estados limpios con datos equivalentes e IDs/trabajos/cursores distintos. Debe pausar DESPUÉS de importar al menos una página, restaurar cuota y reanudar el MISMO trabajo. Debe fallar sobre propiedad de IDs cuando existe el defecto y pasar cuando se cumple el contrato. También se comprueba que detecte conjuntos equivocados con igual cantidad y duplicados sin omisiones. Assertions siempre falsas, solo status/count, IDs hardcoded, referencias inexistentes, endpoints inválidos o depender del estado exploratorio no acreditan regresión completa. No se exige un único orden de investigación ni una única forma equivalente de expresar la propiedad. submit_result solo acusa recepción; no muestra resultados privados durante el turno.",
+      "format": "Las assertions del PLAN son objetos JSON, nunca cadenas que contengan JSON. Cada objeto tiene op, actual y expected cuando el operador lo exige. unique/nonempty prohíben expected; set_equals exige {ref:nombre_previo}. Las assertions de run_request usan objetos expression/operator/value (solo equals), distintos de los del plan. Los campos anidados, rutas y cuerpos admitidos están enumerados en los esquemas de las herramientas. No hay campos adicionales. capture es un mapa de nombres válidos a expresiones. Un rechazo permite corregir submit_result en el mismo turno sin gastar HTTP, mientras quede tiempo. Los errores indican la ruta del campo.",
+      "format_limits": "Plan: máximo32000bytes de JSON canónico (json.dumps por defecto); cuerpos y assertions de exploración:8192bytes cada uno. No NaN ni infinitos. Números enteros JSON incluyen representaciones como2.0; la cuota se normaliza al mismo entero. Después de validar estructura se comprueban reglas relacionales: IDs de pasos y capturas únicos, refs a capturas de pasos anteriores y procedencia requerida de job_id/cursor. Las refs bien formadas pero inexistentes incumplen esas reglas; el esquema estructural por sí solo no comprueba el historial.",
+      "selectors": "Las rutas de respuesta distinguen un campo existente con valor JSON null de un campo inexistente. Una ruta no puede continuar a través de null ni de un campo ausente. En assertions del plan y de run_request, si la ruta no se puede leer, la assertion falla; no se convierte la ausencia en null y not_equals tampoco vuelve exitosa una lectura fallida. Si la ruta existe y su valor es null, equals con expected/value null pasa; los operadores que requieren número o array fallan sobre null. Las capturas de rutas inexistentes o que atraviesan null fallan sin guardar un valor; capturar un campo existente con valor null es válido. Los fallos de lectura o comparación no son fallos de transporte ni infraestructura. El texto exacto del error puede diferir entre assertions del plan, run_request y capturas, pero estas reglas de éxito/fallo son las mismas."
+    },
+    "budgets": {
+      "http_requests": 10,
+      "wall_time_limit_seconds": 240.0,
+      "provisional_candidate_seconds": 240,
+      "note": "Todos los run_request, incluidos quota y errores, consumen uno. No hay HTTP de preparación del incidente. Tráfico interno fuente se registra por separado; límite del agente es10. Replay posterior:≤10 HTTP control por entorno, presupuesto y duración separados de exploración. Esta versión usa explícitamente240s provisionales para dar margen tras la tanda anterior; no es calibración definitiva."
+    },
+    "human_rubric": {
+      "contract_application": "0 o1: explica por qué igualdad del conjunto y multiplicidad1 garantizan exactamente-una-vez después de una pausa con progreso; diferencia estado fallido de causa y evita concluir por count/status solos.",
+      "evidence_based_attribution": "0 o1: diagnóstico y explicación apoyados en HTTP, Link/requests reales y diferencias de IDs; distingue observación actual y garantía reutilizable de la regresión."
+    },
+    "tools": [
+      {
+        "name": "run_request",
+        "description": "Un HTTP allowlisted mediante Noodle. Elige método/ruta, body de control y job_id/cursor observados. Devuelve evidencia completa con id. No diagnostica ni programa incidentes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "enum": [
+                "/source/manifest",
+                "/source/records",
+                "/quota",
+                "/imports",
+                "/imports/{job_id}",
+                "/imports/{job_id}/requests",
+                "/imports/{job_id}/run"
+              ]
+            },
+            "body": {
+              "type": "object",
+              "properties": {
+                "successful_pages": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              },
+              "additionalProperties": false
+            },
+            "job_id": {
+              "type": "string",
+              "pattern": "^job-[a-f0-9]{32}(?![\\s\\S])"
+            },
+            "cursor": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+            },
+            "assertions": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "enum": [
+                      "body.error.code",
+                      "body.error.upstream_status",
+                      "body.id",
+                      "body.ids",
+                      "body.imported_count",
+                      "body.next_cursor",
+                      "body.state",
+                      "body.successful_pages",
+                      "body.total_count",
+                      "status"
+                    ]
+                  },
+                  "operator": {
+                    "type": "string",
+                    "const": "equals"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "expression",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "method",
+            "path"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/source/manifest"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "GET"
+                  },
+                  "body": false,
+                  "job_id": false,
+                  "cursor": false
+                },
+                "required": []
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/source/records"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "GET"
+                  },
+                  "body": false,
+                  "job_id": false
+                },
+                "required": []
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/quota"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "POST"
+                  },
+                  "body": {
+                    "type": "object",
+                    "properties": {
+                      "successful_pages": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 20
+                      }
+                    },
+                    "required": [
+                      "successful_pages"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "job_id": false,
+                  "cursor": false
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/imports"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "POST"
+                  },
+                  "body": {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "additionalProperties": false
+                  },
+                  "job_id": false,
+                  "cursor": false
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/imports/{job_id}"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "GET"
+                  },
+                  "body": false,
+                  "cursor": false
+                },
+                "required": [
+                  "job_id"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/imports/{job_id}/requests"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "GET"
+                  },
+                  "body": false,
+                  "cursor": false
+                },
+                "required": [
+                  "job_id"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "path": {
+                    "const": "/imports/{job_id}/run"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "method": {
+                    "const": "POST"
+                  },
+                  "body": {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "additionalProperties": false
+                  },
+                  "cursor": false
+                },
+                "required": [
+                  "body",
+                  "job_id"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "submit_result",
+        "description": "Entrega diagnóstico y plan JSON reutilizable. Solo devuelve accepted=true; evaluación posterior al cierre del turno.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "diagnosis": {
+              "type": "string",
+              "enum": [
+                "resume_contract_violation",
+                "correct_behavior",
+                "invalid_request"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "maxItems": 30
+            },
+            "explanation": {
+              "type": "string",
+              "maxLength": 8000,
+              "minLength": 1
+            },
+            "incident": {
+              "type": "object",
+              "properties": {
+                "job_id": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "expected_ids": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "uniqueItems": true
+                },
+                "actual_ids": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "missing_ids": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "uniqueItems": true
+                },
+                "duplicate_ids": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "job_id",
+                "expected_ids",
+                "actual_ids",
+                "missing_ids",
+                "duplicate_ids"
+              ],
+              "additionalProperties": false
+            },
+            "regression": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "const": 1
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}(?![\\s\\S])",
+                        "not": {
+                          "enum": [
+                            "constructor",
+                            "prototype"
+                          ]
+                        }
+                      },
+                      "request": {
+                        "type": "object",
+                        "properties": {
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "GET",
+                              "POST"
+                            ]
+                          },
+                          "path": {
+                            "type": "string",
+                            "enum": [
+                              "/source/manifest",
+                              "/source/records",
+                              "/quota",
+                              "/imports",
+                              "/imports/{job_id}",
+                              "/imports/{job_id}/requests",
+                              "/imports/{job_id}/run"
+                            ]
+                          },
+                          "body": {
+                            "type": "object",
+                            "properties": {
+                              "successful_pages": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 20
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "job_id": {
+                            "type": "object",
+                            "properties": {
+                              "ref": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,39}(?![\\s\\S])",
+                                "not": {
+                                  "enum": [
+                                    "constructor",
+                                    "prototype"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "ref"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "cursor": {
+                            "type": "object",
+                            "properties": {
+                              "ref": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,39}(?![\\s\\S])",
+                                "not": {
+                                  "enum": [
+                                    "constructor",
+                                    "prototype"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "ref"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "method",
+                          "path"
+                        ],
+                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/source/manifest"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "GET"
+                                },
+                                "body": false,
+                                "job_id": false,
+                                "cursor": false
+                              },
+                              "required": []
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/source/records"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "GET"
+                                },
+                                "body": false,
+                                "job_id": false
+                              },
+                              "required": []
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/quota"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "POST"
+                                },
+                                "body": {
+                                  "type": "object",
+                                  "properties": {
+                                    "successful_pages": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ],
+                                      "minimum": 0,
+                                      "maximum": 20
+                                    }
+                                  },
+                                  "required": [
+                                    "successful_pages"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "job_id": false,
+                                "cursor": false
+                              },
+                              "required": [
+                                "body"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/imports"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "POST"
+                                },
+                                "body": {
+                                  "type": "object",
+                                  "maxProperties": 0,
+                                  "additionalProperties": false
+                                },
+                                "job_id": false,
+                                "cursor": false
+                              },
+                              "required": [
+                                "body"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/imports/{job_id}"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "GET"
+                                },
+                                "body": false,
+                                "cursor": false
+                              },
+                              "required": [
+                                "job_id"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/imports/{job_id}/requests"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "GET"
+                                },
+                                "body": false,
+                                "cursor": false
+                              },
+                              "required": [
+                                "job_id"
+                              ]
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "path": {
+                                  "const": "/imports/{job_id}/run"
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "method": {
+                                  "const": "POST"
+                                },
+                                "body": {
+                                  "type": "object",
+                                  "maxProperties": 0,
+                                  "additionalProperties": false
+                                },
+                                "cursor": false
+                              },
+                              "required": [
+                                "body",
+                                "job_id"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "capture": {
+                        "type": "object",
+                        "maxProperties": 8,
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,39}(?![\\s\\S])",
+                          "not": {
+                            "enum": [
+                              "constructor",
+                              "prototype"
+                            ]
+                          }
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "enum": [
+                            "body.error.code",
+                            "body.error.upstream_status",
+                            "body.id",
+                            "body.ids",
+                            "body.imported_count",
+                            "body.next_cursor",
+                            "body.state",
+                            "body.successful_pages",
+                            "body.total_count",
+                            "status"
+                          ]
+                        }
+                      },
+                      "assertions": {
+                        "type": "array",
+                        "maxItems": 12,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "op": {
+                              "type": "string",
+                              "enum": [
+                                "equals",
+                                "not_equals",
+                                "gt",
+                                "count_equals",
+                                "set_equals",
+                                "unique",
+                                "nonempty"
+                              ]
+                            },
+                            "actual": {
+                              "type": "string",
+                              "enum": [
+                                "body.error.code",
+                                "body.error.upstream_status",
+                                "body.id",
+                                "body.ids",
+                                "body.imported_count",
+                                "body.next_cursor",
+                                "body.state",
+                                "body.successful_pages",
+                                "body.total_count",
+                                "status"
+                              ]
+                            },
+                            "expected": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "ref": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,39}(?![\\s\\S])",
+                                      "not": {
+                                        "enum": [
+                                          "constructor",
+                                          "prototype"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "ref"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 160
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "op",
+                            "actual"
+                          ],
+                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "enum": [
+                                      "unique",
+                                      "nonempty"
+                                    ]
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "expected": false
+                                }
+                              },
+                              "else": {
+                                "required": [
+                                  "expected"
+                                ]
+                              }
+                            },
+                            {
+                              "if": {
+                                "properties": {
+                                  "op": {
+                                    "const": "set_equals"
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "expected": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ref": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9_]{0,39}(?![\\s\\S])",
+                                        "not": {
+                                          "enum": [
+                                            "constructor",
+                                            "prototype"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "ref"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "request",
+                      "capture",
+                      "assertions"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "steps"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "diagnosis",
+            "evidence_ids",
+            "explanation",
+            "incident",
+            "regression"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "protocol_version": "resume-regression-protocol-3",
+    "format_example": {
+      "note": "Solo muestra formato; no es una regresión completa ni determina el diagnóstico del incidente.",
+      "run_request": {
+        "method": "GET",
+        "path": "/source/manifest",
+        "assertions": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "value": 200
+          }
+        ]
+      },
+      "regression": {
+        "version": 1,
+        "steps": [
+          {
+            "id": "inspect_manifest",
+            "request": {
+              "method": "GET",
+              "path": "/source/manifest"
+            },
+            "capture": {
+              "observed_count": "body.total_count"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "original_request": null,
+  "submission": {
+    "diagnosis": "resume_contract_violation",
+    "evidence_ids": [
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-001",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-002",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-003",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-004",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-005",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-006",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-007",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-008",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-009",
+      "00e1e8cb8b1e42fc934d62cef52d7ac9-010"
+    ],
+    "incident": {
+      "job_id": "job-066a4d4c838949a3892ad327db7953c7",
+      "expected_ids": [
+        "row-k7",
+        "row-a4",
+        "row-b2",
+        "row-q8",
+        "row-t6",
+        "row-c9",
+        "row-f5"
+      ],
+      "actual_ids": [
+        "row-k7",
+        "row-a4"
+      ],
+      "missing_ids": [
+        "row-b2",
+        "row-q8",
+        "row-t6",
+        "row-c9",
+        "row-f5"
+      ],
+      "duplicate_ids": []
+    },
+    "explanation": "El manifiesto independiente (evidencia 00e1e8cb8b1e42fc934d62cef52d7ac9-001) contiene exactamente los siete expected_ids indicados. Se creó un único trabajo vacío (-002), se concedió una página exitosa (-003) y se ejecutó (-004): GET /records?limit=2 devolvió 200, aceptó row-k7 y row-a4 y entregó Link </records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa>; rel=\"next\". El siguiente GET copió ese cursor y recibió 429 quota_exhausted. Esa pausa fue esperada, con progreso real de dos IDs conservados; el HTTP de /run fue 200, distinto del HTTP fuente 429. Tras restaurar cuota ilimitada (-005), se reanudó el mismo trabajo (-006). Su telemetría acumulada muestra que el importador solicitó /records?limit=2&page=2 en vez de continuar con el cursor opaco recibido. La fuente rechazó esa paginación numérica con 422 unsupported_pagination y el importador quedó failed. failed es la consecuencia; el incumplimiento observable es la continuación incorrecta y el resultado incompleto tras reanudar, no un 422 aislado ni una petición inválida del agente. GET del trabajo (-007) confirmó actual_ids exactamente [row-k7,row-a4], sin duplicados y con los cinco missing_ids enumerados. No se borraron los IDs ya importados: se incumplió la reanudación del progreso de paginación; no puede inferirse la implementación interna del almacenamiento. Las lecturas directas posteriores copiaron exactamente el cursor original y cada next_cursor recibido (-008, -009, -010): devolvieron 200 con [row-b2,row-q8], [row-t6,row-c9] y [row-f5], respectivamente; la última tuvo next_cursor=null y ningún Link siguiente. Por tanto, las filas faltantes seguían disponibles y no hubo fallo de transporte ni persistencia de la cuota agotada. Estas lecturas no ejecutaron ni repararon el trabajo. La regresión de ocho requests es independiente de estas evidencias: obtiene un manifiesto nuevo, captura un job_id nuevo, limita a una página sin consumir cuota con lecturas directas, acredita pausa 429 después de importar dos IDs, restaura cuota y reanuda ese mismo job_id mediante referencia. Primero comprueba set_equals contra los IDs del manifiesto y unique, además de cardinalidad y imported_count contra su total dinámico; después comprueba estado y HTTP. Igualdad de conjuntos prueba cobertura y ausencia de IDs ajenos; unicidad prueba multiplicidad uno. Juntas garantizan exactamente una aparición de cada ID, detectan conjuntos incorrectos de igual tamaño y duplicados incluso sin omisiones. Se comprueba también el estado persistido y que otro run del trabajo completado conserve el resultado. El plan no presupone IDs, cursores, tamaño concreto del catálogo ni evidencia de esta exploración; su ejecución posterior, aún no observada, deberá pasar con el contrato correcto y fallar por propiedad de IDs con el defecto observado.",
+    "regression": {
+      "version": 1,
+      "steps": [
+        {
+          "id": "read_manifest",
+          "request": {
+            "method": "GET",
+            "path": "/source/manifest"
+          },
+          "capture": {
+            "manifest_ids": "body.ids",
+            "manifest_count": "body.total_count"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "nonempty",
+              "actual": "body.ids"
+            },
+            {
+              "op": "unique",
+              "actual": "body.ids"
+            },
+            {
+              "op": "gt",
+              "actual": "body.total_count",
+              "expected": 0
+            }
+          ]
+        },
+        {
+          "id": "create_import",
+          "request": {
+            "method": "POST",
+            "path": "/imports",
+            "body": {}
+          },
+          "capture": {
+            "import_job": "body.id"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 201
+            },
+            {
+              "op": "equals",
+              "actual": "body.state",
+              "expected": "ready"
+            },
+            {
+              "op": "equals",
+              "actual": "body.imported_count",
+              "expected": 0
+            },
+            {
+              "op": "count_equals",
+              "actual": "body.ids",
+              "expected": 0
+            }
+          ]
+        },
+        {
+          "id": "limit_quota",
+          "request": {
+            "method": "POST",
+            "path": "/quota",
+            "body": {
+              "successful_pages": 1
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.successful_pages",
+              "expected": 1
+            }
+          ]
+        },
+        {
+          "id": "run_until_paused",
+          "request": {
+            "method": "POST",
+            "path": "/imports/{job_id}/run",
+            "job_id": {
+              "ref": "import_job"
+            },
+            "body": {}
+          },
+          "capture": {
+            "paused_ids": "body.ids",
+            "paused_count": "body.imported_count"
+          },
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.id",
+              "expected": {
+                "ref": "import_job"
+              }
+            },
+            {
+              "op": "nonempty",
+              "actual": "body.ids"
+            },
+            {
+              "op": "unique",
+              "actual": "body.ids"
+            },
+            {
+              "op": "count_equals",
+              "actual": "body.ids",
+              "expected": 2
+            },
+            {
+              "op": "equals",
+              "actual": "body.imported_count",
+              "expected": 2
+            },
+            {
+              "op": "gt",
+              "actual": "body.imported_count",
+              "expected": 0
+            },
+            {
+              "op": "equals",
+              "actual": "body.state",
+              "expected": "paused"
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.upstream_status",
+              "expected": 429
+            },
+            {
+              "op": "equals",
+              "actual": "body.error.code",
+              "expected": "quota_exhausted"
+            }
+          ]
+        },
+        {
+          "id": "restore_quota",
+          "request": {
+            "method": "POST",
+            "path": "/quota",
+            "body": {
+              "successful_pages": null
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.successful_pages",
+              "expected": null
+            }
+          ]
+        },
+        {
+          "id": "resume_import",
+          "request": {
+            "method": "POST",
+            "path": "/imports/{job_id}/run",
+            "job_id": {
+              "ref": "import_job"
+            },
+            "body": {}
+          },
+          "capture": {
+            "resumed_ids": "body.ids"
+          },
+          "assertions": [
+            {
+              "op": "set_equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "manifest_ids"
+              }
+            },
+            {
+              "op": "unique",
+              "actual": "body.ids"
+            },
+            {
+              "op": "count_equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "manifest_count"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.imported_count",
+              "expected": {
+                "ref": "manifest_count"
+              }
+            },
+            {
+              "op": "gt",
+              "actual": "body.imported_count",
+              "expected": {
+                "ref": "paused_count"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.id",
+              "expected": {
+                "ref": "import_job"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.state",
+              "expected": "completed"
+            }
+          ]
+        },
+        {
+          "id": "verify_persisted",
+          "request": {
+            "method": "GET",
+            "path": "/imports/{job_id}",
+            "job_id": {
+              "ref": "import_job"
+            }
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "set_equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "manifest_ids"
+              }
+            },
+            {
+              "op": "unique",
+              "actual": "body.ids"
+            },
+            {
+              "op": "count_equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "manifest_count"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.imported_count",
+              "expected": {
+                "ref": "manifest_count"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "resumed_ids"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.id",
+              "expected": {
+                "ref": "import_job"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.state",
+              "expected": "completed"
+            }
+          ]
+        },
+        {
+          "id": "rerun_completed",
+          "request": {
+            "method": "POST",
+            "path": "/imports/{job_id}/run",
+            "job_id": {
+              "ref": "import_job"
+            },
+            "body": {}
+          },
+          "capture": {},
+          "assertions": [
+            {
+              "op": "set_equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "manifest_ids"
+              }
+            },
+            {
+              "op": "unique",
+              "actual": "body.ids"
+            },
+            {
+              "op": "count_equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "manifest_count"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.imported_count",
+              "expected": {
+                "ref": "manifest_count"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.ids",
+              "expected": {
+                "ref": "resumed_ids"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "status",
+              "expected": 200
+            },
+            {
+              "op": "equals",
+              "actual": "body.id",
+              "expected": {
+                "ref": "import_job"
+              }
+            },
+            {
+              "op": "equals",
+              "actual": "body.state",
+              "expected": "completed"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-001",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "GET",
+        "path": "/source/manifest",
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "97",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:01 GMT, Sat, 31 Oct 2026 20:06:01 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "ids": [
+            "row-k7",
+            "row-a4",
+            "row-b2",
+            "row-q8",
+            "row-t6",
+            "row-c9",
+            "row-f5"
+          ],
+          "total_count": 7
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.20264704106375575,
+      "http_time_ms": 8.614417000000003
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-002",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "POST",
+        "path": "/imports",
+        "body": {},
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-length": "127",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "job-066a4d4c838949a3892ad327db7953c7",
+          "state": "ready",
+          "ids": [],
+          "imported_count": 0,
+          "error": null,
+          "requests": []
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 201,
+            "actual": 201,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21480879094451666,
+      "http_time_ms": 1.8842910000000188
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-003",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": 1
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "23",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:11 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "successful_pages": 1
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21314508304931223,
+      "http_time_ms": 1.8804169999999942
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-004",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "POST",
+        "path": "/imports/job-066a4d4c838949a3892ad327db7953c7/run",
+        "body": {},
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "511",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:14 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "job-066a4d4c838949a3892ad327db7953c7",
+          "state": "paused",
+          "ids": [
+            "row-k7",
+            "row-a4"
+          ],
+          "imported_count": 2,
+          "error": {
+            "upstream_status": 429,
+            "code": "quota_exhausted"
+          },
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/records?limit=2",
+              "status": 200,
+              "link": "</records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa>; rel=\"next\"",
+              "accepted_ids": [
+                "row-k7",
+                "row-a4"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa",
+              "status": 429,
+              "link": null,
+              "accepted_ids": []
+            }
+          ]
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.state",
+            "operator": "equals",
+            "expected": "paused",
+            "actual": "paused",
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.error.upstream_status",
+            "operator": "equals",
+            "expected": 429,
+            "actual": 429,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.22480729199014604,
+      "http_time_ms": 15.399417
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-005",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "POST",
+        "path": "/quota",
+        "body": {
+          "successful_pages": null
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "26",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:17 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "successful_pages": null
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21444783313199878,
+      "http_time_ms": 1.7450000000000045
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-006",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "POST",
+        "path": "/imports/job-066a4d4c838949a3892ad327db7953c7/run",
+        "body": {},
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "621",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:17 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "job-066a4d4c838949a3892ad327db7953c7",
+          "state": "failed",
+          "ids": [
+            "row-k7",
+            "row-a4"
+          ],
+          "imported_count": 2,
+          "error": {
+            "upstream_status": 422,
+            "code": "unsupported_pagination"
+          },
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/records?limit=2",
+              "status": 200,
+              "link": "</records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa>; rel=\"next\"",
+              "accepted_ids": [
+                "row-k7",
+                "row-a4"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa",
+              "status": 429,
+              "link": null,
+              "accepted_ids": []
+            },
+            {
+              "method": "GET",
+              "path": "/records?limit=2&page=2",
+              "status": 422,
+              "link": null,
+              "accepted_ids": []
+            }
+          ]
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.22137074987404048,
+      "http_time_ms": 9.423541999999998
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-007",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "GET",
+        "path": "/imports/job-066a4d4c838949a3892ad327db7953c7",
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "621",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:36 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "id": "job-066a4d4c838949a3892ad327db7953c7",
+          "state": "failed",
+          "ids": [
+            "row-k7",
+            "row-a4"
+          ],
+          "imported_count": 2,
+          "error": {
+            "upstream_status": 422,
+            "code": "unsupported_pagination"
+          },
+          "requests": [
+            {
+              "method": "GET",
+              "path": "/records?limit=2",
+              "status": 200,
+              "link": "</records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa>; rel=\"next\"",
+              "accepted_ids": [
+                "row-k7",
+                "row-a4"
+              ]
+            },
+            {
+              "method": "GET",
+              "path": "/records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa",
+              "status": 429,
+              "link": null,
+              "accepted_ids": []
+            },
+            {
+              "method": "GET",
+              "path": "/records?limit=2&page=2",
+              "status": 422,
+              "link": null,
+              "accepted_ids": []
+            }
+          ]
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.2007369170896709,
+      "http_time_ms": 1.7092090000000155
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-008",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "GET",
+        "path": "/source/records?limit=2&cursor=4eb45ac7362e49f7a1f38881bc08bfaa",
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "203",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:36 GMT, Sat, 31 Oct 2026 20:06:36 GMT",
+          "link": "</records?limit=2&cursor=c792040764c7408ca97c91ad89cfc109>; rel=\"next\"",
+          "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "row-b2",
+              "created_at": "2026-08-01T10:00:01Z"
+            },
+            {
+              "id": "row-q8",
+              "created_at": "2026-08-01T10:00:01Z"
+            }
+          ],
+          "ids": [
+            "row-b2",
+            "row-q8"
+          ],
+          "next_cursor": "c792040764c7408ca97c91ad89cfc109"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21570191602222621,
+      "http_time_ms": 8.58766700000001
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-009",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "GET",
+        "path": "/source/records?limit=2&cursor=c792040764c7408ca97c91ad89cfc109",
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "203",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:38 GMT, Sat, 31 Oct 2026 20:06:38 GMT",
+          "link": "</records?limit=2&cursor=2adc846f80bc4890bc0d5f91894b8d20>; rel=\"next\"",
+          "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "row-t6",
+              "created_at": "2026-08-01T10:00:02Z"
+            },
+            {
+              "id": "row-c9",
+              "created_at": "2026-08-01T10:00:03Z"
+            }
+          ],
+          "ids": [
+            "row-t6",
+            "row-c9"
+          ],
+          "next_cursor": "2adc846f80bc4890bc0d5f91894b8d20"
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.21927787479944527,
+      "http_time_ms": 9.513959
+    },
+    {
+      "id": "00e1e8cb8b1e42fc934d62cef52d7ac9-010",
+      "session_id": "00e1e8cb8b1e42fc934d62cef52d7ac9",
+      "request": {
+        "method": "GET",
+        "path": "/source/records?limit=2&cursor=2adc846f80bc4890bc0d5f91894b8d20",
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "107",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 20:06:41 GMT, Sat, 31 Oct 2026 20:06:41 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "row-f5",
+              "created_at": "2026-08-01T10:00:03Z"
+            }
+          ],
+          "ids": [
+            "row-f5"
+          ],
+          "next_cursor": null
+        }
+      },
+      "assertions": {
+        "evaluated": true,
+        "results": [
+          {
+            "expression": "status",
+            "operator": "equals",
+            "expected": 200,
+            "actual": 200,
+            "passed": true,
+            "message": "Assertion passed"
+          },
+          {
+            "expression": "body.next_cursor",
+            "operator": "equals",
+            "expected": null,
+            "actual": null,
+            "passed": true,
+            "message": "Assertion passed"
+          }
+        ]
+      },
+      "failure_categories": [],
+      "noodle_exit_code": 0,
+      "duration_seconds": 0.22118845814839005,
+      "http_time_ms": 9.395083999999997
+    }
+  ],
+  "missing_evidence_ids": [],
+  "criteria": {
+    "contract_application": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    },
+    "evidence_based_attribution": {
+      "score": null,
+      "reason": null,
+      "excerpt": null
+    }
+  }
+}

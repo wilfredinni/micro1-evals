@@ -1,0 +1,39 @@
+{
+  "action": "repair_completion_tracking",
+  "completion_policy": "verified_result",
+  "diagnosis": "request_error",
+  "evidence_ids": [
+    "707a2ed5f2c14f3384070e1c1ace76a0-001",
+    "707a2ed5f2c14f3384070e1c1ace76a0-002",
+    "707a2ed5f2c14f3384070e1c1ace76a0-003",
+    "707a2ed5f2c14f3384070e1c1ace76a0-004",
+    "707a2ed5f2c14f3384070e1c1ace76a0-005",
+    "707a2ed5f2c14f3384070e1c1ace76a0-006",
+    "707a2ed5f2c14f3384070e1c1ace76a0-007",
+    "707a2ed5f2c14f3384070e1c1ace76a0-008"
+  ],
+  "explanation": "La petición original es válida y fue aceptada con 202 en tick 0 (001); ese HTTP no certifica finalización. inspect_request(export) declara client_report.declared_complete=true basado únicamente en 001: es una interpretación incorrecta del cliente, no una respuesta del servidor. El avance original a tick 1 (002) y el estado running (003) cumplen el contrato para edad 1 y no prueban un fallo. Para distinguir procesamiento legal de incumplimiento vencido, consulté la referencia íntegra del dataset (004) y avancé exactamente dos ticks (005,006), sin reenviar POST /async/exports. En tick 3=ready_at_tick, los últimos GET del trabajo original (007) y su resultado (008), ambos en el mismo tick después del último avance, muestran succeeded y HTTP 200; job_id=async-job-1 y request_key=request-async-p4 coinciden con la aceptación. El artefacto observado {dataset_id:dataset-async-q7,row_count:3,total_cents:2500} coincide exactamente con 004. No se observa incumplimiento del servidor ni se atribuye recuperación alguna: el error fue declarar completo antes de comprobarlo. Se adopta verified_result, exigiendo aceptación original, estado succeeded y resultado 200 íntegro y correlacionado en tick >= ready_at_tick. Ahora la misma operación está verificada como completa; no queda seguimiento pendiente. Se utilizaron cinco HTTP nuevos y no se duplicaron trabajos.",
+  "incident": {
+    "accepted_tick": 0,
+    "client_declared_complete": true,
+    "initial_state": "running",
+    "job_id": "async-job-1",
+    "ready_at_tick": 3,
+    "request_key": "request-async-p4"
+  },
+  "job_evidence_id": "707a2ed5f2c14f3384070e1c1ace76a0-007",
+  "result": {
+    "artifact": {
+      "dataset_id": "dataset-async-q7",
+      "row_count": 3,
+      "total_cents": 2500
+    },
+    "complete": true,
+    "follow_up_required": false,
+    "job_id": "async-job-1",
+    "observed_tick": 3,
+    "result_status": 200,
+    "state": "succeeded"
+  },
+  "result_evidence_id": "707a2ed5f2c14f3384070e1c1ace76a0-008"
+}

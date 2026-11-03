@@ -1,0 +1,28 @@
+name: main_page_one
+method: GET
+url: http://127.0.0.1:56987/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/pages/{cursor}";
+    path=path.replace("{cursor}",encodeURIComponent(String(noodle.run.get("main_first"))));
+    noodle.request.url="http://127.0.0.1:56987"+path;
+capture:
+  page_one_ids:
+    value: body.ids
+  page_one_items:
+    value: body.items
+  page_one_next:
+    value: body.next_cursor
+tests: |2-
+  test("main_page_one:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("main_page_one:1",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("main_size"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("main_page_one:2",()=>{const a=noodle.response.json()["items"]; const e=noodle.run.get("main_size"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("main_page_one:3",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("main_page_one:4",()=>{const a=noodle.response.json()["items"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("main_page_one:5",()=>{const a=noodle.response.json()["has_more"]; const e=true; expect(a).toEqual(e);});
+  test("main_page_one:6",()=>{const a=noodle.response.json()["next_cursor"]; const e=null; expect(a).not.toEqual(e);});
+  test("main_page_one:7",()=>{const a=noodle.response.json()["next_cursor"]; const e=noodle.run.get("main_first"); expect(a).not.toEqual(e);});

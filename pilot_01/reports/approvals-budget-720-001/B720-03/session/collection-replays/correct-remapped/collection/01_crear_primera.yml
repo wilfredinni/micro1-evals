@@ -1,0 +1,36 @@
+name: crear_primera
+method: POST
+url: http://127.0.0.1:50591/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests";
+    noodle.request.url="http://127.0.0.1:50591"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("commit_a")});
+capture:
+  mr_primera:
+    value: body.mr_id
+  contenido_a:
+    value: body.head_content
+tests: |2-
+  test("crear_primera:0",()=>{const a=noodle.response.status; const e=201; expect(a).toEqual(e);});
+  test("crear_primera:1",()=>{const a=noodle.response.json()["head_commit_id"]; const e=noodle.run.get("commit_a"); expect(a).toEqual(e);});
+  test("crear_primera:2",()=>{const a=noodle.response.json()["mr_id"]; const e=null; expect(a).not.toEqual(e);});
+  test("crear_primera:3",()=>{const a=noodle.response.json()["approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("crear_primera:4",()=>{const a=noodle.response.json()["approval_content"]; const e=null; expect(a).toEqual(e);});
+  test("crear_primera:5",()=>{const a=noodle.response.json()["approval_active"]; const e=false; expect(a).toEqual(e);});
+  test("crear_primera:6",()=>{const a=noodle.response.json()["approval_current"]; const e=false; expect(a).toEqual(e);});
+  test("crear_primera:7",()=>{const a=noodle.response.json()["pending_job_ids"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("crear_primera:8",()=>{const a=noodle.response.json()["approval_history"]; const e=0; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("crear_primera:9",()=>{const a=noodle.response.json()["merged"]; const e=false; expect(a).toEqual(e);});
+  test("crear_primera:10",()=>{const a=noodle.response.json()["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("crear_primera:11",()=>{const a=noodle.response.json()["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("crear_primera:12",()=>{const a=noodle.response.json()["merged_content"]; const e=null; expect(a).toEqual(e);});
+  test("crear_primera:13",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});

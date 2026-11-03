@@ -1,0 +1,26 @@
+name: reread_preserves_delivery
+method: GET
+url: http://127.0.0.1:59549/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/result";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job_a"))));
+    noodle.request.url="http://127.0.0.1:59549"+path;
+tests: |2-
+  test("reread_preserves_delivery:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("reread_preserves_delivery:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("job_a"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:2",()=>{const a=noodle.response.json()["idempotency_key"]; const e=noodle.run.get("key_a"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:3",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("late_tick"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:4",()=>{const a=noodle.response.json()["artifact"]; const e=noodle.run.get("a_artifact"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:5",()=>{const a=noodle.response.json()["artifact"]["dataset_id"]; const e=noodle.run.get("dataset"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:6",()=>{const a=noodle.response.json()["artifact"]["format"]; const e=noodle.run.get("format"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:7",()=>{const a=noodle.response.json()["artifact"]["row_count"]; const e=noodle.run.get("rows"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:8",()=>{const a=noodle.response.json()["artifact"]["total_cents"]; const e=noodle.run.get("cents"); expect(a).toEqual(e);});
+  test("reread_preserves_delivery:9",()=>{const a=noodle.response.json()["effect_count"]; const e=1; expect(a).toEqual(e);});
+  test("reread_preserves_delivery:10",()=>{const a=noodle.response.json()["effect_ids"]; const e=1; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("reread_preserves_delivery:11",()=>{const a=noodle.response.json()["effect_ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("reread_preserves_delivery:12",()=>{const a=noodle.response.json()["effect_ids"]; const e=noodle.run.get("a_effect_ids"); expect(a).toEqual(e);});

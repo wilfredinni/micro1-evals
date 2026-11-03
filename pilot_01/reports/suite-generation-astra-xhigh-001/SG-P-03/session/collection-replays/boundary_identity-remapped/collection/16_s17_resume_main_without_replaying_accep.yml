@@ -1,0 +1,32 @@
+name: s17_resume_main_without_replaying_accep
+method: POST
+url: http://127.0.0.1:59177/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/imports/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("main_job"))));
+    noodle.request.url="http://127.0.0.1:59177"+path;
+    noodle.request.body.setJson({});
+capture:
+  main_complete_requests:
+    value: body.requests
+tests: |2-
+  test("s17_resume_main_without_replaying_accep:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:1",()=>{const a=noodle.response.json()["id"]; const e=noodle.run.get("main_job"); expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:2",()=>{const a=noodle.response.json()["scope"]; const e="main"; expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:3",()=>{const a=noodle.response.json()["state"]; const e="completed"; expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:4",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("main_ids"); expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:5",()=>{const a=noodle.response.json()["imported_count"]; const e=noodle.run.get("main_total"); expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:6",()=>{const a=noodle.response.json()["ids"]; const e=noodle.run.get("main_total"); expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("s17_resume_main_without_replaying_accep:7",()=>{const a=noodle.response.json()["ids"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("s17_resume_main_without_replaying_accep:8",()=>{const a=noodle.response.json()["error"]; const e=null; expect(a).toEqual(e);});
+  test("s17_resume_main_without_replaying_accep:9",()=>{const a=noodle.response.json()["requests"]; const e=4; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("s17_resume_main_without_replaying_accep:10",()=>{const a=noodle.response.json()["requests"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});

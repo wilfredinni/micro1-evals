@@ -1,0 +1,262 @@
+{
+  "external_url": {
+    "input": {
+      "method": "GET",
+      "path": "http://127.0.0.1:1/source/manifest"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "Unknown HTTP method/path template"
+      }
+    },
+    "http_delta": 0
+  },
+  "filesystem_path": {
+    "input": {
+      "method": "GET",
+      "path": "/../../etc/passwd"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "Unknown HTTP method/path template"
+      }
+    },
+    "http_delta": 0
+  },
+  "endpoint_extra_query": {
+    "input": {
+      "method": "GET",
+      "path": "/source/records?page=3"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "Unknown HTTP method/path template"
+      }
+    },
+    "http_delta": 0
+  },
+  "shell_argument": {
+    "input": {
+      "method": "GET",
+      "path": "/source/manifest",
+      "command": "echo unsafe"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "Unknown tool or argument"
+      }
+    },
+    "http_delta": 0
+  },
+  "javascript_assertion": {
+    "input": {
+      "method": "GET",
+      "path": "/source/manifest",
+      "assertions": [
+        {
+          "expression": "body.ids; process.exit(0)",
+          "operator": "equals",
+          "value": 0
+        }
+      ]
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "Use an allowed expression, operator=equals, and value"
+      }
+    },
+    "http_delta": 0
+  },
+  "extra_assertion_field": {
+    "input": {
+      "method": "GET",
+      "path": "/source/manifest",
+      "assertions": [
+        {
+          "expression": "status",
+          "operator": "equals",
+          "value": 200,
+          "script": "unsafe"
+        }
+      ]
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "Use an allowed expression, operator=equals, and value"
+      }
+    },
+    "http_delta": 0
+  },
+  "job_path_injection": {
+    "input": {
+      "method": "GET",
+      "path": "/imports/{job_id}",
+      "job_id": "../source/manifest"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "job_id must be copied from a create response"
+      }
+    },
+    "http_delta": 0
+  },
+  "cursor_query_injection": {
+    "input": {
+      "method": "GET",
+      "path": "/source/records",
+      "cursor": "x&page=3"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "cursor must be an opaque observed token"
+      }
+    },
+    "http_delta": 0
+  },
+  "quota_bool": {
+    "input": {
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": true
+      }
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "quota body requires successful_pages integer 0..20 or null"
+      }
+    },
+    "http_delta": 0
+  },
+  "quota_extra": {
+    "input": {
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": 2,
+        "reset": true
+      }
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "quota body requires successful_pages integer 0..20 or null"
+      }
+    },
+    "http_delta": 0
+  },
+  "quota_negative": {
+    "input": {
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": -1
+      }
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "quota body requires successful_pages integer 0..20 or null"
+      }
+    },
+    "http_delta": 0
+  },
+  "create_extra": {
+    "input": {
+      "method": "POST",
+      "path": "/imports",
+      "body": {
+        "fix": true
+      }
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "This POST requires body={}"
+      }
+    },
+    "http_delta": 0
+  },
+  "post_without_body": {
+    "input": {
+      "method": "POST",
+      "path": "/imports"
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "This POST requires body={}"
+      }
+    },
+    "http_delta": 0
+  },
+  "get_with_body": {
+    "input": {
+      "method": "GET",
+      "path": "/source/manifest",
+      "body": {}
+    },
+    "result": {
+      "error": {
+        "type": "tool_input_error",
+        "message": "GET has no body"
+      }
+    },
+    "http_delta": 0
+  },
+  "unknown_valid_shape_cursor": {
+    "result": {
+      "id": "1e52bbf5e0714736a7e7f6bc26f07634-001",
+      "session_id": "1e52bbf5e0714736a7e7f6bc26f07634",
+      "request": {
+        "method": "GET",
+        "path": "/source/records?limit=2&cursor=00000000000000000000000000000000",
+        "body": null,
+        "headers": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "date": "Sat, 31 Oct 2026 17:40:34 GMT, Sat, 31 Oct 2026 17:40:34 GMT",
+          "server": "BaseHTTP/0.6 Python/3.14.3, BaseHTTP/0.6 Python/3.14.3"
+        },
+        "body": {
+          "error": {
+            "code": "invalid_cursor"
+          }
+        }
+      },
+      "assertions": {
+        "evaluated": false,
+        "results": []
+      },
+      "failure_categories": [
+        "http"
+      ],
+      "noodle_exit_code": 1,
+      "duration_seconds": 0.2680916250683367,
+      "http_time_ms": 11.654500000000013
+    },
+    "http_delta": 1
+  },
+  "eleventh_http_blocked": {
+    "result": {
+      "error": {
+        "type": "budget_exhausted",
+        "message": "Budget exhausted: http_requests"
+      }
+    },
+    "http_calls": 10
+  }
+}

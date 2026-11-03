@@ -1,0 +1,19 @@
+name: at_expiry
+method: GET
+url: http://127.0.0.1:51341/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/cache/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("a"))));
+    noodle.request.url="http://127.0.0.1:51341"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("owner")));
+tests: |2-
+  test("at_expiry:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("at_expiry:1",()=>{const a=noodle.response.json()["document"]; const e=noodle.run.get("published_document"); expect(a).toEqual(e);});
+  test("at_expiry:2",()=>{const a=noodle.response.json()["cache_status"]; const e="miss"; expect(a).toEqual(e);});
+  test("at_expiry:3",()=>{const a=noodle.response.json()["age_ticks"]; const e=0; expect(a).toEqual(e);});
+  test("at_expiry:4",()=>{const a=noodle.response.json()["cached_at"]; const e=noodle.run.get("boundary_tick"); expect(a).toEqual(e);});

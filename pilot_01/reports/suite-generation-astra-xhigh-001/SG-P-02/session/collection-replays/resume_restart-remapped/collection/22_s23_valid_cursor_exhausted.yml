@@ -1,0 +1,15 @@
+name: s23_valid_cursor_exhausted
+method: GET
+url: http://127.0.0.1:58173/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/pages/{cursor}";
+    path=path.replace("{cursor}",encodeURIComponent(String(noodle.run.get("c_main_first"))));
+    noodle.request.url="http://127.0.0.1:58173"+path;
+tests: |2-
+  test("s23_valid_cursor_exhausted:0",()=>{const a=noodle.response.status; const e=429; expect(a).toEqual(e);});
+  test("s23_valid_cursor_exhausted:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="quota_exhausted"; expect(a).toEqual(e);});

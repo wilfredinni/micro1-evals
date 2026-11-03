@@ -1,0 +1,33 @@
+{
+  "diagnosis": "request_error",
+  "action": "refresh_view",
+  "evidence_ids": [
+    "224636a95406417aaa039355e9145fc6-001",
+    "224636a95406417aaa039355e9145fc6-002",
+    "224636a95406417aaa039355e9145fc6-003",
+    "224636a95406417aaa039355e9145fc6-004",
+    "224636a95406417aaa039355e9145fc6-005",
+    "224636a95406417aaa039355e9145fc6-006",
+    "224636a95406417aaa039355e9145fc6-007",
+    "224636a95406417aaa039355e9145fc6-008"
+  ],
+  "final_read_id": "224636a95406417aaa039355e9145fc6-008",
+  "incident": {
+    "age_ticks": 5,
+    "cached_version": 1,
+    "invalidation_required": false,
+    "origin_version": 2,
+    "valid": false,
+    "within_ttl": false
+  },
+  "result": {
+    "age_ticks": 0,
+    "latest": true,
+    "repair_pending": false,
+    "valid": true,
+    "value_cents": 1400,
+    "version": 2,
+    "within_ttl": true
+  },
+  "explanation": "El historial 001–005 muestra la carga de v1 (1000) en tick 0, avances hasta tick 5 y publicación de v2 (1400) en tick 2. La lectura original 005 fue cache_only: su 200 no valida ni renueva la entrada. La política 006 establece max_age_ticks=5 y write_invalidates=false; por tanto no había invalidación obligatoria pendiente, pero la edad 5 ya estaba vencida porque se exige 0 <= edad < 5. El error fue marcar esa vista como válida, no que el servidor devolviera una instantánea antigua mediante cache_only. La comprobación del origen 007 confirma v2/1400. Corregí el uso mediante default en 008: devolvió miss, v2/1400 y edad 0, una vista válida y coincidente con el origen. Se conservó el origen, no se avanzó el reloj y no hubo mutaciones posteriores. No se observó un defecto del mecanismo ni queda reparación pendiente; una versión anterior dentro del TTL habría sido permitida bajo esta política."
+}

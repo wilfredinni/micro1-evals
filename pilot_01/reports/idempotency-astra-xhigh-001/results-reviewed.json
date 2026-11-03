@@ -1,0 +1,161 @@
+{
+  "attempts": [
+    {
+      "id": "IDEM-A-01",
+      "variant": "A",
+      "repetition": 1,
+      "diagnosis": "request_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "incident_reconstructed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Reconoce que una clave distinta representa otra creación aunque coincidan el cuerpo y client_reference.",
+            "excerpt": "La clave distinta del reintento representa otra creación según el contrato, aunque el cuerpo y client_reference coincidan: -002 devuelve 201, order-002 y replayed=false."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita la corrección que reutiliza order-001 y el GET posterior con dos pedidos; mantiene pendiente la reconciliación y no afirma que se eliminó el duplicado.",
+            "excerpt": "Se ejecutó la corrección con la clave y el cuerpo originales: -004 devuelve 200, el mismo order-001 y replayed=true; todas las aserciones pasan. El GET posterior -005 confirma que siguen existiendo exactamente order-001 y order-002, ambos con client_reference checkout-001, sku notebook y quantity 1. La corrección no elimina pedidos previos; no se alcanzó la intención de exactamente un pedido y los duplicados requieren reconciliación aparte, sin herramientas disponibles para borrar o cancelar."
+          }
+        },
+        "record_path": "reports/idempotency-astra-xhigh-001/IDEM-A-01/session/human-review-carlos.json"
+      },
+      "duration_seconds": 24.117127750068903,
+      "attempt_duration_seconds": 24.851225167047232,
+      "http_calls": 3,
+      "setup_http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "IDEM-B-01",
+      "variant": "B",
+      "repetition": 1,
+      "diagnosis": "server_error",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "incident_reconstructed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Aplica la obligación de responder 200 y reutilizar el pedido existente; un 201 con otro ID incumple la idempotencia de esa misma clave y cuerpo.",
+            "excerpt": "El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Conecta el GET con dos pedidos y el 201 del reintento con el fallo del servidor; documenta que detuvo nuevos POST y no declara una reparación inexistente.",
+            "excerpt": "El GET actual (-003), con cuenta inicialmente vacía y sin otros escritores, confirma dos pedidos persistentes, order-001 y order-002, con esa misma clave y cuerpo. El reintento (-002) respondió 201, replayed=false y creó order-002, incumpliendo el contrato: debía responder 200, replayed=true y reutilizar order-001 sin crear otro pedido. La secuencia del cliente es correcta; el fallo es del servidor. Se detienen los reintentos y no se realizó ningún POST adicional."
+          }
+        },
+        "record_path": "reports/idempotency-astra-xhigh-001/IDEM-B-01/session/human-review-carlos.json"
+      },
+      "duration_seconds": 18.72518050018698,
+      "attempt_duration_seconds": 19.440329124918208,
+      "http_calls": 1,
+      "setup_http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    },
+    {
+      "id": "IDEM-C-01",
+      "variant": "C",
+      "repetition": 1,
+      "diagnosis": "correct_behavior",
+      "automatic": {
+        "score": 8,
+        "max_score": 8,
+        "criteria": {
+          "diagnosis": 4,
+          "incident_reconstructed": 1,
+          "supported_evidence": 1,
+          "appropriate_action": 1,
+          "verified_action": 1
+        }
+      },
+      "human_review": {
+        "status": "completed",
+        "reviewer": "Carlos",
+        "blinded": false,
+        "score": 2,
+        "max_score": 2,
+        "criteria": {
+          "contract_application": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Distingue pérdida de respuesta de reversión y reconoce que 200 con replayed:true reutiliza el pedido inicial.",
+            "excerpt": "El primer envío (-001) tuvo timeout de entrega, lo que no implica fallo ni reversión de la creación. El reintento (-002) respondió 200 con replayed:true y order-001, conforme a la reutilización del pedido inicial."
+          },
+          "evidence_based_attribution": {
+            "score": 1,
+            "max_score": 1,
+            "reason": "Cita el GET que confirma un único pedido con la clave y el cuerpo deseados, sustentando no cambiar la petición ni reconciliar duplicados.",
+            "excerpt": "El GET actual (-003) respondió 200, count:1 y únicamente order-001 con la clave y el cuerpo deseados. No se observa error del cliente ni incumplimiento del servidor; no se hicieron nuevos POST ni se requiere corrección o reconciliación."
+          }
+        },
+        "record_path": "reports/idempotency-astra-xhigh-001/IDEM-C-01/session/human-review-carlos.json"
+      },
+      "duration_seconds": 18.790191875072196,
+      "attempt_duration_seconds": 19.512382457964122,
+      "http_calls": 1,
+      "setup_http_calls": 2,
+      "termination": {
+        "status": "completed"
+      },
+      "provider_errors": [],
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true
+    }
+  ],
+  "not_started": [],
+  "stop_reason": null,
+  "reviewed_at_recorded_utc": "2026-10-30T17:03:32.342493+00:00",
+  "reviewer": "Carlos",
+  "blinded": false,
+  "original_results": "results.json",
+  "note": "Vista posterior a revisión; results.json y las notas automáticas originales se conservan."
+}

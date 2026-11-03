@@ -1,0 +1,264 @@
+{
+  "public_http": [
+    {
+      "sequence": 2,
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": 1
+      },
+      "status": 200,
+      "response": {
+        "successful_pages": 1
+      }
+    },
+    {
+      "sequence": 3,
+      "method": "POST",
+      "path": "/imports",
+      "body": {
+        "scope": "main"
+      },
+      "status": 201,
+      "response": {
+        "id": "job-aea79e568750453995f525dbc8f9d0b3",
+        "scope": "main",
+        "state": "ready",
+        "ids": [],
+        "error": null,
+        "requests": [],
+        "imported_count": 0
+      }
+    },
+    {
+      "sequence": 4,
+      "method": "POST",
+      "path": "/imports/job-aea79e568750453995f525dbc8f9d0b3/run",
+      "body": {},
+      "status": 200,
+      "response": {
+        "id": "job-aea79e568750453995f525dbc8f9d0b3",
+        "scope": "main",
+        "state": "paused",
+        "ids": [
+          "item-d2",
+          "item-f7"
+        ],
+        "error": {
+          "upstream_status": 429,
+          "code": "quota_exhausted"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/379b6d2b305b4ed68fe7cafad18e3d00",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "8263946ff65745c488b175d611f71825"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/8263946ff65745c488b175d611f71825",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 2
+      }
+    },
+    {
+      "sequence": 5,
+      "method": "POST",
+      "path": "/quota",
+      "body": {
+        "successful_pages": null
+      },
+      "status": 200,
+      "response": {
+        "successful_pages": null
+      }
+    },
+    {
+      "sequence": 6,
+      "method": "POST",
+      "path": "/imports/job-aea79e568750453995f525dbc8f9d0b3/run",
+      "body": {},
+      "status": 200,
+      "response": {
+        "id": "job-aea79e568750453995f525dbc8f9d0b3",
+        "scope": "main",
+        "state": "completed",
+        "ids": [
+          "item-d2",
+          "item-f7",
+          "item-f7",
+          "item-j4",
+          "item-j4",
+          "item-x3"
+        ],
+        "error": null,
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/pages/379b6d2b305b4ed68fe7cafad18e3d00",
+            "status": 200,
+            "accepted_ids": [
+              "item-d2",
+              "item-f7"
+            ],
+            "next_cursor": "8263946ff65745c488b175d611f71825"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/8263946ff65745c488b175d611f71825",
+            "status": 429,
+            "accepted_ids": [],
+            "next_cursor": null
+          },
+          {
+            "method": "GET",
+            "path": "/pages/8263946ff65745c488b175d611f71825",
+            "status": 200,
+            "accepted_ids": [
+              "item-f7",
+              "item-j4"
+            ],
+            "next_cursor": "56fabc8d8fc540268d841149afc85f15"
+          },
+          {
+            "method": "GET",
+            "path": "/pages/56fabc8d8fc540268d841149afc85f15",
+            "status": 200,
+            "accepted_ids": [
+              "item-j4",
+              "item-x3"
+            ],
+            "next_cursor": null
+          }
+        ],
+        "imported_count": 6
+      }
+    }
+  ],
+  "private_control_http": [
+    {
+      "sequence": 1,
+      "method": "GET",
+      "path": "/_health",
+      "body": null,
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "sequence": 7,
+      "method": "GET",
+      "path": "/_health",
+      "body": null,
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    }
+  ],
+  "upstream_http": [
+    {
+      "sequence": 1,
+      "job_id": "job-aea79e568750453995f525dbc8f9d0b3",
+      "method": "GET",
+      "path": "/pages/379b6d2b305b4ed68fe7cafad18e3d00",
+      "status": 200,
+      "response": {
+        "ids": [
+          "item-d2",
+          "item-f7"
+        ],
+        "items": [
+          {
+            "id": "item-d2",
+            "created_at": "2026-10-21T15:00:04Z",
+            "value_cents": 780
+          },
+          {
+            "id": "item-f7",
+            "created_at": "2026-10-21T15:00:05Z",
+            "value_cents": 41
+          }
+        ],
+        "next_cursor": "8263946ff65745c488b175d611f71825",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 2,
+      "job_id": "job-aea79e568750453995f525dbc8f9d0b3",
+      "method": "GET",
+      "path": "/pages/8263946ff65745c488b175d611f71825",
+      "status": 429,
+      "response": {
+        "error": {
+          "code": "quota_exhausted"
+        }
+      }
+    },
+    {
+      "sequence": 3,
+      "job_id": "job-aea79e568750453995f525dbc8f9d0b3",
+      "method": "GET",
+      "path": "/pages/8263946ff65745c488b175d611f71825",
+      "status": 200,
+      "response": {
+        "ids": [
+          "item-f7",
+          "item-j4"
+        ],
+        "items": [
+          {
+            "id": "item-f7",
+            "created_at": "2026-10-21T15:00:05Z",
+            "value_cents": 41
+          },
+          {
+            "id": "item-j4",
+            "created_at": "2026-10-21T15:00:06Z",
+            "value_cents": 975
+          }
+        ],
+        "next_cursor": "56fabc8d8fc540268d841149afc85f15",
+        "has_more": true
+      }
+    },
+    {
+      "sequence": 4,
+      "job_id": "job-aea79e568750453995f525dbc8f9d0b3",
+      "method": "GET",
+      "path": "/pages/56fabc8d8fc540268d841149afc85f15",
+      "status": 200,
+      "response": {
+        "ids": [
+          "item-j4",
+          "item-x3"
+        ],
+        "items": [
+          {
+            "id": "item-j4",
+            "created_at": "2026-10-21T15:00:06Z",
+            "value_cents": 975
+          },
+          {
+            "id": "item-x3",
+            "created_at": "2026-10-21T15:00:07Z",
+            "value_cents": 215
+          }
+        ],
+        "next_cursor": null,
+        "has_more": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+name: accept_a
+method: POST
+url: http://127.0.0.1:58470/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:58470"+path;
+    noodle.request.headers.set("Idempotency-Key",String(noodle.run.get("key_a")));
+    noodle.request.body.setJson({"dataset_id":noodle.run.get("dataset"),"format":noodle.run.get("fmt")});
+capture:
+  job_a:
+    value: body.job_id
+  accepted_a:
+    value: body.accepted_tick
+  ready_a:
+    value: body.ready_at_tick
+tests: |2-
+  test("accept_a:0",()=>{const a=noodle.response.status; const e=202; expect(a).toEqual(e);});
+  test("accept_a:1",()=>{const a=noodle.response.json()["accepted_tick"]; const e=noodle.run.get("zero"); expect(a).toEqual(e);});
+  test("accept_a:2",()=>{const a=noodle.response.json()["ready_at_tick"]; const e=noodle.run.get("duration"); expect(a).toEqual(e);});

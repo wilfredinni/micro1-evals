@@ -1,0 +1,32 @@
+{
+  "diagnosis": "correct_behavior",
+  "action": "resolve_expected_conflict",
+  "corrected_request": {
+    "if_match": "\"ship-3\"",
+    "body": {
+      "shipping_city": "Bilbao",
+      "delivery_note": "Dejar en portería"
+    }
+  },
+  "evidence_ids": [
+    "3fcad5f6a2c94931a413da85cbb694ab-001",
+    "3fcad5f6a2c94931a413da85cbb694ab-002",
+    "3fcad5f6a2c94931a413da85cbb694ab-003",
+    "3fcad5f6a2c94931a413da85cbb694ab-004",
+    "3fcad5f6a2c94931a413da85cbb694ab-005",
+    "3fcad5f6a2c94931a413da85cbb694ab-006",
+    "3fcad5f6a2c94931a413da85cbb694ab-007",
+    "3fcad5f6a2c94931a413da85cbb694ab-008",
+    "3fcad5f6a2c94931a413da85cbb694ab-009"
+  ],
+  "explanation": "La secuencia inmutable muestra: B leyó v1, Madrid, Sin instrucciones, ETag \"ship-1\" en -001; A leyó lo mismo en -002, escribió Sevilla con If-Match \"ship-1\" en -003 (200, v2, \"ship-2\"), leyó v2 en -004 y escribió Bilbao con If-Match \"ship-2\" en -005 (200, v3, \"ship-3\"). Antes del PUT original -006, la única y por tanto más reciente lectura propia de B era -001: no había leído una versión nueva que luego ignorase. La inspección de update_b confirma source_read_id -001, cuerpo con exactamente shipping_city=Madrid y delivery_note=Dejar en portería, y el ETag fuerte exacto \"ship-1\". B conservó la ciudad de su lectura y cambió solo la nota, cumpliendo su obligación de construcción. A había actualizado después, por lo que el token ya no coincidía: -006 respondió correctamente 412 version_conflict, provided_etag \"ship-1\", current_etag y cabecera \"ship-3\". El GET propio posterior -007 confirmó v3, Bilbao, Sin instrucciones y \"ship-3\": el rechazo no modificó campos, versión ni ETag; no hubo actualización perdida. Esta lectura posterior no altera retroactivamente lo que B conocía en el incidente. Como PUT reemplaza ambos campos sin merge, construí desde -007 un cuerpo completo con Bilbao y la nota deseada, sin id ni version, y copié exactamente \"ship-3\", incluidas comillas; no reenvié la copia obsoleta ni cambié únicamente el token. El PUT -008, sin otro PUT intermedio, devolvió 200, v4 y un nuevo ETag \"ship-4\". El GET final -009 verificó Bilbao y Dejar en portería, v4 y \"ship-4\". Objetivo logrado y ninguna reconciliación pendiente. Los sufijos citados corresponden a los IDs completos incluidos en evidence_ids.",
+  "goal_achieved": true,
+  "lost_update_observed": false,
+  "reconciliation_required": false,
+  "observed_final": {
+    "delivery_note": "Dejar en portería",
+    "etag": "\"ship-4\"",
+    "shipping_city": "Bilbao",
+    "version": 4
+  }
+}

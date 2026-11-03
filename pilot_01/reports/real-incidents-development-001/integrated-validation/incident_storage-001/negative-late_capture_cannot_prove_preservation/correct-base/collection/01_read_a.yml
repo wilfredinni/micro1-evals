@@ -1,0 +1,19 @@
+name: read_a
+method: GET
+url: http://127.0.0.1:54716/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("object_a_id"))));
+    noodle.request.url="http://127.0.0.1:54716"+path;
+capture:
+  original_a:
+    value: body.object
+  etag_a:
+    value: body.object.etag
+tests: |2-
+  test("read_a:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});

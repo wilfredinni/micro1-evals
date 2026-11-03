@@ -1,0 +1,23 @@
+name: none_existing_available
+method: PUT
+url: http://127.0.0.1:49621/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("f_object_a_id"))));
+    noodle.request.url="http://127.0.0.1:49621"+path;
+    noodle.request.headers.set("If-None-Match",String("*"));
+    noodle.request.body.setJson({"value":noodle.run.get("f_replacement_a")});
+tests: |2-
+  test("none_existing_available:0",()=>{const a=noodle.response.status; const e=412; expect(a).toEqual(e);});
+  test("none_existing_available:1",()=>{const a=noodle.response.json()["object"]; const e=null; expect(a).toEqual(e);});
+  test("none_existing_available:2",()=>{const a=noodle.response.json()["error"]["code"]; const e="precondition_failed"; expect(a).toEqual(e);});
+  test("none_existing_available:3",()=>{const a=noodle.response.json()["read_available"]; const e=true; expect(a).toEqual(e);});

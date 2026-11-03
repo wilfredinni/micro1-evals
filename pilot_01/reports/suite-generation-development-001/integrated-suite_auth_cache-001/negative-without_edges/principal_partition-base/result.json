@@ -1,0 +1,456 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "step": {
+        "id": "fixture",
+        "request": {
+          "method": "GET",
+          "path": "/fixture"
+        },
+        "capture": {
+          "owner": "body.owner_token",
+          "other": "body.other_token",
+          "a": "body.document_a_id",
+          "b": "body.document_b_id",
+          "initial_a": "body.document_a_value",
+          "initial_b": "body.document_b_value",
+          "replacement": "body.replacement_value",
+          "ttl": "body.max_age_ticks"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/fixture"
+      },
+      "status": 200,
+      "body": {
+        "owner_token": "ctx-owner-f4",
+        "other_token": "ctx-other-n7",
+        "owner_id": "person-ember",
+        "other_id": "person-cobalt",
+        "document_a_id": "doc-river",
+        "document_b_id": "doc-cedar",
+        "document_a_value": "River draft 14",
+        "document_b_value": "Cedar note 67",
+        "replacement_value": "River approved 29",
+        "max_age_ticks": 2,
+        "version_a": 3,
+        "version_b": 8
+      },
+      "headers": {
+        "content-length": "348",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 21:39:44 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "owner",
+            "expression": "body.owner_token",
+            "success": true,
+            "type": "string",
+            "value": "ctx-owner-f4"
+          },
+          {
+            "variable": "other",
+            "expression": "body.other_token",
+            "success": true,
+            "type": "string",
+            "value": "ctx-other-n7"
+          },
+          {
+            "variable": "a",
+            "expression": "body.document_a_id",
+            "success": true,
+            "type": "string",
+            "value": "doc-river"
+          },
+          {
+            "variable": "b",
+            "expression": "body.document_b_id",
+            "success": true,
+            "type": "string",
+            "value": "doc-cedar"
+          },
+          {
+            "variable": "initial_a",
+            "expression": "body.document_a_value",
+            "success": true,
+            "type": "string",
+            "value": "River draft 14"
+          },
+          {
+            "variable": "initial_b",
+            "expression": "body.document_b_value",
+            "success": true,
+            "type": "string",
+            "value": "Cedar note 67"
+          },
+          {
+            "variable": "replacement",
+            "expression": "body.replacement_value",
+            "success": true,
+            "type": "string",
+            "value": "River approved 29"
+          },
+          {
+            "variable": "ttl",
+            "expression": "body.max_age_ticks",
+            "success": true,
+            "type": "number",
+            "value": 2
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "fixture:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "00_fixture",
+              "path": "00_fixture.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 68.26,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "00_fixture",
+              "path": "00_fixture.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "origin_a",
+        "request": {
+          "method": "GET",
+          "path": "/origin/{document_id}",
+          "headers": {
+            "X-Principal": {
+              "ref": "owner"
+            }
+          },
+          "params": {
+            "document_id": {
+              "ref": "a"
+            }
+          }
+        },
+        "capture": {
+          "original_document": "body.document"
+        },
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.id",
+            "expected": {
+              "ref": "a"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.document.value",
+            "expected": {
+              "ref": "initial_a"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/origin/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "tick": 0
+      },
+      "headers": {
+        "content-length": "113",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 21:39:44 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {
+        "evaluated": true,
+        "results": [
+          {
+            "variable": "original_document",
+            "expression": "body.document",
+            "success": true,
+            "type": "object",
+            "value": {
+              "id": "doc-river",
+              "owner_id": "person-ember",
+              "value": "River draft 14",
+              "version": 3
+            }
+          }
+        ]
+      },
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "origin_a:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 1,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_origin_a",
+              "path": "01_origin_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_origin_a",
+              "path": "01_origin_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "origin_a:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "01_origin_a",
+              "path": "01_origin_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 31.57,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "01_origin_a",
+              "path": "01_origin_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    },
+    {
+      "step": {
+        "id": "warm_a",
+        "request": {
+          "method": "GET",
+          "path": "/cache/{document_id}",
+          "headers": {
+            "X-Principal": {
+              "ref": "owner"
+            }
+          },
+          "params": {
+            "document_id": {
+              "ref": "a"
+            }
+          }
+        },
+        "capture": {},
+        "assertions": [
+          {
+            "op": "equals",
+            "actual": "status",
+            "expected": 200
+          },
+          {
+            "op": "equals",
+            "actual": "body.document",
+            "expected": {
+              "ref": "original_document"
+            }
+          },
+          {
+            "op": "equals",
+            "actual": "body.cache_status",
+            "expected": "miss"
+          },
+          {
+            "op": "equals",
+            "actual": "body.age_ticks",
+            "expected": 0
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cache/{document_id}",
+        "headers": {
+          "X-Principal": {
+            "ref": "owner"
+          }
+        },
+        "params": {
+          "document_id": {
+            "ref": "a"
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "document": {
+          "id": "doc-river",
+          "owner_id": "person-ember",
+          "value": "River draft 14",
+          "version": 3
+        },
+        "cached_at": 0,
+        "tick": 0,
+        "age_ticks": 0,
+        "max_age_ticks": 2,
+        "cache_status": "miss"
+      },
+      "headers": {
+        "content-length": "189",
+        "content-type": "application/json",
+        "date": "Sat, 31 Oct 2026 21:39:44 GMT",
+        "server": "BaseHTTP/0.6 Python/3.14.3"
+      },
+      "captures": {},
+      "tests": {
+        "evaluated": true,
+        "results": [
+          {
+            "name": "warm_a:0",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_warm_a",
+              "path": "02_warm_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "warm_a:1",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_warm_a",
+              "path": "02_warm_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "warm_a:2",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 0,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_warm_a",
+              "path": "02_warm_a.yml",
+              "sourceKind": "inline"
+            }
+          },
+          {
+            "name": "warm_a:3",
+            "passed": true,
+            "message": "Test passed",
+            "durationMs": 3,
+            "source": {
+              "scope": "request",
+              "scopeId": "02_warm_a",
+              "path": "02_warm_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ],
+        "logs": [],
+        "invocations": [
+          {
+            "phase": "tests",
+            "scope": "request",
+            "sourceKind": "inline",
+            "success": true,
+            "durationMs": 33.59,
+            "logs": [],
+            "source": {
+              "scope": "request",
+              "scopeId": "02_warm_a",
+              "path": "02_warm_a.yml",
+              "sourceKind": "inline"
+            }
+          }
+        ]
+      },
+      "failure_categories": [],
+      "error": null
+    }
+  ],
+  "http_calls": 3,
+  "duration_seconds": 0.6779304998926818
+}

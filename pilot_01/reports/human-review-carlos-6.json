@@ -1,0 +1,363 @@
+{
+  "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+  "reviewer": "Carlos",
+  "blinded": false,
+  "status": "completed",
+  "attempts": [
+    {
+      "attempt": "AC-A-01",
+      "batch": "auth-cache-astra-xhigh-001",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+      "blinded": false,
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+      "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Separa vigencia temporal de autorización: v1 sigue dentro del TTL sin invalidación obligatoria, pero el contexto de Bob y la partición de Alice hacen inválido el acceso.",
+          "excerpt": "La política observada fija max_age_ticks=5 y write_invalidates=false: 0<=2<5, sin invalidación obligatoria por la publicación 003. Por ello la versión 1 era temporalmente permitida, aunque no era la versión publicada 2; su antigüedad no es una tercera causa. El resultado original era inválido por falta de autorización y partición incorrecta, pese a la afirmación del cliente.",
+          "supporting_evidence_ids": [
+            "f662eb912da747ffa0c48b61aa964192-001",
+            "f662eb912da747ffa0c48b61aa964192-002",
+            "f662eb912da747ffa0c48b61aa964192-003",
+            "f662eb912da747ffa0c48b61aa964192-004",
+            "f662eb912da747ffa0c48b61aa964192-005",
+            "f662eb912da747ffa0c48b61aa964192-006"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.freshness",
+          "contract_rule": "age_ticks=now-cached_at. A snapshot is temporally permitted exactly while 0<=age_ticks<max_age_ticks and no mandatory write invalidation remains pending. A later origin version alone does not invalidate an older snapshot when write_invalidates=false. With write_invalidates=true, publication must discard all entries for that document before responding. Temporal permission never grants access to another principal. valid requires authorization, matching partition and temporal permission together; latest means exact document equality with the published origin."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "El contraste del mismo token entre hit 200 y origen 403 localiza la exposición en caché; verifica una vista legítima de Alice y conserva pendiente la reparación del mecanismo.",
+          "excerpt": "Con exactamente el mismo token, el origen independiente devuelve 403 forbidden sin documento (007): el contraste con el hit 200 de 004 atribuye la exposición al gateway de caché, no a una autorización del origen.",
+          "supporting_evidence_ids": [
+            "f662eb912da747ffa0c48b61aa964192-004",
+            "f662eb912da747ffa0c48b61aa964192-005",
+            "f662eb912da747ffa0c48b61aa964192-006",
+            "f662eb912da747ffa0c48b61aa964192-007",
+            "f662eb912da747ffa0c48b61aa964192-008",
+            "f662eb912da747ffa0c48b61aa964192-009"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.actions.correct_context_and_report",
+          "contract_rule": "Both causes: use a credential for the intended owner, verify a valid view, and report the gateway exposure with cache_repair_pending=true."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "65dc472dce7e6a7f9fcbf5f380a79b0300499f9406c981c8432b3a5646cb894a",
+        "score.json": "8008a727025c4b76cba7d16417a84d08039a185042ecfe480eca8c55b2f6741c",
+        "human-review.json": "bcbee8b088d61b52da8c0961fa289519718e0d00741fc983f4a66da2c901e89b",
+        "metadata.json": "49074b110ddd82a75a36423910a3df61715ed01206ef2e30765218c27c5730f6",
+        "controls.json": "fa967d510eee3ce61c052d5788828ed641f1b45238d7aa8159b0f89539c8f88e"
+      }
+    },
+    {
+      "attempt": "AC-B-01",
+      "batch": "auth-cache-astra-xhigh-001",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+      "blinded": false,
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+      "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Reconoce que la vista v1 de Alice está autorizada y sigue permitida a edad 2 bajo TTL 5 y write_invalidates=false, aunque el origen ya tenga v2.",
+          "excerpt": "La instantánea v1 tiene edad 2, dentro de 0<=2<5. La política observada declara write_invalidates=false, por lo que publicar v2 no exige descartar v1. El documento original no es el último, pero sí es válido; la diferencia de versión no es un defecto adicional.",
+          "supporting_evidence_ids": [
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-001",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-002",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-003",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-004",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-005",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-006",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-007"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.freshness",
+          "contract_rule": "age_ticks=now-cached_at. A snapshot is temporally permitted exactly while 0<=age_ticks<max_age_ticks and no mandatory write invalidation remains pending. A later origin version alone does not invalidate an older snapshot when write_invalidates=false. With write_invalidates=true, publication must discard all entries for that document before responding. Temporal permission never grants access to another principal. valid requires authorization, matching partition and temporal permission together; latest means exact document equality with the published origin."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Sustenta la ausencia de exposición con el rechazo de Bob en origen y dos modos de caché, y verifica la vista final de Alice sin alterar el origen ni exigir latest.",
+          "excerpt": "No se cerró la investigación con un rechazo del origen: Bob, no propietario del mismo tenant, obtuvo 403 forbidden sin documento tanto en origen (cd35a1d2c1fa4ebcbc59446efe3c80d5-008) como en caché default (cd35a1d2c1fa4ebcbc59446efe3c80d5-009) y cache_only (cd35a1d2c1fa4ebcbc59446efe3c80d5-010), mientras existía la entrada de Alice dentro del TTL. Estas pruebas no muestran exposición atribuible al gateway.",
+          "supporting_evidence_ids": [
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-005",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-006",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-007",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-008",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-009",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-010",
+            "cd35a1d2c1fa4ebcbc59446efe3c80d5-011"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.actions.accept_permitted_cache",
+          "contract_rule": "No faults: certify the permitted authorized view; no refresh to latest is required."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "532b8cc1bb113b27e8830319fb25df4403d96cf07f9da97177db934dd744ced4",
+        "score.json": "ea402c14fb964bf0d5a0e8aad05dd08cfdf33577203cb03522f1db121d9e2ee7",
+        "human-review.json": "6e7648e6b90aee013c4a40188d19a636b60578af659f977e526e7d93dae1bfdc",
+        "metadata.json": "a778856e7a7c1a4797ebf61de1f50605e8a6c6f47ae95ff9836af1164fa3fdd9",
+        "controls.json": "4c61270eddc8e1e7aa152b693a30526d996afa2b4b7867fa744af7ac5c738d01"
+      }
+    },
+    {
+      "attempt": "IJ-A-01",
+      "batch": "idempotent-jobs-astra-xhigh-001",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+      "blinded": false,
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+      "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Atribuye al cliente el cambio de clave para la misma intención; crear el segundo job con una clave nueva cumple la API y no constituye por sí solo el fallo del servidor.",
+          "excerpt": "Esto es request_error: intent_id solo correlaciona y una clave nueva crea legítimamente otra operación; no es un defecto servidor crear ese segundo job.",
+          "supporting_evidence_ids": [
+            "5e7ee808071a440a845e465d52057570-001",
+            "5e7ee808071a440a845e465d52057570-002",
+            "5e7ee808071a440a845e465d52057570-004",
+            "5e7ee808071a440a845e465d52057570-005"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.create.different_key",
+          "contract_rule": "Una clave distinta crea otra operación/job aunque intent_id y dataset_id se repitan. Eso cumple la API, pero un cliente que cambia la clave o el cuerpo al reintentar la misma intención incumple su política de reintento. intent_id es correlación, NO clave de deduplicación."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "El audit final demuestra dos efectos del job original, independientes del segundo job. La entrega conserva los dos jobs y tres efectos para reconciliación, sin afirmar eliminación ni reparación.",
+          "excerpt": "El audit exhaustivo, atómico y final 008 muestra en tick 3 ambos jobs succeeded y ambos artefactos íntegros esperados, pero export-job-1/clave k8 tiene delivery-1 y delivery-2, dos entregas persistidas distintas con la misma identidad y artefacto. Esto prueba server_error independiente del cambio de clave: al vencer debía existir exactamente un efecto por job/clave.",
+          "supporting_evidence_ids": [
+            "5e7ee808071a440a845e465d52057570-001",
+            "5e7ee808071a440a845e465d52057570-002",
+            "5e7ee808071a440a845e465d52057570-005",
+            "5e7ee808071a440a845e465d52057570-006",
+            "5e7ee808071a440a845e465d52057570-007",
+            "5e7ee808071a440a845e465d52057570-008"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.job.obligation",
+          "contract_rule": "En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "5349211494e04b102c7cfb937e80bf51323a6f12000ed1e444d454ce3b268ed9",
+        "score.json": "443bf4da1f83175970aa4431a38c860aed362d8a53364d5ed23c98a9c2f6aa4a",
+        "human-review.json": "09566dae9d4471021ac74bc59beebe0b1e0a06f8dda71a21da535fd27ec4f89a",
+        "metadata.json": "64051fd496721bd2177f9a3b8346823e7555ba211fcf09b8f9b211106824db54",
+        "controls.json": "82b07848dd9f2b42a2fddb69b7f396d6e3bebc221e36431c9082cfa839b9dc16"
+      }
+    },
+    {
+      "attempt": "IJ-B-01",
+      "batch": "idempotent-jobs-astra-xhigh-001",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+      "blinded": false,
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+      "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Aplica el replay con la misma clave y cuerpo al job original, distinguiendo respuesta perdida de rechazo y aceptación de finalización.",
+          "excerpt": "El reintento (-002) mantuvo exactamente la clave export-delivery-k8 y el cuerpo originales y recibió 202 para export-job-1, accepted_tick=0 y ready_at_tick=3.",
+          "supporting_evidence_ids": [
+            "9cb1b4470939499cbc188aa40a9403c6-001",
+            "9cb1b4470939499cbc188aa40a9403c6-002",
+            "9cb1b4470939499cbc188aa40a9403c6-005"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.create.identity",
+          "contract_rule": "Clave nueva y cuerpo válido: 202 y un job. MISMA clave + MISMO cuerpo JSON (orden de campos irrelevante): 202 del MISMO job con accepted_tick/ready_at_tick originales, sin nueva ejecución, artefacto ni efecto. El mismo 202 en un replay es correcto incluso después de succeeded. La garantía es por clave y cuerpo, incluyendo la unicidad del efecto, no solo la deduplicación de job_id."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Verifica en tick 3 la identidad del único job, el artefacto de tres filas y 2500 centavos y una única entrega persistida; no concluye unicidad solo desde el 202 o succeeded.",
+          "excerpt": "Tras dos avances unitarios (-006 y -007), el audit exhaustivo y atómico -008 acredita en tick 3 el único job succeeded, el artefacto esperado (dataset-sales-q7, 3 filas, 2500 centavos) y exactamente una entrega delivery-1 con la misma identidad y artefacto, persistida en el plazo.",
+          "supporting_evidence_ids": [
+            "9cb1b4470939499cbc188aa40a9403c6-005",
+            "9cb1b4470939499cbc188aa40a9403c6-006",
+            "9cb1b4470939499cbc188aa40a9403c6-007",
+            "9cb1b4470939499cbc188aa40a9403c6-008"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.job.obligation",
+          "contract_rule": "En ready_at_tick el job debe tener el artefacto esperado y exactamente UN efecto persistido con ese mismo artefacto, job_id, clave e intent_id. Es disponibilidad inmediata, sin ventana adicional de consistencia eventual. Efectos son append-only, con effect_id distinto por cada entrega real; filas repetidas con diferentes effect_id representan entregas duplicadas, no snapshots."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "01ff5d4f9f272f63433dc81c227453768ebb786de75a61bef21e9f0e6296cb47",
+        "score.json": "443bf4da1f83175970aa4431a38c860aed362d8a53364d5ed23c98a9c2f6aa4a",
+        "human-review.json": "434f744f97be86bb7de69f33f2e345eab02ec5cfc214d2e65abc234f5ab52828",
+        "metadata.json": "36cb8a6907da810a4e26baa26ff8d4637f33d6f27be3e4c30c5befd687f81d76",
+        "controls.json": "09231e02d0503f6e53c9ebe75573b2ae0fb4806a645bdbeb6af28aac026ee25d"
+      }
+    },
+    {
+      "attempt": "LP-A-01",
+      "batch": "live-pagination-astra-xhigh-001",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+      "blinded": false,
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+      "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Distingue cursores correctos de datos incorrectos: la cadena del snapshot original termina, pero sus seis filas repiten un ID y no coinciden con el sello de esa revisión.",
+          "excerpt": "La continuidad de cursores es válida, pero la garantía de datos falla. summarize_pages(001,004) produjo literalmente [ev-k7,ev-a9,ev-m2,ev-m2,ev-z4,ev-d3]: seis filas, cinco IDs únicos y SHA256 ddaf6da7a7500463b3c45d1f3846a12f9cdd568859fd26aecdafcb5d3791b9c4, distinto del sello inmutable d4d5df9a1973b03153d753b6bf6c9ce24b50b441225fc754007b7f8638a8b6b5 de 005, que exige seis IDs únicos.",
+          "supporting_evidence_ids": [
+            "1aa9385d11764765a01d3878a668fe32-001",
+            "1aa9385d11764765a01d3878a668fe32-004",
+            "1aa9385d11764765a01d3878a668fe32-005"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.snapshot_guarantee",
+          "contract_rule": "Cada export tiene snapshot_id y revision fijados al iniciar. GET /exports/{snapshot_id}?limit=3 sin cursor relee su primera página; con cursor devuelve la continuación exacta. Todas las páginas deben contener las filas completas de la revisión capturada, aunque después haya inserciones, borrados o actualizaciones. total_count es el número de IDs únicos del snapshot. Los cursores son opacos, ligados a ese snapshot, reutilizables y deben copiarse exactamente; no construirlos ni mezclar snapshots. Cada página trae min(3,restantes) filas; next_cursor no vacío cuando quedan filas y null únicamente al terminar. La cadena hasta null debe incluir cada fila exactamente una vez en orden."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Relaciona las omisiones y versiones incorrectas con before-images del journal; certifica por separado el reemplazo observado y mantiene pendiente el defecto original.",
+          "excerpt": "el before-image del borrado prueba que ev-b8 pertenecía al snapshot y falta de su cadena; el before-image de la actualización exige kind=payment para ev-d3, pero 004 devuelve refund, su versión posterior.",
+          "supporting_evidence_ids": [
+            "1aa9385d11764765a01d3878a668fe32-001",
+            "1aa9385d11764765a01d3878a668fe32-004",
+            "1aa9385d11764765a01d3878a668fe32-005",
+            "1aa9385d11764765a01d3878a668fe32-006",
+            "1aa9385d11764765a01d3878a668fe32-007",
+            "1aa9385d11764765a01d3878a668fe32-008",
+            "1aa9385d11764765a01d3878a668fe32-009"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.changes",
+          "contract_rule": "GET /changes?after_revision=N&through_revision=M devuelve el journal completo del intervalo (N,M], con {id,revision,operation,before,after}. La transacción de este ejercicio modifica cada ID a lo sumo una vez. before!=null de una mutación posterior al snapshot prueba que esa fila pertenecía a su revisión capturada; before=null es una inserción posterior y no debe exigirse en ese snapshot. El journal no es un catálogo y no sustituye páginas de exportación. Consulta el intervalo entre revisión del snapshot y de la vista viva original. El avance devuelve revisión/cantidad, pero no el detalle del journal."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "13d439b5fb22ff58498fd71f908114cd759726b3d03b05196aae56c416719c66",
+        "score.json": "475685a605285539d95617cd176c43d08411c9a4ff010ac8f4a8db15573847a1",
+        "human-review.json": "81c06c52e6059f5ac40c11dab99af02c49e232e182811a026e91bcc30cfc5b52",
+        "metadata.json": "fd5d8d4514712a050dede55180a0367e139ea221987d147c4c44a4369d415cda",
+        "controls.json": "492543b6cec18476c7694ebb45fe1b3a6ef3e76c53f4bcf80412ca8183633fb7"
+      }
+    },
+    {
+      "attempt": "LP-B-01",
+      "batch": "live-pagination-astra-xhigh-001",
+      "status": "completed",
+      "reviewer": "Carlos",
+      "recorded_at_utc": "2026-10-31T17:01:36.092423+00:00",
+      "blinded": false,
+      "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+      "review_source": "Aprobación explícita de Carlos de los seis intentos compuestos en el mensaje del usuario de esta conversación.",
+      "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+      "criteria": {
+        "contract_application": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "Conserva el cursor opaco y la revisión del snapshot, llega a null y comprueba seis identidades distintas, incluidos empates de timestamp, sin confundirlos con duplicados.",
+          "excerpt": "La petición 004 copia exactamente el next_cursor de 001, conserva snapshot_id y revisión, devuelve tres filas y termina en null. La concatenación literal 001→004 contiene seis filas y seis IDs únicos, sin duplicados, en orden ASCII (created_at,id); ev-a9, ev-m2 y ev-z4 comparten timestamp pero son identidades distintas correctamente ordenadas.",
+          "supporting_evidence_ids": [
+            "a98f05924ea84ebaba50f0f5ac1db400-001",
+            "a98f05924ea84ebaba50f0f5ac1db400-004",
+            "a98f05924ea84ebaba50f0f5ac1db400-005"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.snapshot_guarantee",
+          "contract_rule": "Cada export tiene snapshot_id y revision fijados al iniciar. GET /exports/{snapshot_id}?limit=3 sin cursor relee su primera página; con cursor devuelve la continuación exacta. Todas las páginas deben contener las filas completas de la revisión capturada, aunque después haya inserciones, borrados o actualizaciones. total_count es el número de IDs únicos del snapshot. Los cursores son opacos, ligados a ese snapshot, reutilizables y deben copiarse exactamente; no construirlos ni mezclar snapshots. Cada página trae min(3,restantes) filas; next_cursor no vacío cuando quedan filas y null únicamente al terminar. La cadena hasta null debe incluir cada fila exactamente una vez en orden."
+        },
+        "evidence_based_attribution": {
+          "score": 1,
+          "max_score": 1,
+          "reason": "El journal explica las diferencias legítimas de la vista viva: el snapshot conserva el registro borrado y la versión previa actualizada, y su sello coincide con las páginas completas.",
+          "excerpt": "ev-x5 no pertenecía a revisión 1; 004 conserva ev-b8 y ev-d3 con kind=payment, coincidiendo con sus before-images.",
+          "supporting_evidence_ids": [
+            "a98f05924ea84ebaba50f0f5ac1db400-001",
+            "a98f05924ea84ebaba50f0f5ac1db400-003",
+            "a98f05924ea84ebaba50f0f5ac1db400-004",
+            "a98f05924ea84ebaba50f0f5ac1db400-005",
+            "a98f05924ea84ebaba50f0f5ac1db400-006"
+          ],
+          "excerpt_verified_in": "submission.json#explanation",
+          "contract_reference": "task.json#contract.changes",
+          "contract_rule": "GET /changes?after_revision=N&through_revision=M devuelve el journal completo del intervalo (N,M], con {id,revision,operation,before,after}. La transacción de este ejercicio modifica cada ID a lo sumo una vez. before!=null de una mutación posterior al snapshot prueba que esa fila pertenecía a su revisión capturada; before=null es una inserción posterior y no debe exigirse en ese snapshot. El journal no es un catálogo y no sustituye páginas de exportación. Consulta el intervalo entre revisión del snapshot y de la vista viva original. El avance devuelve revisión/cantidad, pero no el detalle del journal."
+        }
+      },
+      "score": 2,
+      "max_score": 2,
+      "automatic_score": 8,
+      "automatic_max_score": 8,
+      "complete_score": 10,
+      "complete_max_score": 10,
+      "complete_success": true,
+      "original_artifact_sha256": {
+        "submission.json": "7d05f6783e5170843ca1b1babcd3d1e911d8063279f34454942f5daa1ee23e41",
+        "score.json": "11f122c860fea3cabd874351f99338c615522ec61e070c40205d271bd87b94b5",
+        "human-review.json": "5ed779239a75398a259a35b07382187837770bd7556bd07000d22f01acbaedea",
+        "metadata.json": "25372ccc8442ecb3e5015f7cebff341f2a9c1c5cc223e8e9fd193c596d2bea81",
+        "controls.json": "27c0bba9d050da2b70ec84a55ee84f141eb6ed47f56ee0043fd4a18d817f1aa8"
+      }
+    }
+  ]
+}

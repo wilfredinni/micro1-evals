@@ -1,0 +1,18 @@
+name: deliver_cancel
+method: POST
+url: http://127.0.0.1:57363/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:57363"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("cancelled")});
+tests: |2-
+  test("deliver_cancel:0",()=>{const a=noodle.response.json()["delivery"]["local_status"]; const e="unrelated-sentinel"; expect(a).not.toEqual(e);});

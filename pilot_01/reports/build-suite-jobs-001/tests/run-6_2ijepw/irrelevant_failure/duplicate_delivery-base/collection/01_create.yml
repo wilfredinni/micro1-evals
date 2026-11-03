@@ -1,0 +1,24 @@
+name: create
+method: POST
+url: http://127.0.0.1:61210/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:61210"+path;
+    noodle.request.headers.set("Idempotency-Key",String(noodle.run.get("key")));
+    noodle.request.body.setJson({"dataset_id":noodle.run.get("dataset"),"format":noodle.run.get("format")});
+capture:
+  job:
+    value: body.job_id
+  accepted:
+    value: body.accepted_tick
+  ready:
+    value: body.ready_at_tick

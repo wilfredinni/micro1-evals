@@ -1,0 +1,21 @@
+name: repeat_cancel
+method: POST
+url: http://127.0.0.1:62857/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/deliver";
+    noodle.request.url="http://127.0.0.1:62857"+path;
+    noodle.request.body.setJson({"event_id":noodle.run.get("cancelled")});
+capture:
+  observed_11:
+    value: body.local.status
+tests: |2-
+  test("repeat_cancel:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});

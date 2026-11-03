@@ -1,0 +1,36 @@
+name: process_older_job_after_merge
+method: POST
+url: http://127.0.0.1:51763/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("job_two"))));
+    noodle.request.url="http://127.0.0.1:51763"+path;
+    noodle.request.body.setJson({});
+capture:
+  post_run_snapshot:
+    value: body.request
+tests: |2-
+  test("process_older_job_after_merge:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("process_older_job_after_merge:1",()=>{const a=noodle.response.json()["processed"]; const e=true; expect(a).toEqual(e);});
+  test("process_older_job_after_merge:2",()=>{const a=noodle.response.json()["request"]["mr_id"]; const e=noodle.run.get("mx"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:3",()=>{const a=noodle.response.json()["request"]["head_commit_id"]; const e=noodle.run.get("b"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:4",()=>{const a=noodle.response.json()["request"]["head_content"]; const e=noodle.run.get("content_b"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:5",()=>{const a=noodle.response.json()["request"]["approval_commit_id"]; const e=noodle.run.get("approved_b_id"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:6",()=>{const a=noodle.response.json()["request"]["approval_content"]; const e=noodle.run.get("approved_b_content"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:7",()=>{const a=noodle.response.json()["request"]["approval_active"]; const e=true; expect(a).toEqual(e);});
+  test("process_older_job_after_merge:8",()=>{const a=noodle.response.json()["request"]["approval_current"]; const e=true; expect(a).toEqual(e);});
+  test("process_older_job_after_merge:9",()=>{const a=noodle.response.json()["request"]["merged"]; const e=true; expect(a).toEqual(e);});
+  test("process_older_job_after_merge:10",()=>{const a=noodle.response.json()["request"]["merged_commit_id"]; const e=noodle.run.get("approved_b_id"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:11",()=>{const a=noodle.response.json()["request"]["merge_approval_commit_id"]; const e=noodle.run.get("approved_b_id"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:12",()=>{const a=noodle.response.json()["request"]["merged_content"]; const e=noodle.run.get("approved_b_content"); expect(a).toEqual(e);});
+  test("process_older_job_after_merge:13",()=>{const a=noodle.response.json()["request"]["pending_job_ids"]; const e=noodle.run.get("empty_jobs"); expect(Array.isArray(a)).toBe(true); expect(Array.isArray(e)).toBe(true); expect(a.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect(e.every(v=>v===null||['string','number','boolean'].includes(typeof v))).toBe(true); expect([...new Set(a.map(v=>JSON.stringify(v)))].sort()).toEqual([...new Set(e.map(v=>JSON.stringify(v)))].sort());});
+  test("process_older_job_after_merge:14",()=>{const a=noodle.response.json()["request"]["approval_history"]; const e=noodle.run.get("history_ab"); expect(a).toEqual(e);});

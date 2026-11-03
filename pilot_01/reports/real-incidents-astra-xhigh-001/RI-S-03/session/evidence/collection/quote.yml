@@ -1,0 +1,25 @@
+name: quote
+method: GET
+url: http://127.0.0.1:50911/objects/obj-new
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+assert:
+  - expression: status
+    operator: equals
+    value: 200
+  - expression: body.object
+    operator: equals
+    value:
+      id: obj-new
+      value: created:11
+      etag: '"obj-new-write-5"'
+  - expression: body.error.code
+    operator: equals
+    value: null
+  - expression: body.read_available
+    operator: equals
+    value: true

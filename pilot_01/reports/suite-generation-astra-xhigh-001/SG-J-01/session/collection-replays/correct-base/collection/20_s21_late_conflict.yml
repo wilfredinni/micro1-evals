@@ -1,0 +1,21 @@
+name: s21_late_conflict
+method: POST
+url: http://127.0.0.1:57303/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/exports";
+    noodle.request.url="http://127.0.0.1:57303"+path;
+    noodle.request.headers.set("Idempotency-Key",String("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"));
+    noodle.request.body.setJson({"dataset_id":noodle.run.get("ds"),"format":noodle.run.get("alt")});
+tests: |2-
+  test("s21_late_conflict:0",()=>{const a=noodle.response.status; const e=409; expect(a).toEqual(e);});
+  test("s21_late_conflict:1",()=>{const a=noodle.response.json()["error"]["code"]; const e="idempotency_conflict"; expect(a).toEqual(e);});
+  test("s21_late_conflict:2",()=>{const a=noodle.response.json()["tick"]; const e=noodle.run.get("late_tick"); expect(a).toEqual(e);});

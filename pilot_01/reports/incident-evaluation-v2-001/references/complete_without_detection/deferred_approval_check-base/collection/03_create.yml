@@ -1,0 +1,19 @@
+name: create
+method: POST
+url: http://127.0.0.1:53800/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/merge-requests";
+    noodle.request.url="http://127.0.0.1:53800"+path;
+    noodle.request.body.setJson({"commit_id":noodle.run.get("initial")});
+capture:
+  mr:
+    value: body.mr_id

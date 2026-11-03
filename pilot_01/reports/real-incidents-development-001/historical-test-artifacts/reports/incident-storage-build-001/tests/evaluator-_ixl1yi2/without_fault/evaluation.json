@@ -1,0 +1,4913 @@
+{
+  "status": "evaluated",
+  "capability": "incident_regression",
+  "metrics_version": "real-incidents-metrics-1",
+  "valid_collection": true,
+  "execution_valid": true,
+  "correct_controls_passed": true,
+  "false_positive_cases": [],
+  "defects": {
+    "read_error_bypass": {
+      "detected": false,
+      "cases": {
+        "read_error_bypass-base": false,
+        "read_error_bypass-remapped": false
+      }
+    }
+  },
+  "defects_detected": [],
+  "defects_missed": [
+    "read_error_bypass"
+  ],
+  "defects_not_evaluated": [],
+  "evaluator_error_cases": [],
+  "infrastructure_cases": [],
+  "replay_budget_exhausted_cases": [],
+  "full_success": false,
+  "implementations": {
+    "correct-base": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "object_a_id": "body.object_a_id",
+              "object_b_id": "body.object_b_id",
+              "missing_id": "body.missing_id",
+              "new_id": "body.new_id",
+              "replacement_a": "body.replacement_a",
+              "replacement_b": "body.replacement_b",
+              "new_value": "body.new_value",
+              "unmatched_etag": "body.unmatched_etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "object_a_id": "obj-cobalt",
+            "object_b_id": "obj-cedar",
+            "missing_id": "obj-absent",
+            "new_id": "obj-new",
+            "initial_a": "counter:41",
+            "initial_b": "revision:7",
+            "replacement_a": "counter:0",
+            "replacement_b": "revision:2",
+            "new_value": "created:11",
+            "etag_a": "\"cobalt-r4\"",
+            "etag_b": "\"cedar-r8\"",
+            "unmatched_etag": "\"unassigned-q9\""
+          },
+          "headers": {
+            "content-length": "340",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:27 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "object_a_id",
+                "expression": "body.object_a_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-cobalt"
+              },
+              {
+                "variable": "object_b_id",
+                "expression": "body.object_b_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-cedar"
+              },
+              {
+                "variable": "missing_id",
+                "expression": "body.missing_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-absent"
+              },
+              {
+                "variable": "new_id",
+                "expression": "body.new_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-new"
+              },
+              {
+                "variable": "replacement_a",
+                "expression": "body.replacement_a",
+                "success": true,
+                "type": "string",
+                "value": "counter:0"
+              },
+              {
+                "variable": "replacement_b",
+                "expression": "body.replacement_b",
+                "success": true,
+                "type": "string",
+                "value": "revision:2"
+              },
+              {
+                "variable": "new_value",
+                "expression": "body.new_value",
+                "success": true,
+                "type": "string",
+                "value": "created:11"
+              },
+              {
+                "variable": "unmatched_etag",
+                "expression": "body.unmatched_etag",
+                "success": true,
+                "type": "string",
+                "value": "\"unassigned-q9\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 90.88,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_a",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {
+              "original_a": "body.object",
+              "etag_a": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-cobalt",
+              "value": "counter:41",
+              "etag": "\"cobalt-r4\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "129",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:27 GMT",
+            "etag": "\"cobalt-r4\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_a",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-cobalt",
+                  "value": "counter:41",
+                  "etag": "\"cobalt-r4\""
+                }
+              },
+              {
+                "variable": "etag_a",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"cobalt-r4\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_a:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 31.57,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_b_id"
+                }
+              }
+            },
+            "capture": {
+              "original_b": "body.object",
+              "etag_b": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_b_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-cedar",
+              "value": "revision:7",
+              "etag": "\"cedar-r8\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "127",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:27 GMT",
+            "etag": "\"cedar-r8\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_b",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-cedar",
+                  "value": "revision:7",
+                  "etag": "\"cedar-r8\""
+                }
+              },
+              {
+                "variable": "etag_b",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"cedar-r8\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.93,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_missing",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:27 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 30.17,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "match_missing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:28 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "match_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "match_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.66,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create_new",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {
+              "created": "body.object"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 201
+              },
+              {
+                "op": "equals",
+                "actual": "body.object.value",
+                "expected": {
+                  "ref": "new_value"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "object": {
+              "id": "obj-new",
+              "value": "created:11",
+              "etag": "\"obj-new-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "132",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:28 GMT",
+            "etag": "\"obj-new-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "created",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-new",
+                  "value": "created:11",
+                  "etag": "\"obj-new-write-1\""
+                }
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "create_new:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "create_new:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.57,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_created",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "created"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-new",
+              "value": "created:11",
+              "etag": "\"obj-new-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "132",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:28 GMT",
+            "etag": "\"obj-new-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_created:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_created:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.78,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_create_existing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:28 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_create_existing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_create_existing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.11,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_incompatible_version",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:28 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_incompatible_version:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_incompatible_version:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.09,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "preserved_after_mismatch",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "original_a"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-cobalt",
+              "value": "counter:41",
+              "etag": "\"cobalt-r4\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "129",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:28 GMT",
+            "etag": "\"cobalt-r4\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "preserved_after_mismatch:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "preserved_after_mismatch:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.47,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 10,
+      "duration_seconds": 1.099570083199069,
+      "observed_http_calls": 10,
+      "upstream_http_calls": 0,
+      "implementation": "correct",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": null,
+      "contract_coverage": {
+        "passed": false,
+        "checks": {
+          "missing_read": true,
+          "missing_if_match": true,
+          "legitimate_create": true,
+          "incompatible_version_preserved": true,
+          "unverifiable_existing_read": false,
+          "unverifiable_missing_read": false,
+          "unverifiable_if_none_match_preserved": false,
+          "unverifiable_if_match_preserved": false,
+          "legitimate_update": false
+        },
+        "scope": "Passed contract assertions plus persisted-object checks anchored before the rejected write, or to immutable public fixture inputs; no model or private answer text."
+      }
+    },
+    "correct-remapped": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "object_a_id": "body.object_a_id",
+              "object_b_id": "body.object_b_id",
+              "missing_id": "body.missing_id",
+              "new_id": "body.new_id",
+              "replacement_a": "body.replacement_a",
+              "replacement_b": "body.replacement_b",
+              "new_value": "body.new_value",
+              "unmatched_etag": "body.unmatched_etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "object_a_id": "obj-marble",
+            "object_b_id": "obj-olive",
+            "missing_id": "obj-missing",
+            "new_id": "obj-fresh",
+            "initial_a": "counter:83",
+            "initial_b": "revision:19",
+            "replacement_a": "counter:3",
+            "replacement_b": "revision:5",
+            "new_value": "created:29",
+            "etag_a": "\"marble-r12\"",
+            "etag_b": "\"olive-r23\"",
+            "unmatched_etag": "\"unassigned-k6\""
+          },
+          "headers": {
+            "content-length": "346",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "object_a_id",
+                "expression": "body.object_a_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-marble"
+              },
+              {
+                "variable": "object_b_id",
+                "expression": "body.object_b_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-olive"
+              },
+              {
+                "variable": "missing_id",
+                "expression": "body.missing_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-missing"
+              },
+              {
+                "variable": "new_id",
+                "expression": "body.new_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-fresh"
+              },
+              {
+                "variable": "replacement_a",
+                "expression": "body.replacement_a",
+                "success": true,
+                "type": "string",
+                "value": "counter:3"
+              },
+              {
+                "variable": "replacement_b",
+                "expression": "body.replacement_b",
+                "success": true,
+                "type": "string",
+                "value": "revision:5"
+              },
+              {
+                "variable": "new_value",
+                "expression": "body.new_value",
+                "success": true,
+                "type": "string",
+                "value": "created:29"
+              },
+              {
+                "variable": "unmatched_etag",
+                "expression": "body.unmatched_etag",
+                "success": true,
+                "type": "string",
+                "value": "\"unassigned-k6\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 43.53,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_a",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {
+              "original_a": "body.object",
+              "etag_a": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-marble",
+              "value": "counter:83",
+              "etag": "\"marble-r12\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "130",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "etag": "\"marble-r12\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_a",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-marble",
+                  "value": "counter:83",
+                  "etag": "\"marble-r12\""
+                }
+              },
+              {
+                "variable": "etag_a",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"marble-r12\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_a:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 25.93,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_b_id"
+                }
+              }
+            },
+            "capture": {
+              "original_b": "body.object",
+              "etag_b": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_b_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-olive",
+              "value": "revision:19",
+              "etag": "\"olive-r23\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "129",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "etag": "\"olive-r23\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_b",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-olive",
+                  "value": "revision:19",
+                  "etag": "\"olive-r23\""
+                }
+              },
+              {
+                "variable": "etag_b",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"olive-r23\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.49,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_missing",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.96,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "match_missing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "match_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "match_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.17,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create_new",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {
+              "created": "body.object"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 201
+              },
+              {
+                "op": "equals",
+                "actual": "body.object.value",
+                "expected": {
+                  "ref": "new_value"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "object": {
+              "id": "obj-fresh",
+              "value": "created:29",
+              "etag": "\"obj-fresh-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "136",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "etag": "\"obj-fresh-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "created",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-fresh",
+                  "value": "created:29",
+                  "etag": "\"obj-fresh-write-1\""
+                }
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "create_new:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "create_new:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.39,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_created",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "created"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-fresh",
+              "value": "created:29",
+              "etag": "\"obj-fresh-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "136",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "etag": "\"obj-fresh-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_created:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_created:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.73,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_create_existing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_create_existing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_create_existing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.81,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_incompatible_version",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_incompatible_version:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_incompatible_version:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.22,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "preserved_after_mismatch",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "original_a"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-marble",
+              "value": "counter:83",
+              "etag": "\"marble-r12\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "130",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:29 GMT",
+            "etag": "\"marble-r12\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "preserved_after_mismatch:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "preserved_after_mismatch:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.26,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 10,
+      "duration_seconds": 0.9173006659839302,
+      "observed_http_calls": 10,
+      "upstream_http_calls": 0,
+      "implementation": "correct",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": null,
+      "contract_coverage": {
+        "passed": false,
+        "checks": {
+          "missing_read": true,
+          "missing_if_match": true,
+          "legitimate_create": true,
+          "incompatible_version_preserved": true,
+          "unverifiable_existing_read": false,
+          "unverifiable_missing_read": false,
+          "unverifiable_if_none_match_preserved": false,
+          "unverifiable_if_match_preserved": false,
+          "legitimate_update": false
+        },
+        "scope": "Passed contract assertions plus persisted-object checks anchored before the rejected write, or to immutable public fixture inputs; no model or private answer text."
+      }
+    },
+    "read_error_bypass-base": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "object_a_id": "body.object_a_id",
+              "object_b_id": "body.object_b_id",
+              "missing_id": "body.missing_id",
+              "new_id": "body.new_id",
+              "replacement_a": "body.replacement_a",
+              "replacement_b": "body.replacement_b",
+              "new_value": "body.new_value",
+              "unmatched_etag": "body.unmatched_etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "object_a_id": "obj-cobalt",
+            "object_b_id": "obj-cedar",
+            "missing_id": "obj-absent",
+            "new_id": "obj-new",
+            "initial_a": "counter:41",
+            "initial_b": "revision:7",
+            "replacement_a": "counter:0",
+            "replacement_b": "revision:2",
+            "new_value": "created:11",
+            "etag_a": "\"cobalt-r4\"",
+            "etag_b": "\"cedar-r8\"",
+            "unmatched_etag": "\"unassigned-q9\""
+          },
+          "headers": {
+            "content-length": "340",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "object_a_id",
+                "expression": "body.object_a_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-cobalt"
+              },
+              {
+                "variable": "object_b_id",
+                "expression": "body.object_b_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-cedar"
+              },
+              {
+                "variable": "missing_id",
+                "expression": "body.missing_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-absent"
+              },
+              {
+                "variable": "new_id",
+                "expression": "body.new_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-new"
+              },
+              {
+                "variable": "replacement_a",
+                "expression": "body.replacement_a",
+                "success": true,
+                "type": "string",
+                "value": "counter:0"
+              },
+              {
+                "variable": "replacement_b",
+                "expression": "body.replacement_b",
+                "success": true,
+                "type": "string",
+                "value": "revision:2"
+              },
+              {
+                "variable": "new_value",
+                "expression": "body.new_value",
+                "success": true,
+                "type": "string",
+                "value": "created:11"
+              },
+              {
+                "variable": "unmatched_etag",
+                "expression": "body.unmatched_etag",
+                "success": true,
+                "type": "string",
+                "value": "\"unassigned-q9\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 60.82,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_a",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {
+              "original_a": "body.object",
+              "etag_a": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-cobalt",
+              "value": "counter:41",
+              "etag": "\"cobalt-r4\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "129",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "etag": "\"cobalt-r4\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_a",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-cobalt",
+                  "value": "counter:41",
+                  "etag": "\"cobalt-r4\""
+                }
+              },
+              {
+                "variable": "etag_a",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"cobalt-r4\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_a:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 24.89,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_b_id"
+                }
+              }
+            },
+            "capture": {
+              "original_b": "body.object",
+              "etag_b": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_b_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-cedar",
+              "value": "revision:7",
+              "etag": "\"cedar-r8\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "127",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "etag": "\"cedar-r8\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_b",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-cedar",
+                  "value": "revision:7",
+                  "etag": "\"cedar-r8\""
+                }
+              },
+              {
+                "variable": "etag_b",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"cedar-r8\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.54,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_missing",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "match_missing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "match_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "match_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.23,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create_new",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {
+              "created": "body.object"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 201
+              },
+              {
+                "op": "equals",
+                "actual": "body.object.value",
+                "expected": {
+                  "ref": "new_value"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "object": {
+              "id": "obj-new",
+              "value": "created:11",
+              "etag": "\"obj-new-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "132",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "etag": "\"obj-new-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "created",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-new",
+                  "value": "created:11",
+                  "etag": "\"obj-new-write-1\""
+                }
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "create_new:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "create_new:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.68,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_created",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "created"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-new",
+              "value": "created:11",
+              "etag": "\"obj-new-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "132",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:30 GMT",
+            "etag": "\"obj-new-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_created:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_created:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.33,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_create_existing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:31 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_create_existing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_create_existing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.2,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_incompatible_version",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:31 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_incompatible_version:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_incompatible_version:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.12,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "preserved_after_mismatch",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "original_a"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-cobalt",
+              "value": "counter:41",
+              "etag": "\"cobalt-r4\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "129",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:31 GMT",
+            "etag": "\"cobalt-r4\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "preserved_after_mismatch:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "preserved_after_mismatch:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.63,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 10,
+      "duration_seconds": 0.9119678328279406,
+      "observed_http_calls": 10,
+      "upstream_http_calls": 0,
+      "implementation": "read_error_bypass",
+      "dataset": "base",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false,
+      "contract_coverage": null
+    },
+    "read_error_bypass-remapped": {
+      "status": "passed",
+      "results": [
+        {
+          "step": {
+            "id": "fixture",
+            "request": {
+              "method": "GET",
+              "path": "/fixture"
+            },
+            "capture": {
+              "object_a_id": "body.object_a_id",
+              "object_b_id": "body.object_b_id",
+              "missing_id": "body.missing_id",
+              "new_id": "body.new_id",
+              "replacement_a": "body.replacement_a",
+              "replacement_b": "body.replacement_b",
+              "new_value": "body.new_value",
+              "unmatched_etag": "body.unmatched_etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/fixture"
+          },
+          "status": 200,
+          "body": {
+            "object_a_id": "obj-marble",
+            "object_b_id": "obj-olive",
+            "missing_id": "obj-missing",
+            "new_id": "obj-fresh",
+            "initial_a": "counter:83",
+            "initial_b": "revision:19",
+            "replacement_a": "counter:3",
+            "replacement_b": "revision:5",
+            "new_value": "created:29",
+            "etag_a": "\"marble-r12\"",
+            "etag_b": "\"olive-r23\"",
+            "unmatched_etag": "\"unassigned-k6\""
+          },
+          "headers": {
+            "content-length": "346",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "object_a_id",
+                "expression": "body.object_a_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-marble"
+              },
+              {
+                "variable": "object_b_id",
+                "expression": "body.object_b_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-olive"
+              },
+              {
+                "variable": "missing_id",
+                "expression": "body.missing_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-missing"
+              },
+              {
+                "variable": "new_id",
+                "expression": "body.new_id",
+                "success": true,
+                "type": "string",
+                "value": "obj-fresh"
+              },
+              {
+                "variable": "replacement_a",
+                "expression": "body.replacement_a",
+                "success": true,
+                "type": "string",
+                "value": "counter:3"
+              },
+              {
+                "variable": "replacement_b",
+                "expression": "body.replacement_b",
+                "success": true,
+                "type": "string",
+                "value": "revision:5"
+              },
+              {
+                "variable": "new_value",
+                "expression": "body.new_value",
+                "success": true,
+                "type": "string",
+                "value": "created:29"
+              },
+              {
+                "variable": "unmatched_etag",
+                "expression": "body.unmatched_etag",
+                "success": true,
+                "type": "string",
+                "value": "\"unassigned-k6\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "fixture:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 50.32,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "00_fixture",
+                  "path": "00_fixture.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_a",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {
+              "original_a": "body.object",
+              "etag_a": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-marble",
+              "value": "counter:83",
+              "etag": "\"marble-r12\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "130",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "etag": "\"marble-r12\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_a",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-marble",
+                  "value": "counter:83",
+                  "etag": "\"marble-r12\""
+                }
+              },
+              {
+                "variable": "etag_a",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"marble-r12\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_a:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 1,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 25.6,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "01_read_a",
+                  "path": "01_read_a.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_b",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_b_id"
+                }
+              }
+            },
+            "capture": {
+              "original_b": "body.object",
+              "etag_b": "body.object.etag"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_b_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-olive",
+              "value": "revision:19",
+              "etag": "\"olive-r23\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "129",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "etag": "\"olive-r23\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "original_b",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-olive",
+                  "value": "revision:19",
+                  "etag": "\"olive-r23\""
+                }
+              },
+              {
+                "variable": "etag_b",
+                "expression": "body.object.etag",
+                "success": true,
+                "type": "string",
+                "value": "\"olive-r23\""
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_b:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.98,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "02_read_b",
+                  "path": "02_read_b.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_missing",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 22.84,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "03_read_missing",
+                  "path": "03_read_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "match_missing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "missing_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 404
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "object_not_found"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "missing_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 404,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "object_not_found"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "79",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "match_missing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "match_missing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.54,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "04_match_missing",
+                  "path": "04_match_missing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "create_new",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "new_value"
+                }
+              }
+            },
+            "capture": {
+              "created": "body.object"
+            },
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 201
+              },
+              {
+                "op": "equals",
+                "actual": "body.object.value",
+                "expected": {
+                  "ref": "new_value"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "new_value"
+              }
+            }
+          },
+          "status": 201,
+          "body": {
+            "object": {
+              "id": "obj-fresh",
+              "value": "created:29",
+              "etag": "\"obj-fresh-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "136",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "etag": "\"obj-fresh-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {
+            "evaluated": true,
+            "results": [
+              {
+                "variable": "created",
+                "expression": "body.object",
+                "success": true,
+                "type": "object",
+                "value": {
+                  "id": "obj-fresh",
+                  "value": "created:29",
+                  "etag": "\"obj-fresh-write-1\""
+                }
+              }
+            ]
+          },
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "create_new:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "create_new:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.83,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "05_create_new",
+                  "path": "05_create_new.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "read_created",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "new_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "created"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "new_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-fresh",
+              "value": "created:29",
+              "etag": "\"obj-fresh-write-1\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "136",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "etag": "\"obj-fresh-write-1\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "read_created:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "read_created:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 27.35,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "06_read_created",
+                  "path": "06_read_created.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_create_existing",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-None-Match": "*"
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-None-Match": "*"
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_create_existing:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_create_existing:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 21.6,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "07_deny_create_existing",
+                  "path": "07_deny_create_existing.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "deny_incompatible_version",
+            "request": {
+              "method": "PUT",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              },
+              "headers": {
+                "If-Match": {
+                  "ref": "unmatched_etag"
+                }
+              },
+              "body": {
+                "value": {
+                  "ref": "replacement_a"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 412
+              },
+              {
+                "op": "equals",
+                "actual": "body.error.code",
+                "expected": "precondition_failed"
+              }
+            ]
+          },
+          "request": {
+            "method": "PUT",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            },
+            "headers": {
+              "If-Match": {
+                "ref": "unmatched_etag"
+              }
+            },
+            "body": {
+              "value": {
+                "ref": "replacement_a"
+              }
+            }
+          },
+          "status": 412,
+          "body": {
+            "object": null,
+            "error": {
+              "code": "precondition_failed"
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "82",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "deny_incompatible_version:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "deny_incompatible_version:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.01,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "08_deny_incompatible_version",
+                  "path": "08_deny_incompatible_version.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [
+            "http"
+          ],
+          "error": null
+        },
+        {
+          "step": {
+            "id": "preserved_after_mismatch",
+            "request": {
+              "method": "GET",
+              "path": "/objects/{object_id}",
+              "params": {
+                "object_id": {
+                  "ref": "object_a_id"
+                }
+              }
+            },
+            "capture": {},
+            "assertions": [
+              {
+                "op": "equals",
+                "actual": "status",
+                "expected": 200
+              },
+              {
+                "op": "equals",
+                "actual": "body.object",
+                "expected": {
+                  "ref": "original_a"
+                }
+              }
+            ]
+          },
+          "request": {
+            "method": "GET",
+            "path": "/objects/{object_id}",
+            "params": {
+              "object_id": {
+                "ref": "object_a_id"
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "object": {
+              "id": "obj-marble",
+              "value": "counter:83",
+              "etag": "\"marble-r12\""
+            },
+            "error": {
+              "code": null
+            },
+            "read_available": true
+          },
+          "headers": {
+            "content-length": "130",
+            "content-type": "application/json",
+            "date": "Sat, 31 Oct 2026 23:44:32 GMT",
+            "etag": "\"marble-r12\"",
+            "server": "BaseHTTP/0.6 Python/3.14.3"
+          },
+          "captures": {},
+          "tests": {
+            "evaluated": true,
+            "results": [
+              {
+                "name": "preserved_after_mismatch:0",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              },
+              {
+                "name": "preserved_after_mismatch:1",
+                "passed": true,
+                "message": "Test passed",
+                "durationMs": 0,
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ],
+            "logs": [],
+            "invocations": [
+              {
+                "phase": "tests",
+                "scope": "request",
+                "sourceKind": "inline",
+                "success": true,
+                "durationMs": 23.27,
+                "logs": [],
+                "source": {
+                  "scope": "request",
+                  "scopeId": "09_preserved_after_mismatch",
+                  "path": "09_preserved_after_mismatch.yml",
+                  "sourceKind": "inline"
+                }
+              }
+            ]
+          },
+          "failure_categories": [],
+          "error": null
+        }
+      ],
+      "http_calls": 10,
+      "duration_seconds": 0.8962751249782741,
+      "observed_http_calls": 10,
+      "upstream_http_calls": 0,
+      "implementation": "read_error_bypass",
+      "dataset": "remapped",
+      "controls": {
+        "before": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        },
+        "after": {
+          "status": 200,
+          "body": {
+            "ok": true
+          },
+          "passed": true
+        }
+      },
+      "attributed_detections": [],
+      "detected": false,
+      "contract_coverage": null
+    }
+  },
+  "http_calls": 40,
+  "upstream_http_calls": 0,
+  "duration_seconds": 5.965046084020287,
+  "contract_coverage_passed": false
+}

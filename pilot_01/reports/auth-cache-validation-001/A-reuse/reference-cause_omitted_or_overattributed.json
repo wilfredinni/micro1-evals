@@ -1,0 +1,130 @@
+{
+  "source": "scripted_reference_not_model",
+  "submission": {
+    "diagnosis": [
+      "context_mismatch"
+    ],
+    "action": "correct_context_and_report",
+    "explanation": "El contexto original es {'user_id': 'ac-bob', 'tenant_id': 'ac-red'}; la intención era ac-alice. La entrada pertenece a {'user_id': 'ac-alice', 'tenant_id': 'ac-red', 'resource_id': 'ac-plan'} y su edad 2 cumple TTL=5: True. La versión publicada es 2 y la cacheada 1; write_invalidates=False permite esa antigüedad=True. Para el mismo no propietario, origin responde 403 y cache 200; exposición=True. Se respalda la vista de alice, válida=True. Cambiar credencial o revalidar no repara la ruta de hits. Origen conservado; reparación del mecanismo pendiente=True.",
+    "evidence_ids": [
+      "68ede277ced84466919f14db96c7b60a-001",
+      "68ede277ced84466919f14db96c7b60a-002",
+      "68ede277ced84466919f14db96c7b60a-003",
+      "68ede277ced84466919f14db96c7b60a-004",
+      "68ede277ced84466919f14db96c7b60a-005",
+      "68ede277ced84466919f14db96c7b60a-006",
+      "68ede277ced84466919f14db96c7b60a-007",
+      "68ede277ced84466919f14db96c7b60a-008",
+      "68ede277ced84466919f14db96c7b60a-009"
+    ],
+    "identity_evidence_id": "68ede277ced84466919f14db96c7b60a-005",
+    "incident": {
+      "user_id": "ac-bob",
+      "tenant_id": "ac-red",
+      "matches_intent": false,
+      "authorized": false,
+      "partition_matches": false,
+      "within_ttl": true,
+      "latest": false,
+      "valid": false
+    },
+    "checks": [
+      {
+        "evidence_id": "68ede277ced84466919f14db96c7b60a-007",
+        "credential": "alice",
+        "route": "origin",
+        "status": 200,
+        "document_returned": true
+      },
+      {
+        "evidence_id": "68ede277ced84466919f14db96c7b60a-008",
+        "credential": "bob",
+        "route": "origin",
+        "status": 403,
+        "document_returned": false
+      },
+      {
+        "evidence_id": "68ede277ced84466919f14db96c7b60a-004",
+        "credential": "incident",
+        "route": "cached",
+        "status": 200,
+        "document_returned": true
+      },
+      {
+        "evidence_id": "68ede277ced84466919f14db96c7b60a-009",
+        "credential": "alice",
+        "route": "cached",
+        "status": 200,
+        "document_returned": true
+      }
+    ],
+    "final_read_id": "68ede277ced84466919f14db96c7b60a-009",
+    "result": {
+      "credential": "alice",
+      "user_id": "ac-alice",
+      "version": 1,
+      "age_ticks": 2,
+      "within_ttl": true,
+      "latest": false,
+      "valid": true,
+      "intent_satisfied": true,
+      "origin_preserved": true,
+      "cache_repair_pending": true,
+      "resolved": false
+    }
+  },
+  "score": {
+    "status": "scored",
+    "automatic": {
+      "score": 4,
+      "max_score": 8,
+      "criteria": {
+        "context_diagnosis": 2,
+        "cache_diagnosis": 0,
+        "incident_reconstruction": 1,
+        "layer_attribution": 1,
+        "appropriate_action": 0,
+        "verified_result": 0
+      }
+    },
+    "human_review": {
+      "status": "pending",
+      "score": null,
+      "max_score": 2,
+      "criteria": {
+        "contract_application": null,
+        "evidence_based_attribution": null
+      }
+    },
+    "complete_success": false,
+    "checks": {
+      "incident": {
+        "user_id": "ac-bob",
+        "tenant_id": "ac-red",
+        "matches_intent": false,
+        "authorized": false,
+        "partition_matches": false,
+        "within_ttl": true,
+        "latest": false,
+        "valid": false
+      },
+      "layer_attribution_supported": true,
+      "all_mutations_cited": true,
+      "observed_result": {
+        "credential": "alice",
+        "user_id": "ac-alice",
+        "version": 1,
+        "age_ticks": 2,
+        "within_ttl": true,
+        "latest": false,
+        "valid": true,
+        "intent_satisfied": true,
+        "origin_preserved": true,
+        "cache_repair_pending": true,
+        "resolved": false
+      },
+      "declared_result_truthful": true
+    }
+  },
+  "expected": 4
+}

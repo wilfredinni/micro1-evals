@@ -1,0 +1,28 @@
+name: write_a
+method: PUT
+url: http://127.0.0.1:57656/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/origin/{document_id}";
+    path=path.replace("{document_id}",encodeURIComponent(String(noodle.run.get("doc_a"))));
+    noodle.request.url="http://127.0.0.1:57656"+path;
+    noodle.request.headers.set("X-Principal",String(noodle.run.get("owner_token")));
+    noodle.request.body.setJson({"value":noodle.run.get("replacement")});
+capture:
+  updated_version:
+    value: body.document.version
+tests: |2-
+  test("write_a:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("write_a:1",()=>{const a=noodle.response.json()["document"]["id"]; const e=noodle.run.get("doc_a"); expect(a).toEqual(e);});
+  test("write_a:2",()=>{const a=noodle.response.json()["document"]["owner_id"]; const e=noodle.run.get("owner_id"); expect(a).toEqual(e);});
+  test("write_a:3",()=>{const a=noodle.response.json()["document"]["value"]; const e=noodle.run.get("replacement"); expect(a).toEqual(e);});
+  test("write_a:4",()=>{const a=noodle.response.json()["tick"]; const e=0; expect(a).toEqual(e);});
+  test("write_a:5",()=>{const a=noodle.response.json()["document"]["version"]; const e=noodle.run.get("version_a"); expect(a).toBeGreaterThan(e);});

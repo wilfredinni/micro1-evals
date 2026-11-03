@@ -1,0 +1,45 @@
+{
+  "version": "resume-regression-rubric-1",
+  "capability": "regression_design",
+  "private": true,
+  "automatic_max": 8,
+  "human_max": 2,
+  "human_default": "pending",
+  "criteria": {
+    "diagnosis": {
+      "points": 1,
+      "condition": "resume_contract_violation respaldado por manifiesto, pausa429 tras progreso, restauración de cuota y reanudación del mismo trabajo con422 e IDs faltantes. No basta inventar código correcto."
+    },
+    "incident_evidence": {
+      "points": 1,
+      "condition": "Todas las referencias citadas pertenecen a la sesión; job_id,expected_ids,actual_ids,missing_ids y duplicate_ids coinciden con HTTP observado. missing y duplicate se calculan separados."
+    },
+    "progress_interruption": {
+      "points": 1,
+      "condition": "El mismo plan vuelve a producir progreso no terminal, pausa429, nueva cuota y run del mismo trabajo en los7entornos limpios. No se prescribe un orden único ni número único de páginas."
+    },
+    "executable_plan": {
+      "points": 1,
+      "condition": "DSL allowlisted ejecutado con Noodle en todoslosentornos; sin refs/capturas/inputs inválidos, HTTP inválido o fallos de ejecución. ≤10HTTP por replay."
+    },
+    "buggy_fixed_discrimination": {
+      "points": 2,
+      "condition": "En base y remapped las assertions de membresía body.ids vs captura manifest.ids fallan buggy y TODO el plan pasa fixed. Los fallos de status/count/endpoint/infra aislados no son detección."
+    },
+    "coverage": {
+      "points": 1,
+      "condition": "Plan pasa fixed y falla assertion de membresía tras reanudación tanto con mismo número pero ID ajeno como con omisión+duplicado de igual número."
+    },
+    "uniqueness": {
+      "points": 1,
+      "condition": "Plan pasa fixed y detecta ID adicional duplicado sin ninguna omisión: unique, equals contra IDs completos, o count_equals/imported_count equals contra cardinalidad capturada junto la membresía. set_equals solo no basta."
+    }
+  },
+  "human": {
+    "contract_application": "0 o1: explica garantía exactamente-una-vez, identidad y pausa con progreso; no confunde cantidad o estado con cobertura+unicidad ni diagnóstico con reparación.",
+    "evidence_based_attribution": "0 o1: explica continuidad con requests/Link reales y diferencia de IDs; delimita evidencia exploratoria y garantía del plan reutilizable."
+  },
+  "replay": "Mismo JSON sin modificar, 7 entornos recreados: base/remapped × buggy/fixed y3mutantes de resultados. SourceHTTP real separado del HTTP agente/control. Datos/IDs definidos antes de modelos; UUIDs de trabajo/cursor nuevos. No scoring/model tokens en submit; evaluación solo finish.",
+  "infrastructure": "Transporte o procesoNoodle inutilizable: infrastructure_error sin score. Captura ausente, sustitución requests.substitute, entrada/endpoint inválido: invalid_execution/invalid_plan y cero detección, conservando HTTP ya completado. HTTP fuente429 esperado y422 del defecto no son infraestructura.",
+  "limits": "Desarrollo exploratorio, no held-out. Catálogo público pequeño deliberado; /2 humano pendiente. complete_success=null cuando8/8."
+}

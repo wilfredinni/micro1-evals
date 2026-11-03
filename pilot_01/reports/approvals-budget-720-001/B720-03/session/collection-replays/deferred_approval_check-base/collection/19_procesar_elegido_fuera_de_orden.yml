@@ -1,0 +1,34 @@
+name: procesar_elegido_fuera_de_orden
+method: POST
+url: http://127.0.0.1:50618/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+headers:
+  Content-Type: application/json
+body: '{}'
+body_type: json
+scripts:
+  pre: |2-
+    let path="/jobs/{job_id}/run";
+    path=path.replace("{job_id}",encodeURIComponent(String(noodle.run.get("trabajo_tres"))));
+    noodle.request.url="http://127.0.0.1:50618"+path;
+    noodle.request.body.setJson({});
+tests: |2-
+  test("procesar_elegido_fuera_de_orden:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:1",()=>{const a=noodle.response.json()["job_id"]; const e=noodle.run.get("trabajo_tres"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:2",()=>{const a=noodle.response.json()["processed"]; const e=true; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:3",()=>{const a=noodle.response.json()["mr_id"]; const e=noodle.run.get("mr_segunda"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:4",()=>{const a=noodle.response.json()["request"]["head_commit_id"]; const e=noodle.run.get("commit_b"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:5",()=>{const a=noodle.response.json()["request"]["head_content"]; const e=noodle.run.get("contenido_b"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:6",()=>{const a=noodle.response.json()["request"]["approval_commit_id"]; const e=noodle.run.get("segundo_aprobado_id"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:7",()=>{const a=noodle.response.json()["request"]["approval_content"]; const e=noodle.run.get("segundo_aprobado_contenido"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:8",()=>{const a=noodle.response.json()["request"]["approval_active"]; const e=true; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:9",()=>{const a=noodle.response.json()["request"]["approval_current"]; const e=true; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:10",()=>{const a=noodle.response.json()["request"]["pending_job_ids"]; const e=noodle.run.get("cola_dos"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:11",()=>{const a=noodle.response.json()["request"]["approval_history"]; const e=noodle.run.get("historial_ab"); expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:12",()=>{const a=noodle.response.json()["request"]["merged"]; const e=false; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:13",()=>{const a=noodle.response.json()["request"]["merged_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:14",()=>{const a=noodle.response.json()["request"]["merge_approval_commit_id"]; const e=null; expect(a).toEqual(e);});
+  test("procesar_elegido_fuera_de_orden:15",()=>{const a=noodle.response.json()["request"]["merged_content"]; const e=null; expect(a).toEqual(e);});

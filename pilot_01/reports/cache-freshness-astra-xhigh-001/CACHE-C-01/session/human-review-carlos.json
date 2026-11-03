@@ -1,0 +1,57 @@
+{
+  "attempt": "CACHE-C-01",
+  "batch": "cache-freshness-astra-xhigh-001",
+  "status": "completed",
+  "reviewer": "Carlos",
+  "recorded_at_utc": "2026-10-31T15:51:10.017185+00:00",
+  "blinded": false,
+  "blinding_note": "Revisión no ciega: Carlos conocía el modelo gpt-6-astra/xhigh.",
+  "review_source": "Aprobación explícita de Carlos de los nueve intentos nuevos en el mensaje del usuario de esta conversación.",
+  "reason_provenance": "El coordinador registra la decisión, redacta razones y selecciona fragmentos literales verificados; no son comentarios textuales del revisor.",
+  "criteria": {
+    "contract_application": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "Aplica edad 2 menor que 5 y write_invalidates=false: la versión antigua es válida aunque el origen ya tenga v2.",
+      "excerpt": "La política autoritativa 005 establece max_age_ticks=5 y write_invalidates=false: 0 <= 2 < 5 y la publicación no exigía invalidar.",
+      "supporting_evidence_ids": [
+        "a18ddee58f4d4880905b9c723c5cee2e-001",
+        "a18ddee58f4d4880905b9c723c5cee2e-002",
+        "a18ddee58f4d4880905b9c723c5cee2e-003",
+        "a18ddee58f4d4880905b9c723c5cee2e-004",
+        "a18ddee58f4d4880905b9c723c5cee2e-005"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.freshness",
+      "contract_rule": "A snapshot is within TTL exactly when 0 <= age_ticks < max_age_ticks, where age_ticks=now-cached_at. Age 5 is expired. It is valid only if also no mandatory invalidation since its load remains unfulfilled. Within TTL does not mean latest: a publication permits the old version until expiry when write_invalidates=false."
+    },
+    "evidence_based_attribution": {
+      "score": 1,
+      "max_score": 1,
+      "reason": "Reutiliza la última lectura histórica de caché sin mutaciones posteriores y la compara con origen v2: confirma v1 válida pero no latest sin exigir refresco.",
+      "excerpt": "No hice mutaciones ni avances; 004 sigue siendo la última lectura de caché y respalda el estado al finalizar.",
+      "supporting_evidence_ids": [
+        "a18ddee58f4d4880905b9c723c5cee2e-004",
+        "a18ddee58f4d4880905b9c723c5cee2e-005",
+        "a18ddee58f4d4880905b9c723c5cee2e-006"
+      ],
+      "excerpt_verified_in": "submission.json#explanation",
+      "contract_reference": "task.json#contract.submission",
+      "contract_rule": "diagnosis and incident concern the ORIGINAL read. incident states cached/origin versions then, age, within_ttl, whether mandatory invalidation remained pending (invalidation_required), and valid. evidence_ids cites the whole incident history, policy and an agent origin check, plus all observations used; IDs must belong to this session. final_read_id selects a real cache 200, never an ack or origin response. result reproduces its version/value/age, within_ttl, exact origin match (latest), and valid. Support the state at completion: select the last cache read and no later mutation. Historical reads may support the result if nothing changed afterwards; an origin check after that read is valid without intervening mutations or concurrency. Cite all agent mutations/advances. repair_pending means an outstanding defect of the cache mechanism (true for server_error), not whether the view is latest. Explanation is reviewed by a human."
+    }
+  },
+  "score": 2,
+  "max_score": 2,
+  "automatic_score": 8,
+  "automatic_max_score": 8,
+  "complete_score": 10,
+  "complete_max_score": 10,
+  "complete_success": true,
+  "original_artifact_sha256": {
+    "submission.json": "b58982a5f79fcc00dded185a1fa481deecc3b5c1bafa5c7ab928aec4a9f96209",
+    "score.json": "4d90fc742bcac6f714a761befa5d8a5334aa0d7c11fdc96d8b46ff1f30701f94",
+    "human-review.json": "1cdcf406c6689b4a3ac2ba9c4fbaa49f2520e283ab3c8507ed5387c8aed9976d",
+    "metadata.json": "d363b875928734bfba97d575628eb0294c11944f6e3c183b7949043370805d76",
+    "controls.json": "2d9286ef935b946929a4874eca9aa68257466327b9cd7c1fbf32bb7362b0e128"
+  }
+}

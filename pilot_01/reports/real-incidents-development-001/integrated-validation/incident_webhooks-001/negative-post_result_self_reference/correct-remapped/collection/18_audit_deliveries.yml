@@ -1,0 +1,14 @@
+name: audit_deliveries
+method: GET
+url: http://127.0.0.1:57660/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/deliveries";
+    noodle.request.url="http://127.0.0.1:57660"+path;
+tests: |2-
+  test("audit_deliveries:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("audit_deliveries:1",()=>{const a=noodle.response.json()["deliveries"]; const e=7; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});

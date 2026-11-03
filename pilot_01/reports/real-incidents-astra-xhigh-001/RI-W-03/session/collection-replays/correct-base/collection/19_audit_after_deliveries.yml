@@ -1,0 +1,19 @@
+name: audit_after_deliveries
+method: GET
+url: http://127.0.0.1:50581/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/deliveries";
+    noodle.request.url="http://127.0.0.1:50581"+path;
+capture:
+  final_audit:
+    value: body.deliveries
+tests: |2-
+  test("audit_after_deliveries:0",()=>{const a=noodle.response.status; const e=200; expect(a).toEqual(e);});
+  test("audit_after_deliveries:1",()=>{const a=noodle.response.json()["deliveries"]; const e=8; expect(Array.isArray(a)).toBe(true); expect(a).toHaveLength(Array.isArray(e)?e.length:e);});
+  test("audit_after_deliveries:2",()=>{const a=noodle.response.json()["deliveries"]; const e=null; expect(Array.isArray(a)).toBe(true); const canonical=v=>Array.isArray(v)?v.map(canonical):(v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v); expect(new Set(a.map(v=>JSON.stringify(canonical(v)))).size).toBe(a.length);});
+  test("audit_after_deliveries:3",()=>{const a=noodle.response.json()["deliveries"]; const e=null; expect(Array.isArray(a)).toBe(true); expect(a.length).toBeGreaterThan(0);});

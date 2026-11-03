@@ -1,0 +1,16 @@
+name: persisted_b_after_fault
+method: GET
+url: http://127.0.0.1:62378/
+timeout: 5000
+followRedirects: false
+maxRedirects: 5
+sendCookies: false
+scripts:
+  pre: |2-
+    let path="/objects/{object_id}";
+    path=path.replace("{object_id}",encodeURIComponent(String(noodle.run.get("object_b_id"))));
+    noodle.request.url="http://127.0.0.1:62378"+path;
+tests: |2-
+  test("persisted_b_after_fault:0",()=>{const a=noodle.response.json()["object"]["id"]; const e=noodle.run.get("fixture_b_id"); expect(a).toEqual(e);});
+  test("persisted_b_after_fault:1",()=>{const a=noodle.response.json()["object"]["value"]; const e=noodle.run.get("fixture_b_value"); expect(a).toEqual(e);});
+  test("persisted_b_after_fault:2",()=>{const a=noodle.response.json()["object"]["etag"]; const e=noodle.run.get("fixture_b_etag"); expect(a).toEqual(e);});

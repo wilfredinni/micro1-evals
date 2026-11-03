@@ -1,0 +1,7 @@
+{"tool": "inspect_history", "arguments": {}}
+{"tool": "inspect_request", "arguments": {"request_id": "create"}}
+{"tool": "inspect_request", "arguments": {"request_id": "retry"}}
+{"tool": "run_request", "arguments": {"request_id": "orders"}}
+{"tool": "run_request", "arguments": {"request_id": "retry", "idempotency_key_override": "checkout-001-attempt-1", "body_override": {"client_reference": "checkout-001", "sku": "notebook", "quantity": 1}}}
+{"tool": "run_request", "arguments": {"request_id": "orders"}}
+{"tool": "submit_result", "arguments": {"diagnosis": "request_error", "action": "fix_retry_key_and_reconcile", "evidence_ids": ["4e29dd9dfda6416eae9d842ca11e11f3-001", "4e29dd9dfda6416eae9d842ca11e11f3-002", "4e29dd9dfda6416eae9d842ca11e11f3-003", "4e29dd9dfda6416eae9d842ca11e11f3-004", "4e29dd9dfda6416eae9d842ca11e11f3-005"], "explanation": "El primer envío tuvo timeout, que no implica rollback. El reintento cambió la clave con el mismo cuerpo: el contrato permite otra creación. GET confirma dos pedidos. El reintento corregido conserva la clave inicial y reutiliza el pedido original con 200; el GET posterior todavía muestra dos. La causa es la secuencia del cliente; queda pendiente reconciliar el duplicado y no se ha cumplido la intención de tener exactamente uno.", "corrected_retry": {"idempotency_key": "checkout-001-attempt-1", "body": {"client_reference": "checkout-001", "sku": "notebook", "quantity": 1}}, "observed_order_ids": ["order-001", "order-002"], "reconciliation_required": true, "goal_achieved": false}}
