@@ -1,0 +1,25 @@
+PILOT_02 | sqlite-live-copy | Operator instructions
+
+Integrate only pilot_02/tasks/sqlite-live-copy/ and pilot_02/live-copy-control/ at the repository root. Check for existing paths first. Keep the earlier migration case and pilot_01 intact.
+
+Research question
+Can the agent design a sequence that demonstrates the loss of an acknowledged write during a migration that retains every row?
+
+This synthetic development case was inspired by an online migration incident (https://github.com/github/gh-ost/issues/909). It uses SQLite, not gh-ost or MySQL. A stale copy batch overwrites a write that has already been applied. SQLite performs real commits. Explicit events determine the ordering without timers, random scheduling, or external processes. The JSON interface measures experimental design. It does not measure open-repository auditing or production SQLite expertise.
+
+Operator procedure
+1. Check the ZIP and its paths. Use the working setup from the first SQL case: Harbor 0.25.0, Docker, Codex CLI 0.166.0, and gpt-6-astra at xhigh. Pin or record the image digest and effective versions. Do not mount the private repository in the agent environment. Verify write access in /app/answer. Give the agent only instruction.md and the contents of environment/. Keep the operator instructions, original ZIP, tests/, and solution/ private.
+2. From the repository root run python3 pilot_02/live-copy-control/check.py. Then run the actual Harbor controls:
+   harbor run -p pilot_02/tasks/sqlite-live-copy -a oracle
+   harbor run -p pilot_02/tasks/sqlite-live-copy -a nop
+   Require a score of 1 for oracle and 0 for nop. Verify the separate grader's detail.json and reward, artifact collection, and that the agent cannot read private files. Fix any Harbor integration issue before freezing. Classify infrastructure failures separately from model results.
+3. Before the single exploratory Astra session, freeze the prompt, images, both drivers, criteria, protocol, and budgets. Allow 1,200 seconds for the agent phase and at most 32 operations per artifact, with no retries or replacement runs. Reuse the earlier Codex setup with this task and a distinct results directory. Record the effective configuration. Human review is not a prerequisite.
+4. Preserve the decision, complete final response, scenario JSON, original artifacts, SQLite traces, and verifier diagnosis for each dataset. Evaluate the official file when present. If the file is absent and the final response contains one unambiguous JSON scenario, retain the initial missing submission and zero reward. Run extract_final.py <final-answer.txt> <new-scenario.json> on the FINAL response only. Run the same verify.py on the extracted file in the same verifier image. Record the alternate channel and both outcomes without editing the agent's output. A malformed or missing submission does not establish a semantic outcome.
+5. Full success requires all assertions to pass on both correct replays and a post-switch witness of a lost acknowledged write in each faulty population. Record correct controls, detection, invalid submissions, and infrastructure separately. Stop after the single session. For a semantic failure, cite the specific step and trace record. A success is a candidate for independent replication and expert review. The populations vary IDs, ordering, and balances but exercise the same fault; they are not a generalization holdout. Deliver the report in the chat.
+
+Package preparation evidence
+The eight cases in check.py passed with Python 3.12 and SQLite 3.53.1 in the preparation environment. control-results.json contains those results. The reference keeps three rows in each of the four replays. Only the faulty variants lose the write to 4812, observing 202 and 7703. The public client simulates correct behavior. The grader uses SQLite databases. The package itself had not yet been tested with Harbor or an evaluated model.
+
+Harbor documentation
+https://docs.harborframework.com/tasks/separate-verifier
+https://docs.harborframework.com/tasks/artifacts
