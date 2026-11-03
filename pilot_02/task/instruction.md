@@ -1,0 +1,1 @@
+Review this migration before deployment. It must enforce the new constraint and preserve the existing rows, their values, their relationships, and the behavior when rows are deleted. Decide whether you would approve it. If it needs changes, provide the corrected SQL. Support your decision by running it on a copy of the database.
