@@ -47,6 +47,7 @@ def json_equal(left, right):
 class Adapter:
     expressions = EXPRESSIONS
     http_request_limit = 10
+    noodle_version = NOODLE_VERSION
 
     def __init__(self, base_url, original_body, directory, noodle=None):
         self.directory = Path(directory)
@@ -68,8 +69,8 @@ class Adapter:
                                      text=True, timeout=10, check=True).stdout.strip()
         except (OSError, subprocess.SubprocessError) as exc:
             raise InfrastructureError("Noodle is unavailable") from exc
-        if version != NOODLE_VERSION:
-            raise InfrastructureError(f"Expected Noodle {NOODLE_VERSION}, found {version}")
+        if version != self.noodle_version:
+            raise InfrastructureError(f"Expected Noodle {self.noodle_version}, found {version}")
         write_json(self.collection / "settings.yml", {
             "name": "Quote", "collection_id": str(uuid.uuid4()),
             "cookies": {"enabled": False}, "proxy": {"mode": "off"}})

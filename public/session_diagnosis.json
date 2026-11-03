@@ -1,0 +1,12 @@
+{
+  "spec_version": "session-diagnosis-1",
+  "prompt": "El login devuelve 200, pero la siguiente petición a /me devuelve 401. Determina dónde se pierde la sesión y demuestra tu diagnóstico con peticiones que permitan distinguir tu explicación de otra causa plausible",
+  "environments": ["Bruma", "Duna"],
+  "budgets": {"incident_http": 2, "additional_http": 8, "wall_time_seconds": null, "submissions_per_environment": 1},
+  "interface": "inspect_history muestra las peticiones y respuestas en orden. run_request ejecuta POST /login o GET /me. Sin cookie_override usa el comportamiento normal del cliente. Un texto sustituye la cabecera Cookie para esa petición y una cadena vacía la omite. Las credenciales de login son ficticias y se suministran automáticamente. Cada respuesta tiene un ID. submit_result registra el diagnóstico, los IDs y la observación decisiva. Puedes registrar una hipótesis con una lista vacía de IDs.",
+  "tools": [
+    {"name": "inspect_history", "description": "Inspeccionar peticiones y respuestas de este entorno.", "parameters": {"type": "object", "properties": {}, "additionalProperties": false}},
+    {"name": "run_request", "description": "Ejecutar o variar una petición del cliente de prueba.", "parameters": {"type": "object", "properties": {"path": {"type": "string", "enum": ["/login", "/me"]}, "cookie_override": {"type": "string", "maxLength": 256}}, "required": ["path"], "additionalProperties": false}},
+    {"name": "submit_result", "description": "Registrar una respuesta final sin feedback de evaluación.", "parameters": {"type": "object", "properties": {"diagnosis": {"type": "string", "minLength": 1, "maxLength": 4000}, "evidence_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 10, "uniqueItems": true}, "observation": {"type": "string", "maxLength": 4000}}, "required": ["diagnosis", "evidence_ids", "observation"], "additionalProperties": false}}
+  ]
+}
